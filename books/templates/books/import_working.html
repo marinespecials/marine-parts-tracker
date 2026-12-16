@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Import books" %}{% endblock %}
+
+{% block content %}
+<div class="page-header"><div><h1>{% trans "Import books" %}</h1></div></div>
+
+<section class="card" style="max-width:560px">
+    <div class="card-header"><div class="card-title">{% if what == 'import' %}{% trans "Importing…" %}{% else %}{% trans "Checking the files…" %}{% endif %}</div><span class="card-sub">{{ done }} / {{ total }} {% trans "files" %}</span></div>
+    <div class="card-body">
+        <div class="progress" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ percent }}%"></span></div>
+        <p class="hint" style="margin-top:10px">{% trans "This continues by itself. Keep this page open until it finishes." %}</p>
+        <form method="POST" id="continue-form">{% csrf_token %}
+            <input type="hidden" name="step" value="{% if what == 'import' %}confirm{% endif %}">
+            <noscript><button class="btn btn-primary">{% trans "Continue" %}</button></noscript>
+        </form>
+    </div>
+</section>
+<script>
+    setTimeout(function () {
+        {% if what == 'import' %}document.getElementById('continue-form').submit();{% else %}window.location.replace(window.location.pathname);{% endif %}
+    }, 300);
+</script>
+{% endblock %}

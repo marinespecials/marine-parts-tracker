@@ -10,7 +10,9 @@ joined later with `merge`; one card can't be split):
 3. exactly one card whose name starts with it, or that it starts with ('ΙΣΧΥΣ ΑΕ' -> 'ΙΣΧΥΣ ΑΕ ΕΜΠΟΡΙΚΗ…')
 4. otherwise a new client/supplier with the cleaned name.
 """
+import bisect
 import re
+import time
 import unicodedata
 
 from django.db import transaction
@@ -77,10 +79,13 @@ class Matcher:
         for key, pk in NameAlias.objects.filter(kind=kind).values_list('name_key', f'{self.field}_id'):
             if pk:
                 self.keys.setdefault(key, pk)
+        self.sorted = sorted(k for k in self.keys if len(k) >= MIN_PREFIX)
 
     def add(self, name, pk, overwrite=True):
         key = name_key(name)
         if key and (overwrite or key not in self.keys):
+            if key not in self.keys and len(key) >= MIN_PREFIX and hasattr(self, 'sorted'):
+                bisect.insort(self.sorted, key)
             self.keys[key] = pk
 
     def find(self, name):
@@ -91,8 +96,18 @@ class Matcher:
             return self.keys[key]
         if len(key) < MIN_PREFIX:
             return None
-        hits = {pk for k, pk in self.keys.items()
-                if len(k) >= MIN_PREFIX and (k.startswith(key) or key.startswith(k))}
+        hits = set()
+        # cards whose name starts with this one: a run of the sorted list
+        i = bisect.bisect_left(self.sorted, key)
+        while i < len(self.sorted) and self.sorted[i].startswith(key):
+            hits.add(self.keys[self.sorted[i]])
+            i += 1
+            if len(hits) > 1:
+                return None
+        # cards whose name is the start of this one
+        for n in range(MIN_PREFIX, len(key)):
+            if key[:n] in self.keys:
+                hits.add(self.keys[key[:n]])
         return hits.pop() if len(hits) == 1 else None
 
 
@@ -100,14 +115,23 @@ def linkable(entries):
     return entries.exclude(counterparty='').exclude(document=BRANCH_TOTAL_DOCUMENT)
 
 
-@transaction.atomic
 def link_entries(entries=None, create_missing=True):
     """Put entries without a client/supplier on one. Returns (linked, created)."""
+    linked, created, _done = link_some(entries, create_missing)
+    return linked, created
+
+
+@transaction.atomic
+def link_some(entries=None, create_missing=True, seconds=None):
+    """Like link_entries, but stops after about `seconds` and returns (linked, created, done).
+    Calling it again carries on: what is linked stays linked, new cards are already made."""
+    started = time.monotonic()
     entries = linkable(entries if entries is not None else Entry.objects.all())
     linked = created = 0
     for kind in (INCOME, EXPENSE):
         matcher, field = Matcher(kind), FIELD[kind]
-        updates = {}
+        pending = []                       # names of new cards; matcher holds them as -1, -2, …
+        targets = []                       # (entry id, card id or -n for a pending one)
         for pk, text in entries.filter(kind=kind, **{f'{field}__isnull': True}).values_list('id', 'counterparty'):
             name = clean_name(text)
             if is_description(name):
@@ -116,23 +140,43 @@ def link_entries(entries=None, create_missing=True):
             if party_id is None:
                 if not create_missing or len(name_key(name)) < 2:
                     continue
-                party_id = _create_party(matcher.model, name).pk
+                pending.append(name)
+                party_id = -len(pending)
                 matcher.add(name, party_id)
-                created += 1
-            updates.setdefault(party_id, []).append(pk)
-        for party_id, ids in updates.items():
+            targets.append((pk, party_id))
+        new_parties = _create_parties(matcher.model, [{'name': n} for n in pending])
+        created += len(new_parties)
+        by_party = {}
+        for pk, pid in targets:
+            by_party.setdefault(new_parties[-pid - 1].pk if pid < 0 else pid, []).append(pk)
+        for party_id, ids in by_party.items():
             linked += Entry.objects.filter(pk__in=ids).update(**{f'{field}_id': party_id})
-    return linked, created
+            if seconds is not None and time.monotonic() - started > seconds:
+                return linked, created, False
+    return linked, created, True
+
+
+def _create_parties(model, rows):
+    """Create cards in bulk: rows are {'name': …, other fields}. Client names must be unique, so a taken
+    client name gets ' (2)', ' (3)'…"""
+    if not rows:
+        return []
+    taken = {n.lower() for n in model.objects.values_list('name', flat=True)} if model is Customer else set()
+    objs = []
+    for row in rows:
+        name = row['name'].strip()[:250]
+        if model is Customer and name.lower() in taken:
+            n = 2
+            while f'{name} ({n})'.lower() in taken:
+                n += 1
+            name = f'{name} ({n})'
+        taken.add(name.lower())
+        objs.append(model(**{**row, 'name': name}))
+    return model.objects.bulk_create(objs, batch_size=500)
 
 
 def _create_party(model, name, **fields):
-    name = name.strip()[:250]
-    if model is Customer and Customer.objects.filter(name__iexact=name).exists():  # client names are unique
-        n = 2
-        while Customer.objects.filter(name__iexact=f'{name} ({n})').exists():
-            n += 1
-        name = f'{name} ({n})'
-    return model.objects.create(name=name, **fields)
+    return _create_parties(model, [{'name': name, **fields}])[0]
 
 
 # ---------------------------------------------------------------- client / supplier lists from SoftOne
@@ -221,24 +265,23 @@ def apply_party_list(plan):
     """Add the new cards and fill in empty details (what is already filled in is never overwritten).
     The list's full name is kept as another name of the card, so book lines with it find the card."""
     kind, model, field = plan['kind'], MODEL[plan['kind']], FIELD[plan['kind']]
-    created = updated = 0
-    for v in plan['new']:
-        _create_party(model, v['name'], **_party_fields(v))
-        created += 1
+    created = len(_create_parties(model, [{'name': v['name'], **_party_fields(v)} for v in plan['new']]))
+    parties = model.objects.in_bulk([pk for pk, _v in plan['update']])
+    changed_parties, changed_fields, aliases = {}, set(), {}
     for pk, v in plan['update']:
-        party = model.objects.get(pk=pk)
-        fields = _party_fields(v)
-        changed = [f for f in fields if not getattr(party, f)]
-        for f in changed:
-            setattr(party, f, fields[f])
-        if changed:
-            party.save(update_fields=changed)
-            updated += 1
-        key = name_key(v['name'])
+        party = parties[pk]
+        for f, val in _party_fields(v).items():
+            if not getattr(party, f):
+                setattr(party, f, val)
+                changed_parties[pk] = party
+                changed_fields.add(f)
+        key = name_key(v['name'])[:255]
         if key and key != name_key(party.name):
-            NameAlias.objects.get_or_create(kind=kind, name_key=key[:255],
-                                            defaults={'name': v['name'][:255], field: party})
-    return created, updated
+            aliases.setdefault(key, NameAlias(kind=kind, name_key=key, name=v['name'][:255], **{field: party}))
+    if changed_parties:
+        model.objects.bulk_update(list(changed_parties.values()), sorted(changed_fields), batch_size=500)
+    NameAlias.objects.bulk_create(list(aliases.values()), ignore_conflicts=True)
+    return created, len(changed_parties)
 
 
 # ---------------------------------------------------------------- joining duplicates

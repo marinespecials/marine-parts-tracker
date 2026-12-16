@@ -4,6 +4,7 @@ import io
 import os
 import shutil
 import tempfile
+import time
 from collections import defaultdict
 from decimal import Decimal
 
@@ -22,8 +23,9 @@ from core.utils import to_decimal
 from tracker.models import Customer, Supplier
 from tracker.stock import log_activity
 
-from .importer import apply_files, plan_files
-from .linking import link_entries
+from .importer import apply_file, plan_files
+from .parser import norm
+from .linking import link_entries, link_some
 from .models import (CATEGORY_CHOICES, CATEGORY_KIND, EXPENSE, EXPENSE_CATEGORIES, INCOME, INCOME_CATEGORIES,
                      VAT_RATES, Book, Entry, EntryLine)
 
@@ -283,21 +285,49 @@ def entry_delete(request, entry_id):
 
 
 # ------------------------------------------------------------------ import
+# The live server stops a request after ~30 s, so files are checked and imported a few at a time:
+# each round works for ROUND_SECONDS, then the page continues by itself with the next round.
 SESSION_KEY = 'books_import_dir'
+SUMMARY_KEY = 'books_import_summary'
+PROGRESS_KEY = 'books_import_progress'
+ROUND_SECONDS = 8
 
 
 def _clear_upload(request):
     folder = request.session.pop(SESSION_KEY, None)
+    request.session.pop(SUMMARY_KEY, None)
+    request.session.pop(PROGRESS_KEY, None)
     if folder and os.path.isdir(folder) and folder.startswith(tempfile.gettempdir()):
         shutil.rmtree(folder, ignore_errors=True)
 
 
-def _plans(folder):
-    return plan_files([(os.path.join(folder, name), name.split('__', 1)[-1]) for name in sorted(os.listdir(folder))])
+def _shown_name(disk_name):
+    return disk_name.split('__', 1)[-1]
+
+
+def _summary(path, name):
+    """What importing one file would do, small enough to keep in the session."""
+    planned = plan_files([(path, name)])
+    if planned['errors']:
+        return {'error': planned['errors'][0]}
+    if planned['lists']:
+        l = planned['lists'][0]
+        return {'list': {'kind': l['kind'], 'n_rows': l['n_rows'], 'n_new': len(l['new']), 'n_update': len(l['update'])}}
+    p = planned['books'][0]
+    return {'book': {
+        'filename': name, 'header': {k: p['header'][k] for k in ('owner_name', 'tax_id', 'year')},
+        'n_rows': p['n_rows'], 'n_new': p['n_new'], 'income': str(p['income']), 'expenses': str(p['expenses']),
+        'failed_checks': [{'column': c['column'], 'expected': str(c['expected']), 'read': str(c['read'])}
+                          for c in p['failed_checks']]}}
+
+
+def _working(request, what, done, total):
+    return render(request, 'books/import_working.html', {
+        'what': what, 'done': done, 'total': total, 'percent': int(done * 100 / total) if total else 100})
 
 
 def import_books(request):
-    """Upload one or more 'Βιβλίο εσόδων/εξόδων' Excel files, check them, then import."""
+    """Upload 'Βιβλίο εσόδων/εξόδων' Excel files and SoftOne client/supplier lists, check them, then import."""
     if request.method == 'POST' and request.POST.get('step') == 'upload':
         files = request.FILES.getlist('files')
         if not files:
@@ -309,25 +339,44 @@ def import_books(request):
             if not f.name.lower().endswith('.xlsx') or f.size > 10 * 1024 * 1024:
                 continue
             safe = ''.join(ch for ch in os.path.basename(f.name) if ch not in '<>:"/\\|?*')[:120]
-            with open(os.path.join(folder, f'{n:03d}__{safe}'), 'wb') as out:
+            first = '0' if any(w in norm(safe) for w in ('ΠΕΛΑΤ', 'ΠΡΟΜΗΘ')) else '1'   # lists first
+            with open(os.path.join(folder, f'{first}{n:03d}__{safe}'), 'wb') as out:
                 for chunk in f.chunks():
                     out.write(chunk)
         request.session[SESSION_KEY] = folder
+        request.session[SUMMARY_KEY] = {}
         return redirect('books:import')
 
     folder = request.session.get(SESSION_KEY)
     if folder and not os.path.isdir(folder):
-        request.session.pop(SESSION_KEY, None)
+        _clear_upload(request)
         folder = None
 
     if request.method == 'POST' and request.POST.get('step') == 'confirm' and folder:
-        result = apply_files(_plans(folder), request.user)
+        progress = request.session.get(PROGRESS_KEY) or {
+            'entries': 0, 'cards_new': 0, 'cards_updated': 0, 'total': len(os.listdir(folder))}
+        started = time.monotonic()
+        for disk_name in sorted(os.listdir(folder)):      # at least one file per round
+            path = os.path.join(folder, disk_name)
+            result = apply_file(path, _shown_name(disk_name), request.user)
+            for k in ('entries', 'cards_new', 'cards_updated'):
+                progress[k] += result[k]
+            os.remove(path)
+            if time.monotonic() - started > ROUND_SECONDS:
+                break
+        left = len(os.listdir(folder))
+        if not left:                                   # last: put the book lines on cards
+            _linked, created, linked_all = link_some(seconds=ROUND_SECONDS)
+            progress['cards_new'] += created
+        if left or not linked_all:
+            request.session[PROGRESS_KEY] = progress
+            return _working(request, 'import', progress['total'] - left, progress['total'])
         _clear_upload(request)
-        log_activity(request, 'book_import', f"{result['entries']} entries, {result['cards_new']} cards",
+        log_activity(request, 'book_import', f"{progress['entries']} entries, {progress['cards_new']} cards",
                      reverse('books:overview'))
         messages.success(request, _('Imported %(n)s new entries. %(c)s new client/supplier cards, %(u)s filled in.') % {
-            'n': result['entries'], 'c': result['cards_new'], 'u': result['cards_updated']})
-        return redirect('books:parties' if not result['entries'] else 'books:overview')
+            'n': progress['entries'], 'c': progress['cards_new'], 'u': progress['cards_updated']})
+        return redirect('books:parties', which='clients') if not progress['entries'] else redirect('books:overview')
 
     if request.method == 'POST' and request.POST.get('step') == 'rename':
         b = Book.objects.filter(pk=_int(request.POST.get('book'))).first()
@@ -342,11 +391,30 @@ def import_books(request):
         _clear_upload(request)
         return redirect('books:import')
 
-    planned = _plans(folder) if folder else {'books': [], 'lists': [], 'errors': []}
-    plans = planned['books']
+    plans, lists, errors = [], [], []
+    if folder:
+        summaries = request.session.get(SUMMARY_KEY) or {}
+        names = sorted(os.listdir(folder))
+        started = time.monotonic()
+        for disk_name in names:
+            if disk_name in summaries:
+                continue
+            summaries[disk_name] = _summary(os.path.join(folder, disk_name), _shown_name(disk_name))
+            if time.monotonic() - started > ROUND_SECONDS and len(summaries) < len(names):
+                request.session[SUMMARY_KEY] = summaries
+                return _working(request, 'check', len(summaries), len(names))
+        request.session[SUMMARY_KEY] = summaries
+        for disk_name in names:
+            item = summaries[disk_name]
+            if 'error' in item:
+                errors.append(item['error'])
+            elif 'list' in item:
+                lists.append(item['list'])
+            else:
+                plans.append(item['book'])
     return render(request, 'books/import.html', {
-        'plans': plans, 'errors': planned['errors'], 'lists': planned['lists'],
+        'plans': plans, 'errors': errors, 'lists': lists,
         'n_new': sum(p['n_new'] for p in plans if not p['failed_checks']),
-        'n_cards': sum(len(p['new']) + len(p['update']) for p in planned['lists']),
+        'n_cards': sum(l['n_new'] + l['n_update'] for l in lists),
         'books': Book.objects.annotate(n=Count('entries'), first=Min('entries__date'), last=Max('entries__date')),
     })

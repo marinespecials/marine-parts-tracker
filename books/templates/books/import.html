@@ -34,7 +34,7 @@
         <thead><tr><th>{% trans "Client / supplier lists" %}</th><th class="num">{% trans "Rows" %}</th><th class="num">{% trans "New cards" %}</th><th class="num">{% trans "Already in the app" %}</th></tr></thead>
         <tbody>{% for l in lists %}
             <tr><td>{% if l.kind == 'IN' %}{% trans "Clients" %}{% else %}{% trans "Suppliers" %}{% endif %}</td>
-                <td class="num">{{ l.n_rows }}</td><td class="num"><strong>{{ l.new|length }}</strong></td><td class="num">{{ l.update|length }}</td></tr>
+                <td class="num">{{ l.n_rows }}</td><td class="num"><strong>{{ l.n_new }}</strong></td><td class="num">{{ l.n_update }}</td></tr>
         {% endfor %}</tbody>
     </table></div>
     {% endif %}

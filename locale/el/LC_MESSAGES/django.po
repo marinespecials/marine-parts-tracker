@@ -2962,3 +2962,16 @@ msgstr "Εισήχθησαν %(n)s νέες εγγραφές. %(c)s νέες κ�
 
 msgid "Joined client/supplier cards"
 msgstr "Ένωσε καρτέλες πελατών/προμηθευτών"
+
+# ---- books: import in rounds
+msgid "Importing…"
+msgstr "Γίνεται εισαγωγή…"
+
+msgid "Checking the files…"
+msgstr "Έλεγχος των αρχείων…"
+
+msgid "files"
+msgstr "αρχεία"
+
+msgid "This continues by itself. Keep this page open until it finishes."
+msgstr "Συνεχίζει μόνο του. Αφήστε τη σελίδα ανοιχτή μέχρι να τελειώσει."

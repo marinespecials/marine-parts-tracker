@@ -47,29 +47,37 @@ def plan_book(rows, filename=''):
     }
 
 
+KNOWN_BOOKS = {'052348493': 'Θανάσης', '047686555': 'Σπύρος'}
+
+
+def _short_name(h):
+    if h['tax_id'] in KNOWN_BOOKS:
+        return KNOWN_BOOKS[h['tax_id']]
+    first_name = h['owner_name'].split()[-1].title() if h['owner_name'] else h['tax_id']
+    return first_name[:-1] + 'ς' if first_name.endswith('σ') else first_name
+
+
 @transaction.atomic
-def apply_plan(plan, user=None):
-    """Write the new rows of a planned file. Returns how many entries were added."""
+def apply_plan(plan, user=None, link=True):
+    """Write the new rows of a planned file in a few queries. Returns how many entries were added."""
     if plan['failed_checks']:
         raise ValueError('totals check failed')
     h = plan['header']
-    first_name = h['owner_name'].split()[-1].title() if h['owner_name'] else h['tax_id']
-    if first_name.endswith('σ'):
-        first_name = first_name[:-1] + 'ς'
     book, created = Book.objects.get_or_create(tax_id=h['tax_id'], defaults={
-        'owner_name': h['owner_name'], 'short_name': first_name,
+        'owner_name': h['owner_name'], 'short_name': _short_name(h),
         'tax_office': h['tax_office'], 'address': h['address']})
-    new_ids = []
-    for key, e in plan['new']:
-        entry = Entry.objects.create(
-            book=book, kind=e['kind'], date=e['date'], document=e['document'],
-            counterparty=e['counterparty'], branch=e['branch'], vat_amount=e['vat'],
-            net_amount=sum((line['net'] for line in e['lines']), 0),
-            source='IMPORT', import_key=key, created_by=user)
-        EntryLine.objects.bulk_create([EntryLine(entry=entry, **line) for line in e['lines']])
-        new_ids.append(entry.pk)
-    link_entries(Entry.objects.filter(pk__in=new_ids))
-    return len(new_ids)
+    entries = Entry.objects.bulk_create([
+        Entry(book=book, kind=e['kind'], date=e['date'], document=e['document'],
+              counterparty=e['counterparty'], branch=e['branch'], vat_amount=e['vat'],
+              net_amount=sum((line['net'] for line in e['lines']), 0),
+              source='IMPORT', import_key=key, created_by=user)
+        for key, e in plan['new']], batch_size=500)
+    EntryLine.objects.bulk_create([EntryLine(entry=entry, **line)
+                                   for entry, (_key, e) in zip(entries, plan['new']) for line in e['lines']],
+                                  batch_size=1000)
+    if link:
+        link_entries(Entry.objects.filter(pk__in=[x.pk for x in entries]))
+    return len(entries)
 
 
 def plan_files(files):
@@ -102,8 +110,26 @@ def apply_files(plan, user=None):
         result['cards_updated'] += updated
     for p in plan['books']:
         if not p['failed_checks']:
-            result['entries'] += apply_plan(p, user)
+            result['entries'] += apply_plan(p, user, link=False)
     linked, created = link_entries()
     result['cards_new'] += created
     result['linked'] = linked
+    return result
+
+
+def apply_file(path, name, user=None):
+    """Import one uploaded file (a book or a client/supplier list) without linking.
+    Returns {'entries', 'cards_new', 'cards_updated'}; a book whose totals don't match is skipped."""
+    result = {'entries': 0, 'cards_new': 0, 'cards_updated': 0}
+    try:
+        rows = read_rows(path)
+        parsed = parse_party_list(rows)
+        if parsed:
+            result['cards_new'], result['cards_updated'] = apply_party_list(plan_party_list(parsed['kind'], parsed['rows']))
+            return result
+        plan = plan_book(rows, name)
+    except BookFileError:
+        return result
+    if not plan['failed_checks']:
+        result['entries'] = apply_plan(plan, user, link=False)
     return result

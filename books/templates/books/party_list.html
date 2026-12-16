@@ -30,7 +30,7 @@
     </form>
     {% if page.object_list %}
     <div class="table-wrap"><table class="table">
-        <thead><tr><th>{% trans "Name" %}</th><th>{% trans "ΑΦΜ" %}</th><th class="num">{% trans "Documents" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th>{% trans "Last" %}</th><th class="no-print"></th></tr></thead>
+        <thead><tr><th>{% trans "Company name" %}</th><th>{% trans "ΑΦΜ" %}</th><th class="num">{% trans "Documents" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th>{% trans "Last" %}</th><th class="no-print"></th></tr></thead>
         <tbody>{% for p in page.object_list %}
             <tr data-href="{% url 'books:party' which p.id %}{% if keep %}?{{ keep }}{% endif %}" class="row-link">
                 <td><a href="{% url 'books:party' which p.id %}{% if keep %}?{{ keep }}{% endif %}">{{ p.name }}</a>{% if p.city %}<span class="secondary">{{ p.city }}</span>{% endif %}</td>

@@ -134,7 +134,7 @@ class ImporterTests(TestCase):
         self.assertEqual((again['n_new'], again['n_existing']), (0, 6))
         self.assertEqual(Entry.objects.count(), 6)
         book = Book.objects.get()
-        self.assertEqual((book.tax_id, book.short_name), ('052348493', 'Αθανασιος'))
+        self.assertEqual((book.tax_id, book.short_name), ('052348493', 'Θανάσης'))
         self.assertEqual(Entry.objects.filter(customer__name='BLUE STAR FERRIES').count(), 2)
         zia = Entry.objects.get(document='ΤΠΥ3')
         self.assertEqual((zia.net_amount, zia.vat_amount, zia.lines.count()), (Decimal('300.00'), Decimal('72.00'), 2))
@@ -333,7 +333,7 @@ class CardPageTests(TestCase):
 
     def test_import_page_shows_lists_and_imports_them_first(self):
         page = self.client.get(reverse('books:import'))
-        self.assertEqual([(l['kind'], len(l['new'])) for l in page.context['lists']], [(INCOME, 2)])
+        self.assertEqual([(l['kind'], l['n_new']) for l in page.context['lists']], [(INCOME, 2)])
         self.client.post(reverse('books:import'), {'step': 'confirm'})
         blue = Customer.objects.get(tax_id='094385614')
         self.assertEqual(blue.book_entries.count(), 2)                # BLUE STAR FERRIES lines found the list's card
@@ -369,3 +369,38 @@ class CardPageTests(TestCase):
         set_role(tech, TECHNICIAN)
         self.client.force_login(tech)
         self.assertEqual(self.client.get(reverse('books:parties', args=['clients'])).status_code, 302)
+
+
+class ImportInRoundsTests(TestCase):
+    """The live server stops long requests, so checking and importing go a file at a time when slow."""
+
+    def test_check_and_import_continue_round_after_round(self):
+        from unittest import mock
+        cache.clear()
+        self.client.force_login(User.objects.create_user('office', password='correct-horse-battery'))
+        rows_2024 = book_rows()
+        rows_2024[0] = ['Βιβλίο εσόδων/εξόδων 1/1/2024 - 31/12/2024']
+        for r in rows_2024:
+            if r and isinstance(r[0], datetime.datetime):
+                r[0] = r[0].replace(year=2024)
+        files = [SimpleUploadedFile('Έσοδα_Έξοδα 2025.xlsx', xlsx_bytes(book_rows())),
+                 SimpleUploadedFile('Έσοδα_Έξοδα 2024.xlsx', xlsx_bytes(rows_2024)),
+                 SimpleUploadedFile('Θανάσης Πελάτες.xlsx', xlsx_bytes(party_list_rows()))]
+        with mock.patch('books.views.ROUND_SECONDS', -1):        # every round does one file
+            self.client.post(reverse('books:import'), {'step': 'upload', 'files': files})
+            first = self.client.get(reverse('books:import'))
+            self.assertTemplateUsed(first, 'books/import_working.html')
+            self.assertEqual((first.context['done'], first.context['total']), (1, 3))
+            self.client.get(reverse('books:import'))
+            page = self.client.get(reverse('books:import'))
+            self.assertTemplateUsed(page, 'books/import.html')
+            self.assertEqual((page.context['n_new'], len(page.context['lists'])), (12, 1))
+            rounds = 0
+            response = self.client.post(reverse('books:import'), {'step': 'confirm'})
+            while response.status_code == 200:
+                rounds += 1
+                response = self.client.post(reverse('books:import'), {'step': 'confirm'})
+        self.assertGreater(rounds, 2)        # 2 more files, then linking card by card
+        self.assertEqual(Entry.objects.count(), 12)
+        self.assertEqual(Customer.objects.get(tax_id='094385614').book_entries.count(), 4)
+        self.assertEqual(Book.objects.get().short_name, 'Θανάσης')
