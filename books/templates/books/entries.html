@@ -22,9 +22,9 @@
 </div>
 
 <div class="card">
-    <form method="GET" class="toolbar" style="flex-wrap:wrap">
+    <form method="GET" class="toolbar" style="flex-wrap:wrap" onchange="this.submit()">
         {% if book %}<input type="hidden" name="book" value="{{ book.id }}">{% endif %}
-        <div class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ f.q }}" placeholder="{% trans 'Name, document, ΜΑΡΚ…' %}" aria-label="{% trans 'Search entries' %}"></div>
+        <div class="search-box" style="flex:1 1 240px">{% icon "search" %}<input type="search" name="q" value="{{ f.q }}" placeholder="{% trans 'Name, document, ΜΑΡΚ…' %}" aria-label="{% trans 'Search entries' %}"></div>
         <select name="year" aria-label="{% trans 'Year' %}"><option value="">{% trans "All years" %}</option>{% for y in years %}<option value="{{ y }}" {% if y == f.year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
         <select name="month" aria-label="{% trans 'Month' %}"><option value="">{% trans "All months" %}</option>{% for m, name in month_choices %}<option value="{{ m }}" {% if m == f.month %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
         <select name="kind" aria-label="{% trans 'Type' %}">
@@ -37,7 +37,6 @@
             <optgroup label="{% trans 'Income' %}">{% for c, l in income_categories %}<option value="{{ c }}" {% if c == f.category %}selected{% endif %}>{{ l }}</option>{% endfor %}</optgroup>
             <optgroup label="{% trans 'Expenses' %}">{% for c, l in expense_categories %}<option value="{{ c }}" {% if c == f.category %}selected{% endif %}>{{ l }}</option>{% endfor %}</optgroup>
         </select>
-        <button type="submit" class="btn btn-sm">{% trans "Filter" %}</button>
         {% if f.q or f.year or f.month or f.kind or f.category %}<a href="?{% if book %}book={{ book.id }}{% endif %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>{% endif %}
     </form>
     {% if page.object_list %}
@@ -51,7 +50,7 @@
                     {% if not book %}<td class="subtle">{{ e.book.short_name }}</td>{% endif %}
                     <td class="nowrap mono">{{ e.document|default:"—" }}</td>
                     <td>{% if e.customer_id %}<a href="{% url 'books:party' 'clients' e.customer_id %}">{{ e.counterparty }}</a>{% elif e.supplier_id %}<a href="{% url 'books:party' 'suppliers' e.supplier_id %}">{{ e.counterparty }}</a>{% else %}{{ e.counterparty|default:"—" }}{% endif %}{% if e.mark %}<span class="secondary mono">ΜΑΡΚ {{ e.mark }}</span>{% endif %}</td>
-                    <td class="subtle">{% for line in e.lines.all %}{{ line.get_category_display }}{% if line.vat_rate is not None %} {{ line.vat_rate }}%{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                    <td class="subtle">{% regroup e.lines.all by get_category_display as cats %}{% for c in cats %}{{ c.grouper }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
                     <td class="num" {% if not e.is_income %}style="color:var(--text-2)"{% endif %}>{% if not e.is_income %}−{% endif %}{{ e.net_amount|money }}</td>
                     <td class="num subtle">{{ e.vat_amount|money }}</td>
                     <td class="num">{{ e.total|money }}</td>

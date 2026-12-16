@@ -62,7 +62,7 @@
     <section class="card">
         <div class="card-header"><div class="card-title">{% trans "In the app now" %}</div></div>
         <div class="card-body">
-            {% for b in books %}<div class="kv"><span><strong>{{ b.short_name }}</strong> · {{ b.owner_name }}</span><span>{{ b.n }} {% trans "entries" %}</span></div>
+            {% for b in books %}<div class="kv-row" style="margin-bottom:6px"><span><strong>{{ b.short_name }}</strong> · {{ b.owner_name }}</span><span>{{ b.n }} {% trans "entries" %}</span></div>
             <p class="subtle" style="margin:0 0 6px">{{ b.first|date:"d/m/Y" }} – {{ b.last|date:"d/m/Y" }}</p>
             <form method="POST" class="inline-form" style="margin-bottom:14px">{% csrf_token %}<input type="hidden" name="step" value="rename"><input type="hidden" name="book" value="{{ b.id }}">
                 <input type="text" name="short_name" value="{{ b.short_name }}" maxlength="60" aria-label="{% trans 'Short name' %}" style="max-width:180px"><button class="btn btn-sm">{% trans "Rename" %}</button></form>

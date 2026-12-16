@@ -49,55 +49,42 @@
                     {% icon "orders" %}{% trans "Orders" %}{% if nav_counts.active_orders %}<span class="count">{{ nav_counts.active_orders }}</span>{% endif %}
                 </a>
                 <a href="{% url 'active_board' %}" class="{% active 'active_board' %}">{% icon "board" %}{% trans "Live board" %}</a>
-                {% if can_money %}<a href="{% url 'research_hub' %}" class="{% active 'research_hub' %}">{% icon "chart" %}{% trans "Analytics" %}</a>{% endif %}
-            </div>
-
-            <div class="nav-section">
-                <div class="nav-label">{% trans "Inventory" %}</div>
                 <a href="{% url 'inventory_list' %}" class="{% active 'inventory_list' 'edit_inventory_item' 'part_detail' %}">
                     {% icon "box" %}{% trans "Warehouse" %}{% if nav_counts.low_stock %}<span class="count alert" title="{% trans 'Low stock' %}">{{ nav_counts.low_stock }}</span>{% endif %}
                 </a>
                 <a href="{% url 'stock_count' %}" class="{% active 'stock_count' 'scan_part' %}">{% icon "clipboard-check" %}{% trans "Stock count" %}</a>
-                <a href="{% url 'print_labels' %}" class="{% active 'print_labels' %}">{% icon "qr" %}{% trans "QR labels" %}</a>
-                {% if can_money %}
-                <a href="{% url 'client_pricelist' %}" class="{% active 'client_pricelist' %}">{% icon "tag" %}{% trans "Client catalog" %}</a>
-                <a href="{% url 'finance:pricelist_dashboard' %}" class="{% active 'finance:pricelist_dashboard' %}">{% icon "list" %}{% trans "Master price list" %}</a>
-                {% endif %}
             </div>
 
             {% if can_money %}
             <div class="nav-section">
                 <div class="nav-label">{% trans "Finance" %}</div>
+                <a href="{% url 'books:overview' %}" class="{% active 'books:overview' 'books:entries' 'books:entry_new' 'books:entry_edit' 'books:import' 'books:parties' 'books:party' %}">{% icon "euro" %}{% trans "Income & expenses" %}</a>
                 <a href="{% url 'finance:dashboard' %}" class="{% active 'finance:dashboard' 'finance:invoice_detail' 'finance:create_invoice' %}">
                     {% icon "receipt" %}{% trans "Invoices" %}{% if nav_counts.overdue %}<span class="count alert" title="{% trans 'Overdue' %}">{{ nav_counts.overdue }}</span>{% endif %}
                 </a>
-                <a href="{% url 'books:overview' %}" class="{% active 'books:overview' 'books:entries' 'books:entry_new' 'books:entry_edit' 'books:import' %}">{% icon "euro" %}{% trans "Income & expenses" %}</a>
                 <a href="{% url 'client_list' %}" class="{% active 'client_list' 'finance:client_ledger' %}">{% icon "users" %}{% trans "Clients" %}</a>
-                <a href="{% url 'finance:price_history' %}" class="{% active 'finance:price_history' %}">{% icon "trending" %}{% trans "Price history" %}</a>
-                <a href="{% url 'finance:bulk_import' %}" class="{% active 'finance:bulk_import' %}">{% icon "upload" %}{% trans "Drive links" %}</a>
-            </div>
-
-            <div class="nav-section">
-                <div class="nav-label">{% trans "Purchasing" %}</div>
-                <a href="{% url 'po_list' %}" class="{% active 'po_list' 'po_detail' %}">{% icon "cart" %}{% trans "Purchase orders" %}</a>
                 <a href="{% url 'supplier_list' %}" class="{% active 'supplier_list' 'supplier_detail' %}">{% icon "building" %}{% trans "Suppliers" %}</a>
-            </div>
-
-            <div class="nav-section">
-                <div class="nav-label">{% trans "Team" %}</div>
-                <a href="{% url 'activity' %}" class="{% active 'activity' %}">{% icon "history" %}{% trans "Activity" %}</a>
-                {% if is_admin %}<a href="{% url 'team' %}" class="{% active 'team' %}">{% icon "users" %}{% trans "Team members" %}</a>{% endif %}
+                <a href="{% url 'po_list' %}" class="{% active 'po_list' 'po_detail' %}">{% icon "cart" %}{% trans "Purchase orders" %}</a>
             </div>
             {% endif %}
 
-            <div class="nav-section">
-                <div class="nav-label">{% trans "Shortcuts" %}</div>
-                <a href="https://drive.google.com/drive/folders/17-QI8Ct2UwCgP7617tC2PhtGiVujWrLF?usp=drive_link" target="_blank" rel="noopener">{% icon "folder" %}Google Drive{% icon "external" "icon-sm subtle" %}</a>
+            {% active 'print_labels' 'research_hub' 'client_pricelist' 'finance:pricelist_dashboard' 'finance:price_history' 'finance:bulk_import' 'activity' 'team' 'import_data' as more_active %}
+            <details class="nav-section nav-more" {% if more_active %}open{% endif %}>
+                <summary class="nav-label">{% trans "More" %}{% icon "chevron-down" "icon-sm" %}</summary>
+                <a href="{% url 'print_labels' %}" class="{% active 'print_labels' %}">{% icon "qr" %}{% trans "QR labels" %}</a>
                 {% if can_money %}
+                <a href="{% url 'research_hub' %}" class="{% active 'research_hub' %}">{% icon "chart" %}{% trans "Analytics" %}</a>
+                <a href="{% url 'client_pricelist' %}" class="{% active 'client_pricelist' %}">{% icon "tag" %}{% trans "Client catalog" %}</a>
+                <a href="{% url 'finance:pricelist_dashboard' %}" class="{% active 'finance:pricelist_dashboard' %}">{% icon "list" %}{% trans "Master price list" %}</a>
+                <a href="{% url 'finance:price_history' %}" class="{% active 'finance:price_history' %}">{% icon "trending" %}{% trans "Price history" %}</a>
+                <a href="{% url 'finance:bulk_import' %}" class="{% active 'finance:bulk_import' %}">{% icon "upload" %}{% trans "Drive links" %}</a>
+                <a href="{% url 'activity' %}" class="{% active 'activity' %}">{% icon "history" %}{% trans "Activity" %}</a>
+                {% if is_admin %}<a href="{% url 'team' %}" class="{% active 'team' %}">{% icon "users" %}{% trans "Team members" %}</a>{% endif %}
                 <a href="{% url 'import_data' %}" class="{% active 'import_data' %}">{% icon "upload" %}{% trans "Import from Excel" %}</a>
                 <a href="{% url 'finance:export_finances' %}">{% icon "download" %}{% trans "Export CSV" %}</a>
                 {% endif %}
-            </div>
+                <a href="https://drive.google.com/drive/folders/17-QI8Ct2UwCgP7617tC2PhtGiVujWrLF?usp=drive_link" target="_blank" rel="noopener">{% icon "folder" %}Google Drive{% icon "external" "icon-sm subtle" %}</a>
+            </details>
         </nav>
 
         <div class="sidebar-footer">

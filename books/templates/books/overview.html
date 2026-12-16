@@ -51,31 +51,29 @@
     <section class="card">
         <div class="card-header"><div class="card-title">{% trans "Month by month" %}</div><span class="card-sub">{% trans "net €" %}</span></div>
         <div class="table-wrap"><table class="table">
-            <thead><tr><th>{% trans "Month" %}</th><th class="num">{% trans "Income" %}</th><th class="num">{% trans "Expenses" %}</th><th class="num">{% trans "Result" %}</th><th class="num">{% trans "Output VAT" %}</th><th class="num">{% trans "Input VAT" %}</th></tr></thead>
+            <thead><tr><th>{% trans "Month" %}</th><th class="num">{% trans "Income" %}</th><th class="num">{% trans "Expenses" %}</th><th class="num">{% trans "Result" %}</th></tr></thead>
             <tbody>{% for m in months %}
                 <tr data-href="{% url 'books:entries' %}?year={{ year }}&month={{ m.month }}{% if book %}&book={{ book.id }}{% endif %}" class="row-link">
                     <td>{{ m.name }}</td>
                     <td class="num">{{ m.income|money }}</td><td class="num">{{ m.expenses|money }}</td>
                     <td class="num" {% if m.result < 0 %}style="color:var(--danger)"{% endif %}>{{ m.result|money }}</td>
-                    <td class="num subtle">{{ m.vat_out|money }}</td><td class="num subtle">{{ m.vat_in|money }}</td>
                 </tr>{% endfor %}</tbody>
-            <tfoot><tr><th>{% trans "Total" %}</th><th class="num">{{ totals.income|money }}</th><th class="num">{{ totals.expenses|money }}</th><th class="num">{{ totals.result|money }}</th><th class="num">{{ totals.vat_out|money }}</th><th class="num">{{ totals.vat_in|money }}</th></tr></tfoot>
+            <tfoot><tr><th>{% trans "Total" %}</th><th class="num">{{ totals.income|money }}</th><th class="num">{{ totals.expenses|money }}</th><th class="num">{{ totals.result|money }}</th></tr></tfoot>
         </table></div>
     </section>
     <div class="stack">
         <section class="card">
             <div class="card-header"><div class="card-title">{% trans "VAT per quarter" %}</div></div>
             <div class="table-wrap"><table class="table">
-                <thead><tr><th></th><th class="num">{% trans "Output" %}</th><th class="num">{% trans "Input" %}</th><th class="num">{% trans "Balance" %}</th></tr></thead>
-                <tbody>{% for q in quarters %}<tr><td class="nowrap">{{ q.name }}</td><td class="num">{{ q.vat_out|money }}</td><td class="num">{{ q.vat_in|money }}</td><td class="num"><strong>{{ q.balance|money }}</strong></td></tr>{% endfor %}</tbody>
+                <tbody>{% for q in quarters %}<tr title="{% trans 'output' %} {{ q.vat_out|money }} · {% trans 'input' %} {{ q.vat_in|money }}"><td class="nowrap">{{ q.name }}</td><td class="num"><strong>{{ q.balance|money }}</strong></td></tr>{% endfor %}</tbody>
             </table></div>
         </section>
         <section class="card">
             <div class="card-header"><div class="card-title">{% trans "By category" %}</div></div>
             <div class="card-body">
-                {% for c in income_cats %}<div class="kv"><a href="{% url 'books:entries' %}?year={{ year }}&category={{ c.code }}{% if book %}&book={{ book.id }}{% endif %}">{{ c.label }}</a><span class="num">{{ c.total|money }}</span></div>
+                {% for c in income_cats %}<div class="kv-row"><a href="{% url 'books:entries' %}?year={{ year }}&category={{ c.code }}{% if book %}&book={{ book.id }}{% endif %}">{{ c.label }}</a><span class="num">{{ c.total|money }}</span></div>
                 <div class="progress mb-20" style="margin:4px 0 10px"><span style="width:{{ c.total|percent_of:totals.income }}%"></span></div>{% endfor %}
-                {% for c in expense_cats %}<div class="kv"><a href="{% url 'books:entries' %}?year={{ year }}&category={{ c.code }}{% if book %}&book={{ book.id }}{% endif %}">{{ c.label }}</a><span class="num">{{ c.total|money }}</span></div>
+                {% for c in expense_cats %}<div class="kv-row"><a href="{% url 'books:entries' %}?year={{ year }}&category={{ c.code }}{% if book %}&book={{ book.id }}{% endif %}">{{ c.label }}</a><span class="num">{{ c.total|money }}</span></div>
                 <div class="progress" style="margin:4px 0 10px"><span style="width:{{ c.total|percent_of:totals.expenses }}%;background:var(--warning, #d97706)"></span></div>{% endfor %}
             </div>
         </section>

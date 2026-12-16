@@ -110,6 +110,19 @@
     </div>
 
     <div class="stack">
+        {% if books_year %}
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">{% icon "euro" %}{% trans "Income & expenses" %} {{ books_year.year }}</div>
+                <a href="{% url 'books:overview' %}" class="btn btn-ghost btn-sm">{% trans "All" %}{% icon "arrow-right" %}</a>
+            </div>
+            <div class="table-wrap"><table class="table"><tbody>
+                <tr data-href="{% url 'books:entries' %}?year={{ books_year.year }}&kind=IN" class="row-link"><td>{% trans "Income" %}</td><td class="num">{{ books_year.income|money }}</td></tr>
+                <tr data-href="{% url 'books:entries' %}?year={{ books_year.year }}&kind=OUT" class="row-link"><td>{% trans "Expenses" %}</td><td class="num">{{ books_year.expenses|money }}</td></tr>
+                <tr><td><strong>{% trans "Income − expenses" %}</strong></td><td class="num"><strong {% if books_year.result < 0 %}style="color:var(--danger)"{% else %}style="color:var(--success)"{% endif %}>{{ books_year.result|money }}</strong></td></tr>
+            </tbody></table></div>
+        </section>
+        {% endif %}
         <section class="card">
             <div class="card-header">
                 <div class="card-title">{% icon "alert" %}{% trans "Needs reordering" %}</div>

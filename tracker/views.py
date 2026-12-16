@@ -141,6 +141,18 @@ def sync_all_historical_orders(request):
 # DASHBOARD & OPERATIONS
 # ==========================================
 
+def _books_year():
+    """This year's (or the latest year's) totals from the Έσοδα-Έξοδα books, for the dashboard."""
+    from books.models import Entry, EntryLine
+    last = Entry.objects.order_by('-date').values_list('date__year', flat=True).first()
+    if not last:
+        return None
+    sums = {k: t for k, t in EntryLine.objects.filter(entry__date__year=last)
+            .values_list('entry__kind').annotate(t=Sum('net'))}
+    income, expenses = sums.get('IN') or 0, sums.get('OUT') or 0
+    return {'year': last, 'income': income, 'expenses': expenses, 'result': income - expenses}
+
+
 def hub_view(request):
     active = Invoice.objects.filter(status__in=['PENDING', 'PROCESSING'])
     unpaid = Invoice.objects.filter(status__in=['UNPAID', 'OVERDUE'])
@@ -166,6 +178,8 @@ def hub_view(request):
                                           .order_by('-issue_date', '-id')[:5],
         'open_pos': PurchaseOrder.objects.exclude(status='RECEIVED').select_related('supplier').order_by('-issue_date')[:4],
     }
+    if can_see_money(request.user):
+        context['books_year'] = _books_year()
     return render(request, 'tracker/hub.html', context)
 
 app_hub = hub_view
