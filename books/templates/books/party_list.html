@@ -1,0 +1,63 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% if kind == 'IN' %}{% trans "Client cards" %}{% else %}{% trans "Supplier cards" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% if kind == 'IN' %}{% trans "Client cards" %}{% else %}{% trans "Supplier cards" %}{% endif %}{% if year %} {{ year }}{% endif %}</h1>
+        <p class="lede">{% if kind == 'IN' %}{% trans "Every client with what they bought from the books: open one for its full card, ready to print." %}{% else %}{% trans "Every supplier with what was paid to them from the books: open one for its full card, ready to print." %}{% endif %}</p>
+    </div>
+    <div class="actions no-print">
+        <button type="button" class="btn" onclick="window.print()">{% icon "printer" %}{% trans "Print" %}</button>
+    </div>
+</div>
+
+{% include 'books/_nav.html' %}
+
+<div class="stats">
+    <div class="stat"><div class="stat-label">{% icon "users" %}{% if kind == 'IN' %}{% trans "Clients" %}{% else %}{% trans "Suppliers" %}{% endif %}</div><div class="stat-value">{{ page.paginator.count }}</div><div class="stat-meta">{{ totals.n|default:0 }} {% trans "documents" %}</div></div>
+    <div class="stat"><div class="stat-label">{% icon "euro" %}{% trans "Net amount" %}</div><div class="stat-value">{{ totals.net|money }}</div><div class="stat-meta">{% trans "VAT" %} {{ totals.vat|money }}</div></div>
+</div>
+
+<div class="card">
+    <form method="GET" class="toolbar no-print" style="flex-wrap:wrap">
+        {% if book %}<input type="hidden" name="book" value="{{ book.id }}">{% endif %}
+        <div class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ query }}" placeholder="{% trans 'Name or ΑΦΜ' %}" aria-label="{% trans 'Search' %}"></div>
+        <select name="year" aria-label="{% trans 'Year' %}"><option value="">{% trans "All years" %}</option>{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+        <label class="subtle" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="all" value="1" {% if show_all %}checked{% endif %}>{% trans "Also without book entries" %}</label>
+        <button type="submit" class="btn btn-sm">{% trans "Filter" %}</button>
+        {% if query or year or show_all %}<a href="?{% if book %}book={{ book.id }}{% endif %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>{% endif %}
+    </form>
+    {% if page.object_list %}
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% trans "Name" %}</th><th>{% trans "ΑΦΜ" %}</th><th class="num">{% trans "Documents" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th>{% trans "Last" %}</th><th class="no-print"></th></tr></thead>
+        <tbody>{% for p in page.object_list %}
+            <tr data-href="{% url 'books:party' which p.id %}{% if keep %}?{{ keep }}{% endif %}" class="row-link">
+                <td><a href="{% url 'books:party' which p.id %}{% if keep %}?{{ keep }}{% endif %}">{{ p.name }}</a>{% if p.city %}<span class="secondary">{{ p.city }}</span>{% endif %}</td>
+                <td class="mono subtle">{{ p.tax_id|default:"—" }}</td>
+                <td class="num">{{ p.n }}</td>
+                <td class="num"><strong>{{ p.net|money }}</strong></td>
+                <td class="num subtle">{{ p.vat|money }}</td>
+                <td class="nowrap subtle">{{ p.last|date:"d/m/Y"|default:"—" }}</td>
+                <td class="actions no-print"><a href="{% url 'books:party' which p.id %}" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Open' %}">{% icon "chevron-right" %}</a></td>
+            </tr>{% endfor %}</tbody>
+    </table></div>
+    {% if page.has_other_pages %}
+    <div class="card-footer no-print">
+        {% if page.has_previous %}<a class="btn btn-sm" href="?page={{ page.previous_page_number }}{% if keep %}&{{ keep }}{% endif %}{% if show_all %}&all=1{% endif %}">{% trans "Previous" %}</a>{% endif %}
+        <span class="subtle">{% blocktrans with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktrans %}</span>
+        {% if page.has_next %}<a class="btn btn-sm" href="?page={{ page.next_page_number }}{% if keep %}&{{ keep }}{% endif %}{% if show_all %}&all=1{% endif %}">{% trans "Next" %}</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty"><div class="empty-title">{% trans "No cards match" %}</div><p>{% trans "Import the books and the SoftOne client and supplier lists, or change the filters." %}</p></div>
+    {% endif %}
+</div>
+
+{% if unlinked %}
+<div class="callout no-print" style="margin-top:16px">{% icon "info" %}<div>
+    {% blocktrans with n=unlinked %}{{ n }} book lines are not on any card: they describe the cost (e.g. ΕΝΟΙΚΙΟ, ΕΙΣΦΟΡΕΣ ΕΦΚΑ) instead of naming a company.{% endblocktrans %}
+    <form method="POST" action="{% url 'books:relink' which %}" style="display:inline">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% trans "Check again" %}</button></form>
+</div></div>
+{% endif %}
+{% endblock %}

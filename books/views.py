@@ -22,10 +22,10 @@ from core.utils import to_decimal
 from tracker.models import Customer, Supplier
 from tracker.stock import log_activity
 
-from .importer import apply_plan, plan_file
+from .importer import apply_files, plan_files
+from .linking import link_entries
 from .models import (CATEGORY_CHOICES, CATEGORY_KIND, EXPENSE, EXPENSE_CATEGORIES, INCOME, INCOME_CATEGORIES,
                      VAT_RATES, Book, Entry, EntryLine)
-from .parser import BookFileError
 
 ZERO = Decimal('0.00')
 CATEGORY_LABELS = dict(CATEGORY_CHOICES)
@@ -87,9 +87,9 @@ def overview(request):
     expense_cats = [{'code': c, 'label': l, 'total': by_cat.get(c, ZERO)} for c, l in EXPENSE_CATEGORIES if by_cat.get(c)]
 
     # Biggest clients and suppliers of the year
-    top_clients = list(y_entries.filter(kind=INCOME).values('counterparty')
+    top_clients = list(y_entries.filter(kind=INCOME, customer__isnull=False).values('customer_id', 'customer__name')
                        .annotate(t=Sum('net_amount'), n=Count('id')).order_by('-t')[:8])
-    top_suppliers = list(y_entries.filter(kind=EXPENSE).exclude(counterparty='').values('counterparty')
+    top_suppliers = list(y_entries.filter(kind=EXPENSE, supplier__isnull=False).values('supplier_id', 'supplier__name')
                          .annotate(t=Sum('net_amount'), n=Count('id')).order_by('-t')[:8])
 
     previous = per_year.get(year - 1)
@@ -218,6 +218,7 @@ def _save_entry(request, entry):
         paid_on = datetime.date.fromisoformat(post['paid_on']) if post.get('paid_on') else None
     except ValueError:
         return _('Enter a valid payment date.')
+    before = (entry.kind, entry.counterparty) if entry.pk else None
     entry.book, entry.date, entry.kind, entry.paid_on = book, date, kind, paid_on
     entry.document = post.get('document', '').strip()[:60]
     entry.counterparty = post.get('counterparty', '').strip()[:255]
@@ -225,8 +226,8 @@ def _save_entry(request, entry):
     entry.drive_url = post.get('drive_url', '').strip()[:500] if post.get('drive_url', '').startswith('http') else ''
     entry.notes = post.get('notes', '').strip()
     entry.vat_amount = to_decimal(post.get('vat_amount'))
-    entry.customer = Customer.objects.filter(name=entry.counterparty).first() if kind == INCOME else None
-    entry.supplier = Supplier.objects.filter(name=entry.counterparty).first() if kind == EXPENSE else None
+    if (entry.kind, entry.counterparty) != before:      # new name or type: find its card again
+        entry.customer = entry.supplier = None
     if not entry.pk:
         entry.created_by = request.user
     entry.save()
@@ -238,6 +239,8 @@ def _save_entry(request, entry):
                                  vat_rate=rate if rate in VAT_RATES else None)
     entry.recalc_net()
     entry.save(update_fields=['net_amount'])
+    if not (entry.customer_id or entry.supplier_id):
+        link_entries(Entry.objects.filter(pk=entry.pk))
     return None
 
 
@@ -290,13 +293,7 @@ def _clear_upload(request):
 
 
 def _plans(folder):
-    plans, errors = [], []
-    for name in sorted(os.listdir(folder)):
-        try:
-            plans.append(plan_file(os.path.join(folder, name), name.split('__', 1)[-1]))
-        except BookFileError as e:
-            errors.append(str(e))
-    return plans, errors
+    return plan_files([(os.path.join(folder, name), name.split('__', 1)[-1]) for name in sorted(os.listdir(folder))])
 
 
 def import_books(request):
@@ -324,15 +321,13 @@ def import_books(request):
         folder = None
 
     if request.method == 'POST' and request.POST.get('step') == 'confirm' and folder:
-        plans, _errors = _plans(folder)
-        added = 0
-        for plan in plans:
-            if not plan['failed_checks']:
-                added += apply_plan(plan, request.user)
+        result = apply_files(_plans(folder), request.user)
         _clear_upload(request)
-        log_activity(request, 'book_import', f'{added} entries', reverse('books:overview'))
-        messages.success(request, _('Imported %(n)s new entries.') % {'n': added})
-        return redirect('books:overview')
+        log_activity(request, 'book_import', f"{result['entries']} entries, {result['cards_new']} cards",
+                     reverse('books:overview'))
+        messages.success(request, _('Imported %(n)s new entries. %(c)s new client/supplier cards, %(u)s filled in.') % {
+            'n': result['entries'], 'c': result['cards_new'], 'u': result['cards_updated']})
+        return redirect('books:parties' if not result['entries'] else 'books:overview')
 
     if request.method == 'POST' and request.POST.get('step') == 'rename':
         b = Book.objects.filter(pk=_int(request.POST.get('book'))).first()
@@ -347,9 +342,11 @@ def import_books(request):
         _clear_upload(request)
         return redirect('books:import')
 
-    plans, errors = _plans(folder) if folder else ([], [])
+    planned = _plans(folder) if folder else {'books': [], 'lists': [], 'errors': []}
+    plans = planned['books']
     return render(request, 'books/import.html', {
-        'plans': plans, 'errors': errors,
+        'plans': plans, 'errors': planned['errors'], 'lists': planned['lists'],
         'n_new': sum(p['n_new'] for p in plans if not p['failed_checks']),
+        'n_cards': sum(len(p['new']) + len(p['update']) for p in planned['lists']),
         'books': Book.objects.annotate(n=Count('entries'), first=Min('entries__date'), last=Max('entries__date')),
     })

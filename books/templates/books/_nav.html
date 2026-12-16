@@ -1,7 +1,9 @@
-{% load i18n %}<div class="toolbar" style="padding:0;margin-bottom:16px;gap:10px;flex-wrap:wrap">
+{% load i18n %}<div class="toolbar no-print" style="padding:0;margin-bottom:16px;gap:10px;flex-wrap:wrap">
     <nav class="tabs" style="border:0;padding:0">
         <a href="{% url 'books:overview' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'overview' %}active{% endif %}">{% trans "Overview" %}</a>
         <a href="{% url 'books:entries' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'entries' %}active{% endif %}">{% trans "Entries" %}</a>
+        <a href="{% url 'books:parties' 'clients' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'clients' %}active{% endif %}">{% trans "Client cards" %}</a>
+        <a href="{% url 'books:parties' 'suppliers' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'suppliers' %}active{% endif %}">{% trans "Supplier cards" %}</a>
         <a href="{% url 'books:import' %}" class="tab {% if tab == 'import' %}active{% endif %}">{% trans "Import" %}</a>
     </nav>
     {% if books and tab != 'import' %}

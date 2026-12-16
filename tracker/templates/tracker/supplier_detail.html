@@ -24,7 +24,7 @@
             <div class="subtle" style="font-size:12.5px">{{ pos|length }} {% if pos|length == 1 %}{% trans "PO" %}{% else %}{% trans "POs" %}{% endif %} · {{ open_count }} {% trans "open" %}</div>
         </div>
     </div>
-    <div class="card-footer"><a href="{% url 'po_list' %}?supplier={{ supplier.id }}#new-po" class="btn btn-sm btn-primary">{% icon "cart" %}{% trans "New purchase order" %}</a></div>
+    <div class="card-footer"><a href="{% url 'books:party' 'suppliers' supplier.id %}" class="btn btn-sm">{% icon "file" %}{% trans "Book card" %}</a><a href="{% url 'po_list' %}?supplier={{ supplier.id }}#new-po" class="btn btn-sm btn-primary">{% icon "cart" %}{% trans "New purchase order" %}</a></div>
 </section>
 
 <div class="grid grid-main-side">

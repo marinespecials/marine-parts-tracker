@@ -11,7 +11,7 @@
 
 {% with tab='import' %}{% include 'books/_nav.html' %}{% endwith %}
 
-{% if plans or errors %}
+{% if plans or errors or lists %}
 <section class="card mb-20">
     <div class="card-header"><div class="card-title">{% trans "Check before importing" %}</div></div>
     {% for e in errors %}<div class="callout" style="margin:12px 16px 0">{% icon "alert" %}<div>{{ e }}</div></div>{% endfor %}
@@ -29,11 +29,20 @@
             </tr>{% endfor %}</tbody>
     </table></div>
     {% endif %}
+    {% if lists %}
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% trans "Client / supplier lists" %}</th><th class="num">{% trans "Rows" %}</th><th class="num">{% trans "New cards" %}</th><th class="num">{% trans "Already in the app" %}</th></tr></thead>
+        <tbody>{% for l in lists %}
+            <tr><td>{% if l.kind == 'IN' %}{% trans "Clients" %}{% else %}{% trans "Suppliers" %}{% endif %}</td>
+                <td class="num">{{ l.n_rows }}</td><td class="num"><strong>{{ l.new|length }}</strong></td><td class="num">{{ l.update|length }}</td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+    {% endif %}
     <div class="card-footer">
         <form method="POST">{% csrf_token %}<input type="hidden" name="step" value="cancel"><button class="btn btn-ghost">{% trans "Cancel" %}</button></form>
         <span class="topbar-spacer"></span>
-        {% if n_new %}
-        <form method="POST">{% csrf_token %}<input type="hidden" name="step" value="confirm"><button class="btn btn-primary">{% blocktrans with n=n_new %}Import {{ n }} new entries{% endblocktrans %}{% icon "arrow-right" %}</button></form>
+        {% if n_new or n_cards %}
+        <form method="POST">{% csrf_token %}<input type="hidden" name="step" value="confirm"><button class="btn btn-primary">{% if n_new %}{% blocktrans with n=n_new %}Import {{ n }} new entries{% endblocktrans %}{% else %}{% trans "Import the lists" %}{% endif %}{% icon "arrow-right" %}</button></form>
         {% else %}<span class="subtle">{% trans "Nothing new to import." %}</span>{% endif %}
     </div>
 </section>
@@ -46,6 +55,7 @@
         <div class="card-body">
             <input class="file-input" type="file" name="files" accept=".xlsx" multiple required>
             <p class="hint" style="margin-top:8px">{% trans "You can select many files at once, e.g. all years of both books." %}</p>
+            <p class="hint">{% trans "Add the SoftOne client and supplier lists (Πελάτες.xlsx, Προμηθευτές.xlsx) too: every book line is put on a client or supplier card, and the lists fill in ΑΦΜ, address and phone." %}</p>
         </div>
         <div class="card-footer"><span class="topbar-spacer"></span><button type="submit" class="btn btn-primary">{% trans "Check files" %}</button></div>
     </form>

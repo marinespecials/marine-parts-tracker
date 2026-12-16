@@ -587,7 +587,15 @@ td.empty-cell { padding: 0 !important; }
     a.entity { border: 0; }
     .labels { grid-template-columns: repeat(3, 1fr); gap: 4mm; }
     .qr-label { border: 1px dashed #bbb; min-height: 32mm; }
+    .table { font-size: 10.5px; }
+    .table th, .table td { padding: 4px 6px; }
+    .table-wrap { overflow: visible; }
+    .table thead { display: table-header-group; }
+    .table tr { break-inside: avoid; }
+    .grid-main-side { grid-template-columns: 1.6fr 1fr; }
+    a { color: inherit; text-decoration: none; }
 }
+@page { size: A4; margin: 12mm; }
 
 /* ---------- Import page ---------- */
 .seg-opt { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-2); }

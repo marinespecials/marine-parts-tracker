@@ -2808,3 +2808,157 @@ msgstr "Διέγραψε εγγραφή βιβλίου"
 
 msgid "Imported income/expenses book"
 msgstr "Εισήγαγε βιβλίο εσόδων-εξόδων"
+
+# ---- books: client / supplier cards
+msgid "Client / supplier lists"
+msgstr "Λίστες πελατών / προμηθευτών"
+
+msgid "New cards"
+msgstr "Νέες καρτέλες"
+
+msgid "Already in the app"
+msgstr "Υπάρχουν ήδη"
+
+msgid "Import the lists"
+msgstr "Εισαγωγή λιστών"
+
+msgid "Add the SoftOne client and supplier lists (Πελάτες.xlsx, Προμηθευτές.xlsx) too: every book line is put on a client or supplier card, and the lists fill in ΑΦΜ, address and phone."
+msgstr "Προσθέστε και τις λίστες πελατών και προμηθευτών του SoftOne (Πελάτες.xlsx, Προμηθευτές.xlsx): κάθε γραμμή του βιβλίου μπαίνει στην καρτέλα ενός πελάτη ή προμηθευτή, και οι λίστες συμπληρώνουν ΑΦΜ, διεύθυνση και τηλέφωνο."
+
+msgid "Client cards"
+msgstr "Καρτέλες πελατών"
+
+msgid "Supplier cards"
+msgstr "Καρτέλες προμηθευτών"
+
+msgid "Client card"
+msgstr "Καρτέλα πελάτη"
+
+msgid "Supplier card"
+msgstr "Καρτέλα προμηθευτή"
+
+msgid "Book card"
+msgstr "Καρτέλα βιβλίου"
+
+msgid "Printed"
+msgstr "Εκτυπώθηκε"
+
+msgid "Sales (net)"
+msgstr "Πωλήσεις (καθαρά)"
+
+msgid "Purchases (net)"
+msgstr "Αγορές (καθαρά)"
+
+msgid "Total with VAT"
+msgstr "Σύνολο με ΦΠΑ"
+
+msgid "In the tracker"
+msgstr "Στην εφαρμογή"
+
+msgid "orders / invoices"
+msgstr "παραγγελίες / τιμολόγια"
+
+msgid "purchase orders"
+msgstr "παραγγελίες αγοράς"
+
+msgid "prices"
+msgstr "τιμές"
+
+msgid "Year by year"
+msgstr "Ανά έτος"
+
+msgid "Documents"
+msgstr "Παραστατικά"
+
+msgid "oldest first, with running total"
+msgstr "από το παλαιότερο, με προοδευτικό σύνολο"
+
+msgid "Book line"
+msgstr "Γραμμή βιβλίου"
+
+msgid "Running total"
+msgstr "Προοδευτικό σύνολο"
+
+msgid "Orders and invoices in the tracker"
+msgstr "Παραγγελίες και τιμολόγια στην εφαρμογή"
+
+msgid "Open client page"
+msgstr "Σελίδα πελάτη"
+
+msgid "No orders or invoices in the tracker yet."
+msgstr "Δεν υπάρχουν ακόμη παραγγελίες ή τιμολόγια στην εφαρμογή."
+
+msgid "Purchase orders in the tracker"
+msgstr "Παραγγελίες αγοράς στην εφαρμογή"
+
+msgid "Open supplier page"
+msgstr "Σελίδα προμηθευτή"
+
+msgid "No purchase orders in the tracker yet."
+msgstr "Δεν υπάρχουν ακόμη παραγγελίες αγοράς στην εφαρμογή."
+
+msgid "Same company twice?"
+msgstr "Η ίδια εταιρεία δύο φορές;"
+
+msgid "Also found in the books as:"
+msgstr "Στα βιβλία εμφανίζεται και ως:"
+
+msgid "Join another card into this one: its documents, orders and prices move here, and its name is remembered for future book lines."
+msgstr "Ενώστε μια άλλη καρτέλα με αυτή: τα παραστατικά, οι παραγγελίες και οι τιμές της έρχονται εδώ, και το όνομά της αναγνωρίζεται σε μελλοντικές γραμμές του βιβλίου."
+
+msgid "Probably the same:"
+msgstr "Πιθανώς η ίδια:"
+
+msgid "Join this card into the one you are viewing? This cannot be undone."
+msgstr "Ένωση αυτής της καρτέλας με αυτή που βλέπετε; Δεν αναιρείται."
+
+msgid "Join here"
+msgstr "Ένωση εδώ"
+
+msgid "Card to join"
+msgstr "Καρτέλα για ένωση"
+
+msgid "Choose a card…"
+msgstr "Επιλέξτε καρτέλα…"
+
+msgid "Every client with what they bought from the books: open one for its full card, ready to print."
+msgstr "Κάθε πελάτης με τις αγορές του από τα βιβλία: ανοίξτε έναν για ολόκληρη την καρτέλα του, έτοιμη για εκτύπωση."
+
+msgid "Every supplier with what was paid to them from the books: open one for its full card, ready to print."
+msgstr "Κάθε προμηθευτής με τις αγορές από αυτόν στα βιβλία: ανοίξτε έναν για ολόκληρη την καρτέλα του, έτοιμη για εκτύπωση."
+
+msgid "Name or ΑΦΜ"
+msgstr "Όνομα ή ΑΦΜ"
+
+msgid "Also without book entries"
+msgstr "Και χωρίς εγγραφές βιβλίου"
+
+msgid "Previous"
+msgstr "Προηγούμενη"
+
+msgid "Next"
+msgstr "Επόμενη"
+
+msgid "No cards match"
+msgstr "Καμία καρτέλα"
+
+msgid "Import the books and the SoftOne client and supplier lists, or change the filters."
+msgstr "Κάντε εισαγωγή των βιβλίων και των λιστών πελατών και προμηθευτών του SoftOne, ή αλλάξτε τα φίλτρα."
+
+msgid "Check again"
+msgstr "Νέος έλεγχος"
+
+msgid "%(n)s book lines are not on any card: they describe the cost (e.g. ΕΝΟΙΚΙΟ, ΕΙΣΦΟΡΕΣ ΕΦΚΑ) instead of naming a company."
+msgstr "%(n)s γραμμές του βιβλίου δεν ανήκουν σε καρτέλα: περιγράφουν το έξοδο (π.χ. ΕΝΟΙΚΙΟ, ΕΙΣΦΟΡΕΣ ΕΦΚΑ) αντί να γράφουν εταιρεία."
+
+msgid "%(a)s was joined into %(b)s."
+msgstr "Η καρτέλα %(a)s ενώθηκε με την %(b)s."
+
+msgid "%(n)s book lines put on a card, %(c)s new cards."
+msgstr "%(n)s γραμμές μπήκαν σε καρτέλα, %(c)s νέες καρτέλες."
+
+msgid "Imported %(n)s new entries. %(c)s new client/supplier cards, %(u)s filled in."
+msgstr "Εισήχθησαν %(n)s νέες εγγραφές. %(c)s νέες καρτέλες πελατών/προμηθευτών, %(u)s συμπληρώθηκαν."
+
+msgid "Joined client/supplier cards"
+msgstr "Ένωσε καρτέλες πελατών/προμηθευτών"

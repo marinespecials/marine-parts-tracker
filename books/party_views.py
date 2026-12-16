@@ -1,0 +1,215 @@
+"""Client and supplier cards (καρτέλες): everything the books and the tracker know about one company,
+on one printable page."""
+import io
+from urllib.parse import quote
+from decimal import Decimal
+
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Count, Max, Min, Q, Sum
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext as _
+
+from tracker.models import Customer, Supplier
+from tracker.stock import log_activity
+
+from .linking import link_entries, merge, similar_parties
+from .models import CATEGORY_CHOICES, EXPENSE, INCOME, Book, Entry, EntryLine
+
+ZERO = Decimal('0.00')
+CATEGORY_LABELS = dict(CATEGORY_CHOICES)
+PARTY = {
+    'clients': {'model': Customer, 'kind': INCOME, 'field': 'customer'},
+    'suppliers': {'model': Supplier, 'kind': EXPENSE, 'field': 'supplier'},
+}
+
+
+def _which(which):
+    if which not in PARTY:
+        raise Http404
+    return PARTY[which]
+
+
+def _int(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def party_list(request, which):
+    p = _which(which)
+    model = p['model']
+    books = list(Book.objects.all())
+    book = next((b for b in books if str(b.id) == request.GET.get('book', '')), None)
+    year = _int(request.GET.get('year'))
+    query = request.GET.get('q', '').strip()
+
+    cond = Q()
+    if book:
+        cond &= Q(book_entries__book=book)
+    if year:
+        cond &= Q(book_entries__date__year=year)
+    parties = model.objects.annotate(
+        n=Count('book_entries', filter=cond), net=Sum('book_entries__net_amount', filter=cond),
+        vat=Sum('book_entries__vat_amount', filter=cond), last=Max('book_entries__date', filter=cond))
+    if query:
+        ids = model.objects.filter(Q(name__icontains=query) | Q(tax_id__icontains=query) |
+                                   Q(book_aliases__name__icontains=query)).values('id')
+        parties = parties.filter(id__in=ids)
+    if not request.GET.get('all'):
+        parties = parties.filter(n__gt=0)
+    parties = parties.order_by('-net', 'name')
+    shown = Entry.objects.filter(**{f"{p['field']}__in": parties.values('id')})
+    if book:
+        shown = shown.filter(book=book)
+    if year:
+        shown = shown.filter(date__year=year)
+    totals = shown.aggregate(net=Sum('net_amount'), vat=Sum('vat_amount'), n=Count('id'))
+    years = _years(p['kind'])
+    page = Paginator(parties, 100).get_page(request.GET.get('page'))
+    keep = '&'.join(f'{k}={v}' for k, v in (('book', book.id if book else ''), ('year', year or ''), ('q', query))
+                    if v)
+    return render(request, 'books/party_list.html', {
+        'which': which, 'kind': p['kind'], 'page': page, 'totals': totals, 'books': books, 'book': book,
+        'year': year, 'years': years, 'query': query, 'keep': keep, 'show_all': bool(request.GET.get('all')),
+        'unlinked': Entry.objects.filter(kind=p['kind'], **{f"{p['field']}__isnull": True}).count(),
+        'tab': which,
+    })
+
+
+def _years(kind):
+    return sorted({d.year for d in Entry.objects.filter(kind=kind).dates('date', 'year')}, reverse=True)
+
+
+def party_card(request, which, party_id):
+    p = _which(which)
+    party = get_object_or_404(p['model'], pk=int(party_id))
+
+    if request.method == 'POST' and request.POST.get('merge_from'):
+        other = p['model'].objects.filter(pk=_int(request.POST.get('merge_from'))).first()
+        if other and other.pk != party.pk:
+            name = other.name
+            merge(other, party)
+            log_activity(request, 'party_merged', f'{name} → {party.name}',
+                         reverse('books:party', args=[which, party.pk]))
+            messages.success(request, _('%(a)s was joined into %(b)s.') % {'a': name, 'b': party.name})
+        return redirect('books:party', which=which, party_id=party.pk)
+
+    books = list(Book.objects.all())
+    book = next((b for b in books if str(b.id) == request.GET.get('book', '')), None)
+    all_entries = Entry.objects.filter(**{p['field']: party})
+    years = sorted({d.year for d in all_entries.dates('date', 'year')}, reverse=True)
+    year = _int(request.GET.get('year'))
+    entries = all_entries
+    if book:
+        entries = entries.filter(book=book)
+    if year:
+        entries = entries.filter(date__year=year)
+    entries = list(entries.select_related('book').prefetch_related('lines').order_by('date', 'id'))
+
+    running = ZERO
+    for e in entries:
+        running += e.total
+        e.running = running
+    sums = {'net': sum((e.net_amount for e in entries), ZERO), 'vat': sum((e.vat_amount for e in entries), ZERO)}
+    sums['total'] = sums['net'] + sums['vat']
+
+    # Every year (not only the shown one), per book
+    per_year = []
+    scoped = all_entries.filter(book=book) if book else all_entries
+    for row in scoped.values('date__year').annotate(n=Count('id'), net=Sum('net_amount'), vat=Sum('vat_amount'),
+                                                    ).order_by('-date__year'):
+        by_book = {r['book']: r['t'] for r in scoped.filter(date__year=row['date__year'])
+                   .values('book').annotate(t=Sum('net_amount'))}
+        per_year.append({'year': row['date__year'], 'n': row['n'], 'net': row['net'], 'vat': row['vat'],
+                         'total': (row['net'] or ZERO) + (row['vat'] or ZERO),
+                         'books': [by_book.get(b.id, ZERO) for b in books]})
+    by_category = [{'label': CATEGORY_LABELS.get(r['category'], r['category']), 'vat_rate': r['vat_rate'],
+                    'net': r['t']}
+                   for r in EntryLine.objects.filter(entry__in=[e.pk for e in entries])
+                   .values('category', 'vat_rate').annotate(t=Sum('net')).order_by('-t')]
+
+    if request.GET.get('export') == 'xlsx':
+        return _export(party, entries, which, year)
+
+    tracker = _tracker_links(party, which)
+    return render(request, 'books/party_card.html', {
+        'which': which, 'kind': p['kind'], 'party': party, 'entries': entries, 'sums': sums,
+        'per_year': per_year, 'by_category': by_category, 'books': books, 'book': book,
+        'year': year, 'years': years, 'tracker': tracker,
+        'span': all_entries.aggregate(first=Min('date'), last=Max('date'), n=Count('id')),
+        'aliases': party.book_aliases.order_by('name'),
+        'similar': similar_parties(party),
+        'others': p['model'].objects.exclude(pk=party.pk).order_by('name').only('id', 'name'),
+        'printed': timezone.localtime(), 'tab': which,
+        'keep': '&'.join(f'{k}={v}' for k, v in (('book', book.id if book else ''), ('year', year or '')) if v),
+    })
+
+
+def _tracker_links(party, which):
+    """What the tracker has for this company: orders and invoices (clients), purchase orders and bills
+    (suppliers)."""
+    from finance.models import Invoice
+    if which == 'clients':
+        docs = Invoice.objects.filter(customer=party)
+        invoices = docs.filter(status__in=['UNPAID', 'OVERDUE', 'PAID'])
+        orders = docs.filter(status__in=['PENDING', 'PROCESSING', 'DELIVERED'])
+        return {
+            'url': reverse('finance:client_ledger', args=[party.pk]),
+            'invoices': invoices.order_by('-issue_date')[:10], 'n_invoices': invoices.count(),
+            'orders': orders.order_by('-issue_date')[:10], 'n_orders': orders.count(),
+            'open': invoices.filter(status__in=['UNPAID', 'OVERDUE']).aggregate(t=Sum('total_amount'))['t'] or ZERO,
+        }
+    pos = party.purchaseorder_set.order_by('-issue_date')
+    bills = Invoice.objects.filter(supplier=party)
+    return {
+        'url': reverse('supplier_detail', args=[party.pk]),
+        'pos': pos[:10], 'n_pos': pos.count(), 'po_total': pos.aggregate(t=Sum('total_amount'))['t'] or ZERO,
+        'invoices': bills.order_by('-issue_date')[:10], 'n_invoices': bills.count(),
+        'n_prices': party.prices.count(),
+    }
+
+
+def _export(party, entries, which, year):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+    wb = Workbook()
+    ws = wb.active
+    ws.title = (_('Client') if which == 'clients' else _('Supplier'))[:30]
+    ws.append([party.name])
+    ws['A1'].font = Font(bold=True, size=13)
+    ws.append([f"{_('ΑΦΜ')} {party.tax_id}" if party.tax_id else ''])
+    ws.append([])
+    ws.append([_('Date'), _('Book'), _('Document'), _('Book line'), _('Category'), _('Net amount'), _('VAT'),
+               _('Total'), _('Running total'), _('Paid on'), _('ΜΑΡΚ')])
+    for cell in ws[4]:
+        cell.font = Font(bold=True)
+    for e in entries:
+        ws.append([e.date, e.book.short_name, e.document, e.counterparty,
+                   ', '.join(str(CATEGORY_LABELS.get(line.category, line.category)) for line in e.lines.all()),
+                   float(e.net_amount), float(e.vat_amount), float(e.total), float(e.running), e.paid_on, e.mark])
+        ws.cell(ws.max_row, 1).number_format = 'DD/MM/YYYY'
+        ws.cell(ws.max_row, 10).number_format = 'DD/MM/YYYY'
+    for col, width in zip('ABCDEFGHIJK', (11, 10, 14, 40, 28, 12, 11, 12, 13, 11, 18)):
+        ws.column_dimensions[col].width = width
+    out = io.BytesIO()
+    wb.save(out)
+    response = HttpResponse(out.getvalue(),
+                            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    name = ' '.join(''.join(c for c in party.name if c.isalnum() or c in ' -_').split())[:50] or 'card'
+    name += f'-{year}.xlsx' if year else '.xlsx'
+    response['Content-Disposition'] = f"attachment; filename=\"card.xlsx\"; filename*=UTF-8''{quote(name)}"
+    return response
+
+
+def relink_view(request, which):
+    """Put book lines that have no client/supplier yet on a card."""
+    _which(which)
+    if request.method == 'POST':
+        linked, created = link_entries()
+        messages.success(request, _('%(n)s book lines put on a card, %(c)s new cards.') % {'n': linked, 'c': created})
+    return redirect('books:parties', which=which)

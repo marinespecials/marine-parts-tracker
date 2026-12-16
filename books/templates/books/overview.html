@@ -86,13 +86,13 @@
     <section class="card">
         <div class="card-header"><div class="card-title">{% trans "Biggest clients" %} {{ year }}</div><span class="card-sub">{% trans "net €" %}</span></div>
         <div class="table-wrap"><table class="table"><tbody>{% for c in top_clients %}
-            <tr><td>{{ c.counterparty|default:"—" }}<span class="secondary">{{ c.n }} {% trans "documents" %}</span></td><td class="num">{{ c.t|money }}</td><td class="num subtle">{{ c.t|percent_of:totals.income }}%</td></tr>
+            <tr><td><a href="{% url 'books:party' 'clients' c.customer_id %}?year={{ year }}">{{ c.customer__name }}</a><span class="secondary">{{ c.n }} {% trans "documents" %}</span></td><td class="num">{{ c.t|money }}</td><td class="num subtle">{{ c.t|percent_of:totals.income }}%</td></tr>
         {% empty %}<tr><td class="subtle">{% trans "No income this year." %}</td></tr>{% endfor %}</tbody></table></div>
     </section>
     <section class="card">
         <div class="card-header"><div class="card-title">{% trans "Biggest suppliers" %} {{ year }}</div><span class="card-sub">{% trans "net €" %}</span></div>
         <div class="table-wrap"><table class="table"><tbody>{% for c in top_suppliers %}
-            <tr><td>{{ c.counterparty }}<span class="secondary">{{ c.n }} {% trans "documents" %}</span></td><td class="num">{{ c.t|money }}</td><td class="num subtle">{{ c.t|percent_of:totals.expenses }}%</td></tr>
+            <tr><td><a href="{% url 'books:party' 'suppliers' c.supplier_id %}?year={{ year }}">{{ c.supplier__name }}</a><span class="secondary">{{ c.n }} {% trans "documents" %}</span></td><td class="num">{{ c.t|money }}</td><td class="num subtle">{{ c.t|percent_of:totals.expenses }}%</td></tr>
         {% empty %}<tr><td class="subtle">{% trans "No expenses this year." %}</td></tr>{% endfor %}</tbody></table></div>
     </section>
 </div>

@@ -3,14 +3,15 @@
     python manage.py import_books "C:\\...\\Φάκελος εταιριών" --dry-run
     python manage.py import_books "C:\\...\\Φάκελος εταιριών"
 
-A folder is searched for files whose name starts with 'Έσοδα_Έξοδα'. Already imported rows are skipped.
-A file whose totals don't match its 'Γενικά σύνολα' row is not imported.
+A folder is searched for files whose name starts with 'Έσοδα_Έξοδα', and for the SoftOne client and supplier
+lists ('… Πελάτες.xlsx', '… Προμηθευτές.xlsx'). Already imported rows are skipped. A file whose totals don't match
+its 'Γενικά σύνολα' row is not imported. Every book line is then put on a client or supplier card.
 """
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
-from books.importer import apply_plan, plan_file
+from books.importer import apply_files, plan_files
 from books.parser import BookFileError, norm
 
 
@@ -25,7 +26,8 @@ class Command(BaseCommand):
         files = []
         for p in map(Path, paths):
             if p.is_dir():
-                files += sorted(f for f in p.rglob('*.xlsx') if norm(f.name).startswith('ΕΣΟΔΑ_ΕΞΟΔΑ'))
+                files += sorted(f for f in p.rglob('*.xlsx') if norm(f.name).startswith('ΕΣΟΔΑ_ΕΞΟΔΑ')
+                                or norm(f.stem).endswith(('ΠΕΛΑΤΕΣ', 'ΠΡΟΜΗΘΕΥΤΕΣ')))
             elif p.is_file():
                 files.append(p)
             else:
@@ -33,27 +35,30 @@ class Command(BaseCommand):
         if not files:
             raise CommandError('No Έσοδα_Έξοδα*.xlsx files found.')
 
-        total_new = problems = 0
-        for f in files:
-            try:
-                plan = plan_file(f, f.name)
-            except BookFileError as e:
-                problems += 1
-                self.stdout.write(self.style.ERROR(f'✗ {f.name}: {e}'))
-                continue
-            h = plan['header']
-            line = (f"{f.name}: {h['owner_name']} {h['year']} · {plan['n_rows']} rows "
-                    f"({plan['n_new']} new, {plan['n_existing']} already in) · "
-                    f"income {plan['income']:.2f} · expenses {plan['expenses']:.2f}")
-            if plan['failed_checks']:
+        plan = plan_files([(f, f.name) for f in files])
+        problems = len(plan['errors'])
+        for e in plan['errors']:
+            self.stdout.write(self.style.ERROR(f'✗ {e}'))
+        for p in plan['books']:
+            h = p['header']
+            line = (f"{p['filename']}: {h['owner_name']} {h['year']} · {p['n_rows']} rows "
+                    f"({p['n_new']} new, {p['n_existing']} already in) · "
+                    f"income {p['income']:.2f} · expenses {p['expenses']:.2f}")
+            if p['failed_checks']:
                 problems += 1
                 self.stdout.write(self.style.ERROR('✗ ' + line))
-                for c in plan['failed_checks']:
+                for c in p['failed_checks']:
                     self.stdout.write(f"    {c['column']}: book says {c['expected']}, read {c['read']}")
-                continue
-            if not dry_run:
-                plan_new = apply_plan(plan)
-                total_new += plan_new
-            self.stdout.write(self.style.SUCCESS('✓ ' + line))
-        result = 'dry run, nothing saved' if dry_run else f'{total_new} entries added'
+            else:
+                self.stdout.write(self.style.SUCCESS('✓ ' + line))
+        for p in plan['lists']:
+            what = 'clients' if p['kind'] == 'IN' else 'suppliers'
+            self.stdout.write(self.style.SUCCESS(
+                f"✓ {what} lists: {p['n_rows']} rows · {len(p['new'])} new cards · {len(p['update'])} already in"))
+        if dry_run:
+            result = 'dry run, nothing saved'
+        else:
+            r = apply_files(plan)
+            result = (f"{r['entries']} entries added · {r['cards_new']} new cards · {r['cards_updated']} filled in · "
+                      f"{r['linked']} lines put on a card")
         self.stdout.write(f'\n{len(files)} files · {problems} with problems · {result}')

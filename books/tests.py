@@ -224,3 +224,148 @@ class PageTests(TestCase):
         self.assertRedirects(self.client.get(reverse('books:overview')), reverse('app_hub'), fetch_redirect_response=False)
         self.client.logout()
         self.assertIn('/login/', self.client.get(reverse('books:export'))['Location'])
+
+
+def party_list_rows(kind_title='Λίστα πελατών'):
+    return [
+        [kind_title], ['ΚΑΤΣΙΡΟΥΜΠΑΣ ΑΘΑΝΑΣΙΟΣ, ΕΔΡΑ'], ['ΠΑΠΑΣΤΡΑΤΟΥ 36'], ['Α.Φ.Μ. :052348493 ΔΟΥ :Ε ΠΕΙΡΑΙΑ'], [''],
+        ['A/A', 'Κωδικός', 'Επωνυμία', 'Α.Φ.Μ.', 'Διεύθυνση', 'Περιοχή', 'Τ.Κ.', 'Τηλ.1', 'Τηλ.2', 'Fax', 'Web page', 'email'],
+        [1, '30.00.0001', 'BLUE STAR FERRIES ΜΟΝΟΠΡΟΣΩΠΗ ΝΑΥΤΙΛΙΑΚΗ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ', '094385614', 'ΛΥΣΙΚΡΑΤΟΥΣ 1', 'ΑΘΗΝΑ',
+         '17674', '2108919040', None, None, None, 'Office [e-iro@attica-group.com]'],
+        [2, '30.00.0002', 'ZIA YACHTING', '', None, None, None, None, None, None, None, None],
+    ]
+
+
+class LinkingTests(TestCase):
+    def test_names_compare_without_form_accents_or_dates(self):
+        from .linking import clean_name, name_key
+        self.assertEqual(name_key('Ισχύς Α.Ε.'), name_key('ΙΣΧΥΣ AE'))          # Latin AE, accents, dots
+        self.assertEqual(name_key('BLUE STAR FERRIES N.A.E'), name_key('BLUE STAR FERRIES ΜΟΝΟΠΡΟΣΩΠΗ NAE'))
+        self.assertEqual(clean_name('COSMOTE (04/01/21-03/02/21)'), 'COSMOTE')
+        self.assertEqual(clean_name('COSMOTE 06/02/21-05/03/21'), 'COSMOTE')
+        self.assertEqual(clean_name('BLUE STAR FERRIES - DIAGORAS'), 'BLUE STAR FERRIES')
+        self.assertEqual(clean_name('ΕΝΟΙΚΙΟ 01/2020'), 'ΕΝΟΙΚΙΟ')
+
+    def _entry(self, kind, name, book=None):
+        book = book or Book.objects.get_or_create(tax_id='052348493', defaults={'owner_name': 'Χ', 'short_name': 'Θ'})[0]
+        return Entry.objects.create(book=book, kind=kind, date=datetime.date(2025, 1, 1), counterparty=name,
+                                    net_amount=Decimal('10'))
+
+    def test_every_line_gets_a_card_once(self):
+        from .linking import link_entries
+        from tracker.models import Supplier
+        isxys = Supplier.objects.create(name='ΙΣΧΥΣ ΑΕ ΕΜΠΟΡΙΚΗ ΕΙΣΑΓΩΓΙΚΗ')
+        a = self._entry(EXPENSE, 'ΙΣΧΥΣ ΑΕ')                     # starts the longer name -> same card
+        b = self._entry(EXPENSE, 'COSMOTE 06/02/21-05/03/21')
+        c = self._entry(EXPENSE, 'COSMOTE (04/01/21-03/02/21)')   # same new card as b
+        d = self._entry(EXPENSE, 'ΕΝΟΙΚΙΟ 01/2020')               # a description, not a company
+        e = self._entry(INCOME, 'BLUE STAR FERRIES - DIAGORAS')
+        self.assertEqual(link_entries(), (4, 2))
+        for x in (a, b, c, d, e):
+            x.refresh_from_db()
+        self.assertEqual(a.supplier, isxys)
+        self.assertEqual((b.supplier.name, c.supplier_id), ('COSMOTE', b.supplier_id))
+        self.assertIsNone(d.supplier)
+        self.assertEqual(e.customer.name, 'BLUE STAR FERRIES')
+        self.assertEqual(link_entries(), (0, 0))
+
+    def test_two_possible_cards_means_no_guess(self):
+        from .linking import link_entries
+        from tracker.models import Supplier
+        Supplier.objects.create(name='ΠΑΡΠΑΝΕΛΑΣ ΗΛΕΚΤΡΟΝΙΚΑ')
+        Supplier.objects.create(name='ΠΑΡΠΑΝΕΛΑΣ ΗΛΕΚΤΡΟΛΟΓΙΚΑ')
+        entry = self._entry(EXPENSE, 'ΠΑΡΠΑΝΕΛΑΣ')
+        link_entries()
+        entry.refresh_from_db()
+        self.assertEqual(entry.supplier.name, 'ΠΑΡΠΑΝΕΛΑΣ')        # its own card, joined by hand if needed
+
+    def test_client_list_fills_cards_and_matches_by_tax_id(self):
+        from .linking import apply_party_list, link_entries, parse_party_list, plan_party_list
+        Customer.objects.create(name='BLUE STAR FERRIES NAE')        # already in the tracker
+        parsed = parse_party_list(party_list_rows())
+        self.assertEqual((parsed['kind'], len(parsed['rows'])), (INCOME, 2))
+        plan = plan_party_list(INCOME, parsed['rows'] + parsed['rows'])   # same list twice: no duplicates
+        self.assertEqual((len(plan['new']), len(plan['update'])), (1, 1))
+        self.assertEqual(apply_party_list(plan), (1, 1))
+        blue = Customer.objects.get(name='BLUE STAR FERRIES NAE')
+        self.assertEqual((blue.tax_id, blue.email, blue.city), ('094385614', 'e-iro@attica-group.com', 'ΑΘΗΝΑ 17674'))
+        # the list's full name is remembered, so a book line with it finds the same card
+        entry = self._entry(INCOME, 'BLUE STAR FERRIES ΜΟΝΟΠΡΟΣΩΠΗ ΝΑΥΤΙΛΙΑΚΗ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ')
+        link_entries()
+        entry.refresh_from_db()
+        self.assertEqual(entry.customer, blue)
+        again = plan_party_list(INCOME, parsed['rows'])
+        self.assertEqual((len(again['new']), len(again['update'])), (0, 2))
+        self.assertIsNone(parse_party_list(book_rows()))
+
+    def test_same_name_other_tax_id_is_another_company(self):
+        from .linking import parse_party_list, plan_party_list
+        Customer.objects.create(name='BLUE STAR FERRIES ΜΟΝΟΠΡΟΣΩΠΗ ΝΑΥΤΙΛΙΑΚΗ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ', tax_id='999999999')
+        plan = plan_party_list(INCOME, parse_party_list(party_list_rows())['rows'][:1])
+        self.assertEqual(len(plan['new']), 1)
+
+    def test_merge_moves_everything_and_remembers_the_name(self):
+        from finance.models import Invoice
+        from .linking import link_entries, merge, similar_parties
+        keep = Customer.objects.create(name='ZIA YACHTING SA', tax_id='123456789')
+        dupe = Customer.objects.create(name='ZIA YACHTING CHARTERS', phone='210 1234567')
+        self._entry(INCOME, 'ZIA YACHTING CHARTERS')
+        link_entries()
+        Invoice.objects.create(invoice_number='1', customer=dupe, total_amount=50, status='UNPAID')
+        self.assertIn(dupe, similar_parties(keep))
+        merge(dupe, keep)
+        self.assertFalse(Customer.objects.filter(pk=dupe.pk).exists())
+        keep.refresh_from_db()
+        self.assertEqual((keep.book_entries.count(), Invoice.objects.get().customer, keep.phone), (1, keep, '210 1234567'))
+        later = self._entry(INCOME, 'ZIA YACHTING CHARTERS')
+        link_entries()
+        later.refresh_from_db()
+        self.assertEqual(later.customer, keep)
+
+
+class CardPageTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client.force_login(User.objects.create_user('office', password='correct-horse-battery'))
+        self.client.post(reverse('books:import'), {'step': 'upload', 'files': [
+            SimpleUploadedFile('Έσοδα_Έξοδα Θανάσης 2025.xlsx', xlsx_bytes(book_rows())),
+            SimpleUploadedFile('Θανάσης Πελάτες.xlsx', xlsx_bytes(party_list_rows()))]})
+
+    def test_import_page_shows_lists_and_imports_them_first(self):
+        page = self.client.get(reverse('books:import'))
+        self.assertEqual([(l['kind'], len(l['new'])) for l in page.context['lists']], [(INCOME, 2)])
+        self.client.post(reverse('books:import'), {'step': 'confirm'})
+        blue = Customer.objects.get(tax_id='094385614')
+        self.assertEqual(blue.book_entries.count(), 2)                # BLUE STAR FERRIES lines found the list's card
+        self.assertEqual(Customer.objects.get(name='ZIA YACHTING').book_entries.count(), 1)
+
+    def test_lists_cards_and_printable_card(self):
+        self.client.post(reverse('books:import'), {'step': 'confirm'})
+        blue = Customer.objects.get(tax_id='094385614')
+        listing = self.client.get(reverse('books:parties', args=['clients']), {'year': 2025})
+        self.assertContains(listing, blue.name)
+        self.assertEqual(listing.context['totals']['net'], Decimal('800.00'))   # 560 − 60 + 300 (branch has no card)
+        card = self.client.get(reverse('books:party', args=['clients', blue.id]))
+        self.assertEqual(card.status_code, 200)
+        self.assertEqual(card.context['sums']['net'], Decimal('500.00'))
+        self.assertEqual([e.running for e in card.context['entries']], [Decimal('694.40'), Decimal('620.00')])
+        self.assertContains(card, 'window.print()')
+        export = self.client.get(reverse('books:party', args=['clients', blue.id]), {'export': 'xlsx'})
+        self.assertIn("filename*=UTF-8''", export['Content-Disposition'])
+        self.assertEqual(openpyxl.load_workbook(io.BytesIO(export.content)).active.max_row, 6)
+        suppliers = self.client.get(reverse('books:parties', args=['suppliers']))
+        self.assertEqual(suppliers.status_code, 200)
+        self.assertEqual(self.client.get('/books/others/').status_code, 404)
+
+    def test_join_two_cards_from_the_card(self):
+        self.client.post(reverse('books:import'), {'step': 'confirm'})
+        blue, zia = Customer.objects.get(tax_id='094385614'), Customer.objects.get(name='ZIA YACHTING')
+        self.client.post(reverse('books:party', args=['clients', blue.id]), {'merge_from': zia.id})
+        self.assertFalse(Customer.objects.filter(pk=zia.pk).exists())
+        self.assertEqual(blue.book_entries.count(), 3)
+
+    def test_technicians_cannot_open_cards(self):
+        tech = User.objects.create_user('tech', password='correct-horse-battery')
+        set_role(tech, TECHNICIAN)
+        self.client.force_login(tech)
+        self.assertEqual(self.client.get(reverse('books:parties', args=['clients'])).status_code, 302)

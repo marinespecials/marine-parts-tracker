@@ -20,6 +20,7 @@
             </div>
         </div>
         <div class="button-row">
+            <a href="{% url 'books:party' 'clients' client.id %}" class="btn btn-sm">{% icon "file" %}{% trans "Book card" %}</a>
             <a href="{% url 'create_order' %}?client={{ client.name|urlencode }}" class="btn btn-sm">{% icon "orders" %}{% trans "New order" %}</a>
             <a href="{% url 'finance:create_invoice' %}?client={{ client.name|urlencode }}" class="btn btn-sm btn-primary">{% icon "receipt" %}{% trans "New invoice" %}</a>
         </div>

@@ -50,7 +50,7 @@
                     <td class="nowrap">{{ e.date|date:"d/m/Y" }}</td>
                     {% if not book %}<td class="subtle">{{ e.book.short_name }}</td>{% endif %}
                     <td class="nowrap mono">{{ e.document|default:"—" }}</td>
-                    <td>{{ e.counterparty|default:"—" }}{% if e.mark %}<span class="secondary mono">ΜΑΡΚ {{ e.mark }}</span>{% endif %}</td>
+                    <td>{% if e.customer_id %}<a href="{% url 'books:party' 'clients' e.customer_id %}">{{ e.counterparty }}</a>{% elif e.supplier_id %}<a href="{% url 'books:party' 'suppliers' e.supplier_id %}">{{ e.counterparty }}</a>{% else %}{{ e.counterparty|default:"—" }}{% endif %}{% if e.mark %}<span class="secondary mono">ΜΑΡΚ {{ e.mark }}</span>{% endif %}</td>
                     <td class="subtle">{% for line in e.lines.all %}{{ line.get_category_display }}{% if line.vat_rate is not None %} {{ line.vat_rate }}%{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
                     <td class="num" {% if not e.is_income %}style="color:var(--text-2)"{% endif %}>{% if not e.is_income %}−{% endif %}{{ e.net_amount|money }}</td>
                     <td class="num subtle">{{ e.vat_amount|money }}</td>

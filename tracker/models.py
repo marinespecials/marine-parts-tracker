@@ -217,6 +217,7 @@ class ActivityLog(models.Model):
         'book_entry_updated': _('Edited book entry'),
         'book_entry_deleted': _('Deleted book entry'),
         'book_import': _('Imported income/expenses book'),
+        'party_merged': _('Joined client/supplier cards'),
     }
     user = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
     action = models.CharField(max_length=40)

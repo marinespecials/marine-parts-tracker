@@ -100,6 +100,24 @@ class Entry(models.Model):
         return f"{self.date} {self.document} {self.counterparty}"
 
 
+class NameAlias(models.Model):
+    """Another name the book uses for a client or supplier (e.g. an old company name, or a merged duplicate).
+    New book entries with this name are linked to the same card."""
+    kind = models.CharField(max_length=3, choices=KIND_CHOICES)
+    name_key = models.CharField(max_length=255, help_text='Normalised name (upper case, no accents or spaces)')
+    name = models.CharField(max_length=255)
+    customer = models.ForeignKey('tracker.Customer', on_delete=models.CASCADE, null=True, blank=True,
+                                 related_name='book_aliases')
+    supplier = models.ForeignKey('tracker.Supplier', on_delete=models.CASCADE, null=True, blank=True,
+                                 related_name='book_aliases')
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['kind', 'name_key'], name='unique_alias_per_kind')]
+
+    def __str__(self):
+        return self.name
+
+
 class EntryLine(models.Model):
     """The amount of one column of the book (e.g. 'Πωλήσεις εμπορευμάτων 24%')."""
     entry = models.ForeignKey(Entry, on_delete=models.CASCADE, related_name='lines')

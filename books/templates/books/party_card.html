@@ -1,0 +1,122 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{{ party.name }}{% endblock %}
+
+{% block content %}
+<div class="crumbs no-print"><a href="{% url 'books:parties' which %}">{% if kind == 'IN' %}{% trans "Client cards" %}{% else %}{% trans "Supplier cards" %}{% endif %}</a>{% icon "chevron-right" %}<span>{{ party.name }}</span></div>
+
+<div class="page-header">
+    <div>
+        <div class="eyebrow">{% if kind == 'IN' %}{% trans "Client card" %}{% else %}{% trans "Supplier card" %}{% endif %}{% if year %} · {{ year }}{% endif %}{% if book %} · {{ book.short_name }}{% endif %}</div>
+        <h1>{{ party.name }}</h1>
+        <div class="meta-line">
+            {% if party.tax_id %}<span>{% trans "ΑΦΜ" %} <strong class="mono">{{ party.tax_id }}</strong></span>{% endif %}
+            {% if party.tax_office %}<span>{% trans "ΔΟΥ" %} {{ party.tax_office }}</span>{% endif %}
+            {% if party.address or party.city %}<span>{% icon "pin" %}{{ party.address }}{% if party.address and party.city %}, {% endif %}{{ party.city }}</span>{% endif %}
+            {% if party.phone %}<span>{% icon "phone" %}{{ party.phone }}</span>{% endif %}
+            {% if party.email %}<span>{% icon "mail" %}{{ party.email }}</span>{% endif %}
+        </div>
+        <p class="print-only subtle" style="margin-top:6px">{% trans "Printed" %} {{ printed|date:"d/m/Y H:i" }}{% if span.first %} · {% trans "Book entries" %} {{ span.first|date:"d/m/Y" }} – {{ span.last|date:"d/m/Y" }}{% endif %}</p>
+    </div>
+    <div class="actions no-print">
+        <a href="{{ tracker.url }}" class="btn">{% icon "edit" %}{% trans "Details" %}</a>
+        <a href="?export=xlsx{% if keep %}&{{ keep }}{% endif %}" class="btn">{% icon "download" %}{% trans "Excel" %}</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">{% icon "printer" %}{% trans "Print" %}</button>
+    </div>
+</div>
+
+<form method="GET" class="toolbar no-print" style="padding:0;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <div class="segmented" role="group" aria-label="{% trans 'Book' %}">
+        <a href="?{% if year %}year={{ year }}{% endif %}" class="btn btn-sm btn-ghost {% if not book %}on{% endif %}" style="height:28px">{% trans "Both books" %}</a>
+        {% for b in books %}<a href="?book={{ b.id }}{% if year %}&year={{ year }}{% endif %}" class="btn btn-sm btn-ghost {% if book.id == b.id %}on{% endif %}" style="height:28px">{{ b.short_name }}</a>{% endfor %}
+    </div>
+    {% if book %}<input type="hidden" name="book" value="{{ book.id }}">{% endif %}
+    <select name="year" aria-label="{% trans 'Year' %}" onchange="this.form.submit()"><option value="">{% trans "All years" %}</option>{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+</form>
+
+<div class="stats">
+    <div class="stat"><div class="stat-label">{% icon "euro" %}{% if kind == 'IN' %}{% trans "Sales (net)" %}{% else %}{% trans "Purchases (net)" %}{% endif %}</div><div class="stat-value">{{ sums.net|money }}</div><div class="stat-meta">{{ entries|length }} {% trans "documents" %}</div></div>
+    <div class="stat"><div class="stat-label">{% icon "receipt" %}{% trans "VAT" %}</div><div class="stat-value">{{ sums.vat|money }}</div><div class="stat-meta">{% trans "Total with VAT" %} {{ sums.total|money }}</div></div>
+    {% if kind == 'IN' %}
+    <div class="stat"><div class="stat-label">{% icon "orders" %}{% trans "In the tracker" %}</div><div class="stat-value">{{ tracker.n_orders }} / {{ tracker.n_invoices }}</div><div class="stat-meta">{% trans "orders / invoices" %} · {% trans "unpaid" %} {{ tracker.open|money }}</div></div>
+    {% else %}
+    <div class="stat"><div class="stat-label">{% icon "truck" %}{% trans "In the tracker" %}</div><div class="stat-value">{{ tracker.n_pos }}</div><div class="stat-meta">{% trans "purchase orders" %} · {{ tracker.po_total|money }} · {{ tracker.n_prices }} {% trans "prices" %}</div></div>
+    {% endif %}
+</div>
+
+<div class="grid grid-main-side">
+    <section class="card">
+        <div class="card-header"><div class="card-title">{% trans "Year by year" %}</div><span class="card-sub">{% trans "net €" %}</span></div>
+        <div class="table-wrap"><table class="table">
+            <thead><tr><th>{% trans "Year" %}</th><th class="num">{% trans "Documents" %}</th>{% if not book and books|length > 1 %}{% for b in books %}<th class="num">{{ b.short_name }}</th>{% endfor %}{% endif %}<th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th class="num">{% trans "Total" %}</th></tr></thead>
+            <tbody>{% for y in per_year %}
+                <tr {% if y.year == year %}style="background:var(--surface-2)"{% endif %}><td><a href="?year={{ y.year }}{% if book %}&book={{ book.id }}{% endif %}">{{ y.year }}</a></td><td class="num">{{ y.n }}</td>
+                    {% if not book and books|length > 1 %}{% for t in y.books %}<td class="num subtle">{{ t|money }}</td>{% endfor %}{% endif %}
+                    <td class="num"><strong>{{ y.net|money }}</strong></td><td class="num subtle">{{ y.vat|money }}</td><td class="num">{{ y.total|money }}</td></tr>
+            {% empty %}<tr><td class="subtle" colspan="6">{% trans "No book entries yet" %}</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
+    <section class="card">
+        <div class="card-header"><div class="card-title">{% trans "By category" %}</div>{% if year %}<span class="card-sub">{{ year }}</span>{% endif %}</div>
+        <div class="table-wrap"><table class="table"><tbody>{% for c in by_category %}
+            <tr><td>{{ c.label }}{% if c.vat_rate is not None %} <span class="subtle">{{ c.vat_rate }}%</span>{% endif %}</td><td class="num">{{ c.net|money }}</td></tr>
+        {% empty %}<tr><td class="subtle">—</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+</div>
+
+<section class="card" style="margin-top:16px">
+    <div class="card-header"><div class="card-title">{% trans "Documents" %}{% if year %} {{ year }}{% endif %}</div><span class="card-sub">{% trans "oldest first, with running total" %}</span></div>
+    {% if entries %}
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% trans "Date" %}</th>{% if not book %}<th>{% trans "Book" %}</th>{% endif %}<th>{% trans "Document" %}</th><th>{% trans "Book line" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th class="num">{% trans "Total" %}</th><th class="num">{% trans "Running total" %}</th><th class="no-print"></th></tr></thead>
+        <tbody>{% for e in entries %}
+            <tr>
+                <td class="nowrap">{{ e.date|date:"d/m/Y" }}</td>
+                {% if not book %}<td class="subtle">{{ e.book.short_name }}</td>{% endif %}
+                <td class="nowrap mono">{{ e.document|default:"—" }}</td>
+                <td>{{ e.counterparty }}{% if e.mark %}<span class="secondary mono">ΜΑΡΚ {{ e.mark }}</span>{% endif %}{% if e.paid_on %}<span class="secondary">{% trans "Paid on" %} {{ e.paid_on|date:"d/m/Y" }}</span>{% endif %}</td>
+                <td class="num">{{ e.net_amount|money }}</td>
+                <td class="num subtle">{{ e.vat_amount|money }}</td>
+                <td class="num">{{ e.total|money }}</td>
+                <td class="num"><strong>{{ e.running|money }}</strong></td>
+                <td class="actions no-print">{% if e.drive_url %}<a href="{{ e.drive_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'PDF' %}">{% icon "folder" %}</a>{% endif %}<a href="{% url 'books:entry_edit' e.id %}" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Open' %}">{% icon "chevron-right" %}</a></td>
+            </tr>{% endfor %}</tbody>
+        <tfoot><tr><th colspan="{% if book %}3{% else %}4{% endif %}">{% trans "Total" %}</th><th class="num">{{ sums.net|money }}</th><th class="num">{{ sums.vat|money }}</th><th class="num">{{ sums.total|money }}</th><th></th><th class="no-print"></th></tr></tfoot>
+    </table></div>
+    {% else %}
+    <div class="empty"><div class="empty-title">{% trans "No book entries yet" %}</div></div>
+    {% endif %}
+</section>
+
+<div class="grid grid-main-side" style="margin-top:16px">
+    <section class="card">
+        {% if kind == 'IN' %}
+        <div class="card-header"><div class="card-title">{% trans "Orders and invoices in the tracker" %}</div><a href="{{ tracker.url }}" class="card-sub no-print">{% trans "Open client page" %}</a></div>
+        <div class="table-wrap"><table class="table"><tbody>
+            {% for d in tracker.orders %}<tr><td><a href="{% url 'finance:invoice_detail' d.id %}">{% trans "Order" %} {{ d.invoice_number }}</a></td><td class="subtle">{{ d.issue_date|date:"d/m/Y" }}</td><td>{% status_badge d.status %}</td><td class="num">{{ d.total_amount|money }}</td></tr>{% endfor %}
+            {% for d in tracker.invoices %}<tr><td><a href="{% url 'finance:invoice_detail' d.id %}">{% trans "Invoice" %} {{ d.invoice_number }}</a></td><td class="subtle">{{ d.issue_date|date:"d/m/Y" }}</td><td>{% status_badge d.status %}</td><td class="num">{{ d.total_amount|money }}</td></tr>{% endfor %}
+            {% if not tracker.orders and not tracker.invoices %}<tr><td class="subtle">{% trans "No orders or invoices in the tracker yet." %}</td></tr>{% endif %}
+        </tbody></table></div>
+        {% else %}
+        <div class="card-header"><div class="card-title">{% trans "Purchase orders in the tracker" %}</div><a href="{{ tracker.url }}" class="card-sub no-print">{% trans "Open supplier page" %}</a></div>
+        <div class="table-wrap"><table class="table"><tbody>
+            {% for po in tracker.pos %}<tr><td><a href="{% url 'po_detail' po.id %}">{{ po.po_number }}</a></td><td class="subtle">{{ po.issue_date|date:"d/m/Y" }}</td><td>{% status_badge po.status %}</td><td class="num">{{ po.total_amount|money }}</td></tr>
+            {% empty %}<tr><td class="subtle">{% trans "No purchase orders in the tracker yet." %}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% endif %}
+    </section>
+    <section class="card no-print">
+        <div class="card-header"><div class="card-title">{% trans "Same company twice?" %}</div></div>
+        <div class="card-body">
+            {% if aliases %}<p class="subtle" style="margin-top:0">{% trans "Also found in the books as:" %} {% for a in aliases %}<strong>{{ a.name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+            <p class="hint" style="margin-top:0">{% trans "Join another card into this one: its documents, orders and prices move here, and its name is remembered for future book lines." %}</p>
+            {% if similar %}<p class="subtle" style="margin:8px 0 4px">{% trans "Probably the same:" %}</p>
+            {% for s in similar %}<form method="POST" class="kv" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px" onsubmit="return confirm('{% trans "Join this card into the one you are viewing? This cannot be undone." %}')">{% csrf_token %}
+                <input type="hidden" name="merge_from" value="{{ s.id }}"><a href="{% url 'books:party' which s.id %}">{{ s.name }}</a><button class="btn btn-sm">{% trans "Join here" %}</button></form>{% endfor %}{% endif %}
+            <form method="POST" class="inline-form" style="margin-top:10px" onsubmit="return confirm('{% trans "Join this card into the one you are viewing? This cannot be undone." %}')">{% csrf_token %}
+                <select name="merge_from" required aria-label="{% trans 'Card to join' %}" style="max-width:240px"><option value="">{% trans "Choose a card…" %}</option>{% for o in others %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}</select>
+                <button class="btn btn-sm">{% trans "Join here" %}</button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}
