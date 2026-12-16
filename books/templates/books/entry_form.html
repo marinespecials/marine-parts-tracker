@@ -1,0 +1,90 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% if entry.pk %}{% trans "Edit entry" %}{% else %}{% trans "New entry" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="{% url 'books:overview' %}">{% trans "Income & expenses" %}</a>{% icon "chevron-right" %}<a href="{% url 'books:entries' %}">{% trans "Entries" %}</a>{% icon "chevron-right" %}<span>{% if entry.pk %}{{ entry.document|default:_("Entry") }}{% else %}{% trans "New entry" %}{% endif %}</span></div>
+<div class="page-header">
+    <div>
+        <h1>{% if entry.pk %}{% trans "Edit entry" %}{% else %}{% trans "New entry" %}{% endif %}</h1>
+        <p class="lede">{% trans "One document: an invoice you issued, a supplier invoice, a receipt, ΕΦΚΑ, rent…" %}{% if entry.source == 'IMPORT' %} <span class="badge">{% trans "Imported from the book file" %}</span>{% endif %}</p>
+    </div>
+</div>
+
+<form method="POST" class="card" data-vat-form>
+    {% csrf_token %}
+    <div class="card-body">
+        <div class="form-grid">
+            <div class="field">
+                <label for="book">{% trans "Book" %}</label>
+                <select id="book" name="book" required>{% for b in books %}<option value="{{ b.id }}" {% if entry.book_id == b.id %}selected{% endif %}>{{ b.short_name }} · {{ b.owner_name }}</option>{% endfor %}</select>
+            </div>
+            <div class="field"><label for="date">{% trans "Date" %}</label><input type="date" id="date" name="date" value="{{ entry.date|date:'Y-m-d' }}" required></div>
+            {% if multi_line %}
+            <div class="field span-all">
+                <label>{% trans "Amounts" %}</label>
+                <div class="table-wrap"><table class="table"><tbody>{% for l in entry.lines.all %}<tr><td>{{ l.get_category_display }}{% if l.vat_rate is not None %} {{ l.vat_rate }}%{% endif %}<span class="secondary">{{ l.column }}</span></td><td class="num">{{ l.net|money }}</td></tr>{% endfor %}</tbody></table></div>
+                <span class="hint">{% trans "This entry has several amounts from the book file; they can't be changed here." %}</span>
+            </div>
+            {% else %}
+            <div class="field">
+                <label for="category">{% trans "Category" %}</label>
+                <select id="category" name="category" required>
+                    <option value="">{% trans "Choose…" %}</option>
+                    <optgroup label="{% trans 'Income' %}">{% for c, l in income_categories %}<option value="{{ c }}" {% if line.category == c %}selected{% endif %}>{{ l }}</option>{% endfor %}</optgroup>
+                    <optgroup label="{% trans 'Expenses' %}">{% for c, l in expense_categories %}<option value="{{ c }}" {% if line.category == c or not line and entry.kind != 'IN' and c == 'PURCHASES' %}selected{% endif %}>{{ l }}</option>{% endfor %}</optgroup>
+                </select>
+            </div>
+            <div class="field">
+                <label for="vat_rate">{% trans "VAT rate" %}</label>
+                <select id="vat_rate" name="vat_rate" data-vat-rate>{% for r in vat_rates %}<option value="{{ r }}" {% if line and line.vat_rate == r or not line and r == 24 %}selected{% endif %}>{{ r }}%</option>{% endfor %}<option value="" {% if line and line.vat_rate is None %}selected{% endif %}>{% trans "No VAT / other" %}</option></select>
+            </div>
+            <div class="field"><label for="net">{% trans "Net amount €" %}</label><input type="number" step="0.01" id="net" name="net" value="{{ line.net|default_if_none:'' }}" required data-net></div>
+            {% endif %}
+            <div class="field"><label for="vat_amount">{% trans "VAT €" %}</label><input type="number" step="0.01" id="vat_amount" name="vat_amount" value="{{ entry.vat_amount|default_if_none:'' }}" data-vat><span class="hint">{% trans "Filled in from the rate; change it if the document differs." %}</span></div>
+            <div class="field"><label for="document">{% trans "Document" %}</label><input type="text" id="document" name="document" value="{{ entry.document }}" placeholder="ΤΔΑ142" maxlength="60"></div>
+            <div class="field span-all">
+                <label for="counterparty">{% trans "Client / supplier" %}</label>
+                <input type="text" id="counterparty" name="counterparty" value="{{ entry.counterparty }}" list="names" autocomplete="off" maxlength="255">
+                <datalist id="names">{% for n in names %}<option value="{{ n }}"></option>{% endfor %}</datalist>
+            </div>
+            <div class="field"><label for="mark">{% trans "ΜΑΡΚ" %}</label><input type="text" id="mark" name="mark" value="{{ entry.mark }}" inputmode="numeric" maxlength="20"></div>
+            <div class="field"><label for="paid_on">{% trans "Paid on" %}</label><input type="date" id="paid_on" name="paid_on" value="{{ entry.paid_on|date:'Y-m-d' }}"><span class="hint">{% trans "Leave empty while unpaid." %}</span></div>
+            <div class="field span-all"><label for="drive_url">{% trans "PDF link (Google Drive)" %}</label><input type="url" id="drive_url" name="drive_url" value="{{ entry.drive_url }}" placeholder="https://drive.google.com/file/d/…"></div>
+            <div class="field span-all"><label for="notes">{% trans "Notes" %}</label><textarea id="notes" name="notes" rows="2">{{ entry.notes }}</textarea></div>
+        </div>
+    </div>
+    <div class="card-footer">
+        {% if entry.pk %}
+        <button type="submit" form="delete-form" class="btn btn-ghost btn-danger" data-confirm="{% trans 'Delete this entry?' %}">{% icon "trash" %}{% trans "Delete" %}</button>
+        {% endif %}
+        <span class="topbar-spacer"></span>
+        <a href="{% url 'books:entries' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+        {% if not entry.pk %}<button type="submit" name="another" value="1" class="btn">{% trans "Save and add another" %}</button>{% endif %}
+        <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+    </div>
+</form>
+{% if entry.pk %}<form method="POST" id="delete-form" action="{% url 'books:entry_delete' entry.id %}">{% csrf_token %}</form>{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var form = document.querySelector('[data-vat-form]');
+    if (!form) return;
+    var net = form.querySelector('[data-net]'), rate = form.querySelector('[data-vat-rate]'), vat = form.querySelector('[data-vat]');
+    if (!net || !rate || !vat) return;
+    var touched = vat.value !== '';
+    vat.addEventListener('input', function () { touched = true; });
+    function update() {
+        if (touched || rate.value === '') return;
+        var n = parseFloat(String(net.value).replace(',', '.'));
+        vat.value = isNaN(n) ? '' : (Math.round(n * Number(rate.value)) / 100).toFixed(2);
+    }
+    net.addEventListener('input', update);
+    rate.addEventListener('change', function () { touched = false; update(); });
+    form.querySelectorAll('[data-confirm]').forEach(function (b) {
+        b.addEventListener('click', function (e) { if (!confirm(b.dataset.confirm)) e.preventDefault(); });
+    });
+})();
+</script>
+{% endblock %}

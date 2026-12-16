@@ -394,6 +394,9 @@ td.empty-cell { padding: 0 !important; }
 }
 .segmented button:hover { color: var(--text); }
 .segmented button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.segmented a.btn { border: 0; color: var(--text-2); }
+.segmented a.btn.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.table tfoot th { font-weight: 650; background: var(--surface-2); border-bottom: 0; }
 
 /* ---------- Dropdown menu ---------- */
 .dropdown { position: relative; display: inline-block; }

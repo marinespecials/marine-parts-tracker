@@ -1,0 +1,75 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Book entries" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% trans "Book entries" %}</h1>
+        <p class="lede">{% trans "Every document in the Βιβλίο εσόδων/εξόδων. Amounts are net; VAT is shown separately." %}</p>
+    </div>
+    <div class="actions">
+        <a href="{% url 'books:export' %}?{{ query }}" class="btn">{% icon "download" %}{% trans "Excel" %}</a>
+        <a href="{% url 'books:entry_new' %}" class="btn btn-primary">{% icon "plus" %}{% trans "New entry" %}</a>
+    </div>
+</div>
+
+{% with tab='entries' %}{% include 'books/_nav.html' %}{% endwith %}
+
+<div class="stats">
+    <div class="stat"><div class="stat-label">{% icon "trending" %}{% trans "Income" %}</div><div class="stat-value">{{ sums.income|money }}</div><div class="stat-meta">{% trans "VAT" %} {{ sums.vat_out|money }}</div></div>
+    <div class="stat"><div class="stat-label">{% icon "cart" %}{% trans "Expenses" %}</div><div class="stat-value">{{ sums.expenses|money }}</div><div class="stat-meta">{% trans "VAT" %} {{ sums.vat_in|money }}</div></div>
+    <div class="stat"><div class="stat-label">{% icon "euro" %}{% trans "Income − expenses" %}</div><div class="stat-value">{{ sums.income|sub:sums.expenses|money }}</div><div class="stat-meta">{{ page.paginator.count }} {% trans "entries" %}</div></div>
+</div>
+
+<div class="card">
+    <form method="GET" class="toolbar" style="flex-wrap:wrap">
+        {% if book %}<input type="hidden" name="book" value="{{ book.id }}">{% endif %}
+        <div class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ f.q }}" placeholder="{% trans 'Name, document, ΜΑΡΚ…' %}" aria-label="{% trans 'Search entries' %}"></div>
+        <select name="year" aria-label="{% trans 'Year' %}"><option value="">{% trans "All years" %}</option>{% for y in years %}<option value="{{ y }}" {% if y == f.year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+        <select name="month" aria-label="{% trans 'Month' %}"><option value="">{% trans "All months" %}</option>{% for m, name in month_choices %}<option value="{{ m }}" {% if m == f.month %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+        <select name="kind" aria-label="{% trans 'Type' %}">
+            <option value="">{% trans "Income and expenses" %}</option>
+            <option value="IN" {% if f.kind == 'IN' %}selected{% endif %}>{% trans "Income only" %}</option>
+            <option value="OUT" {% if f.kind == 'OUT' %}selected{% endif %}>{% trans "Expenses only" %}</option>
+        </select>
+        <select name="category" aria-label="{% trans 'Category' %}">
+            <option value="">{% trans "All categories" %}</option>
+            <optgroup label="{% trans 'Income' %}">{% for c, l in income_categories %}<option value="{{ c }}" {% if c == f.category %}selected{% endif %}>{{ l }}</option>{% endfor %}</optgroup>
+            <optgroup label="{% trans 'Expenses' %}">{% for c, l in expense_categories %}<option value="{{ c }}" {% if c == f.category %}selected{% endif %}>{{ l }}</option>{% endfor %}</optgroup>
+        </select>
+        <button type="submit" class="btn btn-sm">{% trans "Filter" %}</button>
+        {% if f.q or f.year or f.month or f.kind or f.category %}<a href="?{% if book %}book={{ book.id }}{% endif %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>{% endif %}
+    </form>
+    {% if page.object_list %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>{% trans "Date" %}</th>{% if not book %}<th>{% trans "Book" %}</th>{% endif %}<th>{% trans "Document" %}</th><th>{% trans "Client / supplier" %}</th><th>{% trans "Category" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th class="num">{% trans "Total" %}</th><th></th></tr></thead>
+            <tbody>
+            {% for e in page.object_list %}
+                <tr data-href="{% url 'books:entry_edit' e.id %}" class="row-link">
+                    <td class="nowrap">{{ e.date|date:"d/m/Y" }}</td>
+                    {% if not book %}<td class="subtle">{{ e.book.short_name }}</td>{% endif %}
+                    <td class="nowrap mono">{{ e.document|default:"—" }}</td>
+                    <td>{{ e.counterparty|default:"—" }}{% if e.mark %}<span class="secondary mono">ΜΑΡΚ {{ e.mark }}</span>{% endif %}</td>
+                    <td class="subtle">{% for line in e.lines.all %}{{ line.get_category_display }}{% if line.vat_rate is not None %} {{ line.vat_rate }}%{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                    <td class="num" {% if not e.is_income %}style="color:var(--text-2)"{% endif %}>{% if not e.is_income %}−{% endif %}{{ e.net_amount|money }}</td>
+                    <td class="num subtle">{{ e.vat_amount|money }}</td>
+                    <td class="num">{{ e.total|money }}</td>
+                    <td class="actions">{% if e.drive_url %}<a href="{{ e.drive_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'PDF' %}">{% icon "folder" %}</a>{% endif %}<a href="{% url 'books:entry_edit' e.id %}" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Open' %}">{% icon "chevron-right" %}</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page.has_other_pages %}
+    <div class="card-footer">
+        {% if page.has_previous %}<a class="btn btn-sm" href="?{{ query }}&page={{ page.previous_page_number }}">{% icon "arrow-left" %}{% trans "Newer" %}</a>{% endif %}
+        <span class="subtle">{% blocktrans with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktrans %}</span>
+        {% if page.has_next %}<a class="btn btn-sm" href="?{{ query }}&page={{ page.next_page_number }}">{% trans "Older" %}{% icon "arrow-right" %}</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+        {% include 'partials/empty.html' with icon='search' title=_("No entries match") text=_("Change the filters, or add an entry.") %}
+    {% endif %}
+</div>
+{% endblock %}

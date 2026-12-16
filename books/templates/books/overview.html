@@ -1,0 +1,133 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Income & expenses" %}{% endblock %}
+{% block extra_head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% trans "Income & expenses" %} {{ year }}</h1>
+        <p class="lede">{% if book %}{{ book.owner_name }} · {% trans "ΑΦΜ" %} {{ book.tax_id }}{% else %}{% trans "Both books together (net amounts, without VAT)." %}{% endif %}</p>
+    </div>
+    <div class="actions">
+        {% if years %}
+        <form method="GET" class="inline-form">
+            {% if book %}<input type="hidden" name="book" value="{{ book.id }}">{% endif %}
+            <select name="year" onchange="this.form.submit()" aria-label="{% trans 'Year' %}">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+        </form>
+        {% endif %}
+        <a href="{% url 'books:export' %}?year={{ year }}{% if book %}&book={{ book.id }}{% endif %}" class="btn">{% icon "download" %}{% trans "Excel" %}</a>
+        <a href="{% url 'books:entry_new' %}" class="btn btn-primary">{% icon "plus" %}{% trans "New entry" %}</a>
+    </div>
+</div>
+
+{% with tab='overview' %}{% include 'books/_nav.html' %}{% endwith %}
+
+{% if not n_entries %}
+<div class="card">{% url 'books:import' as import_url %}
+    {% include 'partials/empty.html' with icon='upload' title=_("No book entries yet") text=_("Import the Βιβλίο εσόδων/εξόδων Excel files to start.") action_url=import_url action_label=_("Import books") %}
+</div>
+{% else %}
+
+<div class="stats">
+    <a class="stat" href="{% url 'books:entries' %}?year={{ year }}&kind=IN{% if book %}&book={{ book.id }}{% endif %}">
+        <div class="stat-label">{% icon "trending" %}{% trans "Income" %}</div><div class="stat-value">{{ totals.income|money }}</div>
+        <div class="stat-meta">{% if previous %}{{ previous.income|money }} {% trans "in" %} {{ year|add:"-1" }}{% else %}&nbsp;{% endif %}</div></a>
+    <a class="stat" href="{% url 'books:entries' %}?year={{ year }}&kind=OUT{% if book %}&book={{ book.id }}{% endif %}">
+        <div class="stat-label">{% icon "cart" %}{% trans "Expenses" %}</div><div class="stat-value">{{ totals.expenses|money }}</div>
+        <div class="stat-meta">{% if previous %}{{ previous.expenses|money }} {% trans "in" %} {{ year|add:"-1" }}{% else %}&nbsp;{% endif %}</div></a>
+    <div class="stat {% if totals.result < 0 %}tone-danger{% else %}tone-success{% endif %}">
+        <div class="stat-label">{% icon "euro" %}{% trans "Income − expenses" %}</div><div class="stat-value">{{ totals.result|money }}</div>
+        <div class="stat-meta">{% if totals.income %}{{ totals.result|percent_of:totals.income }}% {% trans "of income" %}{% else %}&nbsp;{% endif %}</div></div>
+    <div class="stat">
+        <div class="stat-label">{% icon "receipt" %}{% trans "VAT balance" %}</div><div class="stat-value">{{ totals.vat_out|sub:totals.vat_in|money }}</div>
+        <div class="stat-meta">{% trans "output" %} {{ totals.vat_out|money }} · {% trans "input" %} {{ totals.vat_in|money }}</div></div>
+</div>
+
+{% if has_year_totals %}
+<div class="callout mb-20">{% icon "info" %}<div>{% blocktrans %}This year includes a branch (ΥΠΟΚΑΤΑΣΤΗΜΑ) whose rows were not in the exported file, only its yearly totals. They are entered as one “ΣΥΝΟΛΟ ΕΤΟΥΣ” entry on 31/12, so the year adds up but December looks bigger.{% endblocktrans %}</div></div>
+{% endif %}
+
+<div class="grid grid-main-side mb-20">
+    <section class="card">
+        <div class="card-header"><div class="card-title">{% trans "Month by month" %}</div><span class="card-sub">{% trans "net €" %}</span></div>
+        <div class="table-wrap"><table class="table">
+            <thead><tr><th>{% trans "Month" %}</th><th class="num">{% trans "Income" %}</th><th class="num">{% trans "Expenses" %}</th><th class="num">{% trans "Result" %}</th><th class="num">{% trans "Output VAT" %}</th><th class="num">{% trans "Input VAT" %}</th></tr></thead>
+            <tbody>{% for m in months %}
+                <tr data-href="{% url 'books:entries' %}?year={{ year }}&month={{ m.month }}{% if book %}&book={{ book.id }}{% endif %}" class="row-link">
+                    <td>{{ m.name }}</td>
+                    <td class="num">{{ m.income|money }}</td><td class="num">{{ m.expenses|money }}</td>
+                    <td class="num" {% if m.result < 0 %}style="color:var(--danger)"{% endif %}>{{ m.result|money }}</td>
+                    <td class="num subtle">{{ m.vat_out|money }}</td><td class="num subtle">{{ m.vat_in|money }}</td>
+                </tr>{% endfor %}</tbody>
+            <tfoot><tr><th>{% trans "Total" %}</th><th class="num">{{ totals.income|money }}</th><th class="num">{{ totals.expenses|money }}</th><th class="num">{{ totals.result|money }}</th><th class="num">{{ totals.vat_out|money }}</th><th class="num">{{ totals.vat_in|money }}</th></tr></tfoot>
+        </table></div>
+    </section>
+    <div class="stack">
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% trans "VAT per quarter" %}</div></div>
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th></th><th class="num">{% trans "Output" %}</th><th class="num">{% trans "Input" %}</th><th class="num">{% trans "Balance" %}</th></tr></thead>
+                <tbody>{% for q in quarters %}<tr><td class="nowrap">{{ q.name }}</td><td class="num">{{ q.vat_out|money }}</td><td class="num">{{ q.vat_in|money }}</td><td class="num"><strong>{{ q.balance|money }}</strong></td></tr>{% endfor %}</tbody>
+            </table></div>
+        </section>
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% trans "By category" %}</div></div>
+            <div class="card-body">
+                {% for c in income_cats %}<div class="kv"><a href="{% url 'books:entries' %}?year={{ year }}&category={{ c.code }}{% if book %}&book={{ book.id }}{% endif %}">{{ c.label }}</a><span class="num">{{ c.total|money }}</span></div>
+                <div class="progress mb-20" style="margin:4px 0 10px"><span style="width:{{ c.total|percent_of:totals.income }}%"></span></div>{% endfor %}
+                {% for c in expense_cats %}<div class="kv"><a href="{% url 'books:entries' %}?year={{ year }}&category={{ c.code }}{% if book %}&book={{ book.id }}{% endif %}">{{ c.label }}</a><span class="num">{{ c.total|money }}</span></div>
+                <div class="progress" style="margin:4px 0 10px"><span style="width:{{ c.total|percent_of:totals.expenses }}%;background:var(--warning, #d97706)"></span></div>{% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="grid grid-2 mb-20">
+    <section class="card">
+        <div class="card-header"><div class="card-title">{% trans "Biggest clients" %} {{ year }}</div><span class="card-sub">{% trans "net €" %}</span></div>
+        <div class="table-wrap"><table class="table"><tbody>{% for c in top_clients %}
+            <tr><td>{{ c.counterparty|default:"—" }}<span class="secondary">{{ c.n }} {% trans "documents" %}</span></td><td class="num">{{ c.t|money }}</td><td class="num subtle">{{ c.t|percent_of:totals.income }}%</td></tr>
+        {% empty %}<tr><td class="subtle">{% trans "No income this year." %}</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+    <section class="card">
+        <div class="card-header"><div class="card-title">{% trans "Biggest suppliers" %} {{ year }}</div><span class="card-sub">{% trans "net €" %}</span></div>
+        <div class="table-wrap"><table class="table"><tbody>{% for c in top_suppliers %}
+            <tr><td>{{ c.counterparty }}<span class="secondary">{{ c.n }} {% trans "documents" %}</span></td><td class="num">{{ c.t|money }}</td><td class="num subtle">{{ c.t|percent_of:totals.expenses }}%</td></tr>
+        {% empty %}<tr><td class="subtle">{% trans "No expenses this year." %}</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-header"><div class="card-title">{% trans "All years" %}</div><span class="card-sub">{% trans "net €" %}</span></div>
+    <div class="card-body"><div class="chart-box"><canvas id="yearsChart"></canvas></div></div>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% trans "Year" %}</th><th class="num">{% trans "Income" %}</th><th class="num">{% trans "Expenses" %}</th><th class="num">{% trans "Result" %}</th></tr></thead>
+        <tbody>{% for t in trend reversed %}<tr data-href="?year={{ t.year }}{% if book %}&book={{ book.id }}{% endif %}" class="row-link {% if t.year == year %}selected{% endif %}">
+            <td>{% if t.year == year %}<strong>{{ t.year }}</strong>{% else %}{{ t.year }}{% endif %}</td><td class="num">{{ t.income|money }}</td><td class="num">{{ t.expenses|money }}</td>
+            <td class="num" {% if t.result < 0 %}style="color:var(--danger)"{% endif %}>{{ t.result|money }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{{ chart|json_script:"years-data" }}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('load', function () {
+    var el = document.getElementById('years-data');
+    if (!el) return;
+    var d = JSON.parse(el.textContent);
+    var euro = function (v) { return '€' + Number(v).toLocaleString('el-GR', { maximumFractionDigits: 0 }); };
+    MS.chart('yearsChart', function (c) {
+        return { type: 'bar',
+            data: { labels: d.years, datasets: [
+                { label: '{{ _("Income")|escapejs }}', data: d.income, backgroundColor: c[0], borderRadius: 4, maxBarThickness: 26 },
+                { label: '{{ _("Expenses")|escapejs }}', data: d.expenses, backgroundColor: c[2], borderRadius: 4, maxBarThickness: 26 }] },
+            options: { responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10 } },
+                           tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + ': ' + euro(ctx.parsed.y); } } } },
+                scales: { y: { beginAtZero: true, ticks: { callback: euro } }, x: { grid: { display: false } } } } };
+    });
+});
+</script>
+{% endblock %}

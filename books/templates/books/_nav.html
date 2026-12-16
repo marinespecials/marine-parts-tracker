@@ -1,0 +1,14 @@
+{% load i18n %}<div class="toolbar" style="padding:0;margin-bottom:16px;gap:10px;flex-wrap:wrap">
+    <nav class="tabs" style="border:0;padding:0">
+        <a href="{% url 'books:overview' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'overview' %}active{% endif %}">{% trans "Overview" %}</a>
+        <a href="{% url 'books:entries' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'entries' %}active{% endif %}">{% trans "Entries" %}</a>
+        <a href="{% url 'books:import' %}" class="tab {% if tab == 'import' %}active{% endif %}">{% trans "Import" %}</a>
+    </nav>
+    {% if books and tab != 'import' %}
+    <span class="topbar-spacer"></span>
+    <div class="segmented" role="group" aria-label="{% trans 'Book' %}">
+        <a href="?{{ keep }}" class="btn btn-sm btn-ghost {% if not book %}on{% endif %}" style="height:28px">{% trans "Both books" %}</a>
+        {% for b in books %}<a href="?book={{ b.id }}{% if keep %}&{{ keep }}{% endif %}" class="btn btn-sm btn-ghost {% if book.id == b.id %}on{% endif %}" style="height:28px">{{ b.short_name }}</a>{% endfor %}
+    </div>
+    {% endif %}
+</div>

@@ -213,6 +213,10 @@ class ActivityLog(models.Model):
         'user_created': _('Added team member'),
         'user_updated': _('Changed team member'),
         'data_import': _('Imported Excel file'),
+        'book_entry_created': _('Added book entry'),
+        'book_entry_updated': _('Edited book entry'),
+        'book_entry_deleted': _('Deleted book entry'),
+        'book_import': _('Imported income/expenses book'),
     }
     user = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
     action = models.CharField(max_length=40)

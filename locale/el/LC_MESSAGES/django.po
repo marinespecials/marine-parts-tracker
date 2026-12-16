@@ -2420,3 +2420,391 @@ msgstr "Απογραφή ραφιού: %(l)s"
 
 msgid "all"
 msgstr "όλα"
+
+# ---- books (Έσοδα-Έξοδα)
+msgid "Book entries"
+msgstr "Εγγραφές βιβλίου"
+
+msgid "Every document in the Βιβλίο εσόδων/εξόδων. Amounts are net; VAT is shown separately."
+msgstr "Κάθε παραστατικό του Βιβλίου εσόδων/εξόδων. Τα ποσά είναι καθαρά· ο ΦΠΑ φαίνεται χωριστά."
+
+msgid "Excel"
+msgstr "Excel"
+
+msgid "New entry"
+msgstr "Νέα εγγραφή"
+
+msgid "Income"
+msgstr "Έσοδα"
+
+msgid "VAT"
+msgstr "ΦΠΑ"
+
+msgid "Expenses"
+msgstr "Έξοδα"
+
+msgid "Income − expenses"
+msgstr "Έσοδα − έξοδα"
+
+msgid "entries"
+msgstr "εγγραφές"
+
+msgid "Name, document, ΜΑΡΚ…"
+msgstr "Όνομα, παραστατικό, ΜΑΡΚ…"
+
+msgid "Search entries"
+msgstr "Αναζήτηση εγγραφών"
+
+msgid "All years"
+msgstr "Όλα τα έτη"
+
+msgid "Month"
+msgstr "Μήνας"
+
+msgid "All months"
+msgstr "Όλοι οι μήνες"
+
+msgid "Type"
+msgstr "Είδος"
+
+msgid "Income and expenses"
+msgstr "Έσοδα και έξοδα"
+
+msgid "Income only"
+msgstr "Μόνο έσοδα"
+
+msgid "Expenses only"
+msgstr "Μόνο έξοδα"
+
+msgid "Book"
+msgstr "Βιβλίο"
+
+msgid "Client / supplier"
+msgstr "Πελάτης / προμηθευτής"
+
+msgid "Net amount"
+msgstr "Καθαρό"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Newer"
+msgstr "Νεότερες"
+
+msgid "Older"
+msgstr "Παλαιότερες"
+
+msgid "No entries match"
+msgstr "Καμία εγγραφή"
+
+msgid "Change the filters, or add an entry."
+msgstr "Αλλάξτε τα φίλτρα ή προσθέστε εγγραφή."
+
+msgid "Page %(n)s of %(total)s"
+msgstr "Σελίδα %(n)s από %(total)s"
+
+msgid "Edit entry"
+msgstr "Επεξεργασία εγγραφής"
+
+msgid "Income & expenses"
+msgstr "Έσοδα-Έξοδα"
+
+msgid "Entries"
+msgstr "Εγγραφές"
+
+msgid "One document: an invoice you issued, a supplier invoice, a receipt, ΕΦΚΑ, rent…"
+msgstr "Ένα παραστατικό: τιμολόγιο που εκδώσατε, τιμολόγιο προμηθευτή, απόδειξη, ΕΦΚΑ, ενοίκιο…"
+
+msgid "Imported from the book file"
+msgstr "Από το αρχείο του βιβλίου"
+
+msgid "Amounts"
+msgstr "Ποσά"
+
+msgid "This entry has several amounts from the book file; they can't be changed here."
+msgstr "Η εγγραφή έχει πολλά ποσά από το αρχείο του βιβλίου· δεν αλλάζουν από εδώ."
+
+msgid "VAT rate"
+msgstr "Συντελεστής ΦΠΑ"
+
+msgid "No VAT / other"
+msgstr "Χωρίς ΦΠΑ / άλλο"
+
+msgid "Net amount €"
+msgstr "Καθαρό ποσό €"
+
+msgid "VAT €"
+msgstr "ΦΠΑ €"
+
+msgid "Filled in from the rate; change it if the document differs."
+msgstr "Υπολογίζεται από τον συντελεστή· αλλάξτε το αν το παραστατικό διαφέρει."
+
+msgid "ΜΑΡΚ"
+msgstr "ΜΑΡΚ"
+
+msgid "Paid on"
+msgstr "Πληρώθηκε στις"
+
+msgid "Leave empty while unpaid."
+msgstr "Αφήστε κενό όσο είναι απλήρωτο."
+
+msgid "PDF link (Google Drive)"
+msgstr "Σύνδεσμος PDF (Google Drive)"
+
+msgid "Delete this entry?"
+msgstr "Διαγραφή αυτής της εγγραφής;"
+
+msgid "Save and add another"
+msgstr "Αποθήκευση και νέα εγγραφή"
+
+msgid "Entry"
+msgstr "Εγγραφή"
+
+msgid "Import books"
+msgstr "Εισαγωγή βιβλίων"
+
+msgid "Upload Βιβλίο εσόδων/εξόδων Excel exports, one file per year and book. Each file is checked against its own “Γενικά σύνολα” row before anything is saved, and rows that are already in are skipped, so a file can be uploaded again safely."
+msgstr "Ανεβάστε εξαγωγές Excel του Βιβλίου εσόδων/εξόδων, ένα αρχείο ανά έτος και βιβλίο. Κάθε αρχείο ελέγχεται με τη δική του γραμμή «Γενικά σύνολα» πριν αποθηκευτεί οτιδήποτε, και όσες γραμμές υπάρχουν ήδη παραλείπονται, οπότε ένα αρχείο μπορεί να ανέβει ξανά με ασφάλεια."
+
+msgid "Check before importing"
+msgstr "Έλεγχος πριν την εισαγωγή"
+
+msgid "File"
+msgstr "Αρχείο"
+
+msgid "Rows"
+msgstr "Γραμμές"
+
+msgid "Totals check"
+msgstr "Έλεγχος συνόλων"
+
+msgid "ΑΦΜ"
+msgstr "ΑΦΜ"
+
+msgid "Doesn't add up"
+msgstr "Δεν συμφωνεί"
+
+msgid "book"
+msgstr "βιβλίο"
+
+msgid "read"
+msgstr "διαβάστηκαν"
+
+msgid "Matches the book"
+msgstr "Συμφωνεί με το βιβλίο"
+
+msgid "Nothing new to import."
+msgstr "Τίποτα νέο για εισαγωγή."
+
+msgid "Upload Excel files"
+msgstr "Ανέβασμα αρχείων Excel"
+
+msgid "You can select many files at once, e.g. all years of both books."
+msgstr "Μπορείτε να επιλέξετε πολλά αρχεία μαζί, π.χ. όλα τα έτη και των δύο βιβλίων."
+
+msgid "Check files"
+msgstr "Έλεγχος αρχείων"
+
+msgid "In the app now"
+msgstr "Στην εφαρμογή τώρα"
+
+msgid "Short name"
+msgstr "Σύντομο όνομα"
+
+msgid "Rename"
+msgstr "Μετονομασία"
+
+msgid "Nothing imported yet."
+msgstr "Δεν έχει γίνει ακόμη εισαγωγή."
+
+msgid "Import %(n)s new entries"
+msgstr "Εισαγωγή %(n)s νέων εγγραφών"
+
+msgid "Both books together (net amounts, without VAT)."
+msgstr "Και τα δύο βιβλία μαζί (καθαρά ποσά, χωρίς ΦΠΑ)."
+
+msgid "in"
+msgstr "το"
+
+msgid "of income"
+msgstr "των εσόδων"
+
+msgid "VAT balance"
+msgstr "Υπόλοιπο ΦΠΑ"
+
+msgid "output"
+msgstr "εκροών"
+
+msgid "input"
+msgstr "εισροών"
+
+msgid "Month by month"
+msgstr "Ανά μήνα"
+
+msgid "net €"
+msgstr "καθαρά €"
+
+msgid "Result"
+msgstr "Αποτέλεσμα"
+
+msgid "Output VAT"
+msgstr "ΦΠΑ εκροών"
+
+msgid "Input VAT"
+msgstr "ΦΠΑ εισροών"
+
+msgid "VAT per quarter"
+msgstr "ΦΠΑ ανά τρίμηνο"
+
+msgid "Output"
+msgstr "Εκροών"
+
+msgid "Input"
+msgstr "Εισροών"
+
+msgid "Balance"
+msgstr "Υπόλοιπο"
+
+msgid "By category"
+msgstr "Ανά κατηγορία"
+
+msgid "Biggest clients"
+msgstr "Μεγαλύτεροι πελάτες"
+
+msgid "documents"
+msgstr "παραστατικά"
+
+msgid "No income this year."
+msgstr "Κανένα έσοδο φέτος."
+
+msgid "Biggest suppliers"
+msgstr "Μεγαλύτεροι προμηθευτές"
+
+msgid "No expenses this year."
+msgstr "Κανένα έξοδο φέτος."
+
+msgid "No book entries yet"
+msgstr "Δεν υπάρχουν ακόμη εγγραφές"
+
+msgid "Import the Βιβλίο εσόδων/εξόδων Excel files to start."
+msgstr "Κάντε εισαγωγή των αρχείων Excel του Βιβλίου εσόδων/εξόδων για να ξεκινήσετε."
+
+msgid "This year includes a branch (ΥΠΟΚΑΤΑΣΤΗΜΑ) whose rows were not in the exported file, only its yearly totals. They are entered as one “ΣΥΝΟΛΟ ΕΤΟΥΣ” entry on 31/12, so the year adds up but December looks bigger."
+msgstr "Το έτος περιλαμβάνει υποκατάστημα του οποίου οι γραμμές δεν υπήρχαν στο αρχείο, μόνο τα σύνολα του έτους. Καταχωρήθηκαν ως μία εγγραφή «ΣΥΝΟΛΟ ΕΤΟΥΣ» στις 31/12, οπότε το έτος συμφωνεί αλλά ο Δεκέμβριος φαίνεται μεγαλύτερος."
+
+msgid "Overview"
+msgstr "Επισκόπηση"
+
+msgid "Import"
+msgstr "Εισαγωγή"
+
+msgid "Both books"
+msgstr "Και τα δύο"
+
+msgid "Expense"
+msgstr "Έξοδο"
+
+msgid "Sales of goods"
+msgstr "Πωλήσεις εμπορευμάτων"
+
+msgid "Retail sales"
+msgstr "Λιανικές πωλήσεις"
+
+msgid "Sales to EU"
+msgstr "Πωλήσεις ΕΕ"
+
+msgid "Services provided"
+msgstr "Παροχή υπηρεσιών"
+
+msgid "Other income"
+msgstr "Λοιπά έσοδα"
+
+msgid "Purchases of goods"
+msgstr "Αγορές εμπορευμάτων"
+
+msgid "Intra-EU purchases"
+msgstr "Ενδοκοινοτικές αγορές"
+
+msgid "Services received"
+msgstr "Λήψη υπηρεσιών"
+
+msgid "Expenses (VAT deductible)"
+msgstr "Δαπάνες με δικαίωμα έκπτωσης ΦΠΑ"
+
+msgid "Expenses (no VAT deduction)"
+msgstr "Δαπάνες χωρίς δικαίωμα έκπτωσης ΦΠΑ"
+
+msgid "Rent"
+msgstr "Ενοίκιο"
+
+msgid "EFKA contributions"
+msgstr "Εισφορές ΕΦΚΑ"
+
+msgid "Fixed assets"
+msgstr "Αγορές παγίων"
+
+msgid "Depreciation"
+msgstr "Αποσβέσεις"
+
+msgid "Other expense"
+msgstr "Λοιπά έξοδα"
+
+msgid "Imported book"
+msgstr "Εισαγωγή βιβλίου"
+
+msgid "Typed in"
+msgstr "Χειροκίνητα"
+
+msgid "Owner"
+msgstr "Ιδιοκτήτης"
+
+msgid "Shown in menus, e.g. \"Θανάσης\""
+msgstr "Εμφανίζεται στα μενού, π.χ. «Θανάσης»"
+
+msgid "ΔΟΥ"
+msgstr "ΔΟΥ"
+
+msgid "Series and number, e.g. ΤΔΑ142"
+msgstr "Σειρά και αριθμός, π.χ. ΤΔΑ142"
+
+msgid "PDF link"
+msgstr "Σύνδεσμος PDF"
+
+msgid "Choose a book."
+msgstr "Επιλέξτε βιβλίο."
+
+msgid "Enter a valid date."
+msgstr "Δώστε έγκυρη ημερομηνία."
+
+msgid "Choose a category."
+msgstr "Επιλέξτε κατηγορία."
+
+msgid "Enter a valid payment date."
+msgstr "Δώστε έγκυρη ημερομηνία πληρωμής."
+
+msgid "Entry saved."
+msgstr "Η εγγραφή αποθηκεύτηκε."
+
+msgid "Entry deleted."
+msgstr "Η εγγραφή διαγράφηκε."
+
+msgid "Choose at least one Excel file."
+msgstr "Επιλέξτε τουλάχιστον ένα αρχείο Excel."
+
+msgid "Imported %(n)s new entries."
+msgstr "Εισήχθησαν %(n)s νέες εγγραφές."
+
+msgid "Saved."
+msgstr "Αποθηκεύτηκε."
+
+msgid "Added book entry"
+msgstr "Πρόσθεσε εγγραφή βιβλίου"
+
+msgid "Edited book entry"
+msgstr "Άλλαξε εγγραφή βιβλίου"
+
+msgid "Deleted book entry"
+msgstr "Διέγραψε εγγραφή βιβλίου"
+
+msgid "Imported income/expenses book"
+msgstr "Εισήγαγε βιβλίο εσόδων-εξόδων"

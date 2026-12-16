@@ -71,6 +71,7 @@
                 <a href="{% url 'finance:dashboard' %}" class="{% active 'finance:dashboard' 'finance:invoice_detail' 'finance:create_invoice' %}">
                     {% icon "receipt" %}{% trans "Invoices" %}{% if nav_counts.overdue %}<span class="count alert" title="{% trans 'Overdue' %}">{{ nav_counts.overdue }}</span>{% endif %}
                 </a>
+                <a href="{% url 'books:overview' %}" class="{% active 'books:overview' 'books:entries' 'books:entry_new' 'books:entry_edit' 'books:import' %}">{% icon "euro" %}{% trans "Income & expenses" %}</a>
                 <a href="{% url 'client_list' %}" class="{% active 'client_list' 'finance:client_ledger' %}">{% icon "users" %}{% trans "Clients" %}</a>
                 <a href="{% url 'finance:price_history' %}" class="{% active 'finance:price_history' %}">{% icon "trending" %}{% trans "Price history" %}</a>
                 <a href="{% url 'finance:bulk_import' %}" class="{% active 'finance:bulk_import' %}">{% icon "upload" %}{% trans "Drive links" %}</a>

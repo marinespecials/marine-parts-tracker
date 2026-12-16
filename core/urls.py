@@ -12,4 +12,5 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('', include('tracker.urls')),  # Main Hub and Warehouse
     path('finance/', include('finance.urls')),  # Financial Intelligence
+    path('books/', include('books.urls')),  # Έσοδα-Έξοδα
 ]

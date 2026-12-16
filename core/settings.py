@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'tracker',
     'finance', # Your new app is officially registered here
+    'books',  # Έσοδα-Έξοδα (income / expenses books)
 ]
 
 MIDDLEWARE = [

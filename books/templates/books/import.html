@@ -1,0 +1,63 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Import books" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% trans "Import books" %}</h1>
+        <p class="lede">{% trans "Upload Βιβλίο εσόδων/εξόδων Excel exports, one file per year and book. Each file is checked against its own “Γενικά σύνολα” row before anything is saved, and rows that are already in are skipped, so a file can be uploaded again safely." %}</p>
+    </div>
+</div>
+
+{% with tab='import' %}{% include 'books/_nav.html' %}{% endwith %}
+
+{% if plans or errors %}
+<section class="card mb-20">
+    <div class="card-header"><div class="card-title">{% trans "Check before importing" %}</div></div>
+    {% for e in errors %}<div class="callout" style="margin:12px 16px 0">{% icon "alert" %}<div>{{ e }}</div></div>{% endfor %}
+    {% if plans %}
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% trans "File" %}</th><th>{% trans "Book" %}</th><th>{% trans "Year" %}</th><th class="num">{% trans "Rows" %}</th><th class="num">{% trans "New" %}</th><th class="num">{% trans "Income" %}</th><th class="num">{% trans "Expenses" %}</th><th>{% trans "Totals check" %}</th></tr></thead>
+        <tbody>{% for p in plans %}
+            <tr>
+                <td>{{ p.filename }}</td><td>{{ p.header.owner_name }}<span class="secondary">{% trans "ΑΦΜ" %} {{ p.header.tax_id }}</span></td><td>{{ p.header.year|default:"—" }}</td>
+                <td class="num">{{ p.n_rows }}</td><td class="num"><strong>{{ p.n_new }}</strong></td>
+                <td class="num">{{ p.income|money }}</td><td class="num">{{ p.expenses|money }}</td>
+                <td>{% if p.failed_checks %}<span class="badge badge-overdue">{% trans "Doesn't add up" %}</span>
+                    {% for c in p.failed_checks %}<span class="secondary">{{ c.column }}: {% trans "book" %} {{ c.expected|money }}, {% trans "read" %} {{ c.read|money }}</span>{% endfor %}
+                    {% else %}<span class="badge badge-delivered">{% icon "check" %}{% trans "Matches the book" %}</span>{% endif %}</td>
+            </tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    <div class="card-footer">
+        <form method="POST">{% csrf_token %}<input type="hidden" name="step" value="cancel"><button class="btn btn-ghost">{% trans "Cancel" %}</button></form>
+        <span class="topbar-spacer"></span>
+        {% if n_new %}
+        <form method="POST">{% csrf_token %}<input type="hidden" name="step" value="confirm"><button class="btn btn-primary">{% blocktrans with n=n_new %}Import {{ n }} new entries{% endblocktrans %}{% icon "arrow-right" %}</button></form>
+        {% else %}<span class="subtle">{% trans "Nothing new to import." %}</span>{% endif %}
+    </div>
+</section>
+{% endif %}
+
+<div class="grid grid-main-side">
+    <form method="POST" enctype="multipart/form-data" class="card">
+        {% csrf_token %}<input type="hidden" name="step" value="upload">
+        <div class="card-header"><div class="card-title">{% icon "upload" %}{% trans "Upload Excel files" %}</div></div>
+        <div class="card-body">
+            <input class="file-input" type="file" name="files" accept=".xlsx" multiple required>
+            <p class="hint" style="margin-top:8px">{% trans "You can select many files at once, e.g. all years of both books." %}</p>
+        </div>
+        <div class="card-footer"><span class="topbar-spacer"></span><button type="submit" class="btn btn-primary">{% trans "Check files" %}</button></div>
+    </form>
+    <section class="card">
+        <div class="card-header"><div class="card-title">{% trans "In the app now" %}</div></div>
+        <div class="card-body">
+            {% for b in books %}<div class="kv"><span><strong>{{ b.short_name }}</strong> · {{ b.owner_name }}</span><span>{{ b.n }} {% trans "entries" %}</span></div>
+            <p class="subtle" style="margin:0 0 6px">{{ b.first|date:"d/m/Y" }} – {{ b.last|date:"d/m/Y" }}</p>
+            <form method="POST" class="inline-form" style="margin-bottom:14px">{% csrf_token %}<input type="hidden" name="step" value="rename"><input type="hidden" name="book" value="{{ b.id }}">
+                <input type="text" name="short_name" value="{{ b.short_name }}" maxlength="60" aria-label="{% trans 'Short name' %}" style="max-width:180px"><button class="btn btn-sm">{% trans "Rename" %}</button></form>
+            {% empty %}<p class="subtle">{% trans "Nothing imported yet." %}</p>{% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
