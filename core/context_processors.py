@@ -26,4 +26,7 @@ def nav_counts(request):
     counts['jobs_urgent'] = jobs.filter(
         _Q(status=Job.SCHEDULED, date__lte=today)
         | _Q(price__gt=0, client_paid_on__isnull=True, payment_due__lt=today)).count() + bills.count()
+    if role != TECHNICIAN:
+        from scans.models import ScanDoc
+        counts['scans_waiting'] = ScanDoc.objects.filter(status=ScanDoc.NEW).count()
     return {'nav_counts': counts, 'role': role, 'can_money': role != TECHNICIAN, 'is_admin': role == ADMIN}

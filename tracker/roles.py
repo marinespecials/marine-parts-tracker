@@ -12,7 +12,7 @@ ROLE_HELP = {
 }
 
 # Pages a technician cannot open (money, clients, suppliers, team).
-TECHNICIAN_BLOCKED = ('/finance/', '/books/', '/clients/', '/catalog/', '/research/', '/purchasing/', '/suppliers/', '/team/', '/activity/', '/import/')
+TECHNICIAN_BLOCKED = ('/finance/', '/books/', '/clients/', '/catalog/', '/research/', '/purchasing/', '/suppliers/', '/team/', '/activity/', '/import/', '/scans/')
 ADMIN_ONLY = ('/team/',)
 
 

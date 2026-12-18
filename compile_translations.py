@@ -12,25 +12,41 @@ BASE = Path(__file__).resolve().parent
 
 
 def read_po(path):
-    entries, msgid, msgstr, section = {}, None, None, None
+    """msgid -> msgstr. A plural entry is stored the way .mo files want it:
+    'singular\\0plural' -> 'form0\\0form1'."""
+    entries = {}
+    msgid = plural = None
+    forms, section = {}, None
 
     def flush():
-        if msgid is not None and msgstr:
-            entries[msgid] = msgstr
+        if msgid is None:
+            return
+        if plural is not None:
+            if forms and all(forms.values()):
+                entries[msgid + '\0' + plural] = '\0'.join(forms[i] for i in sorted(forms))
+        elif forms.get(0):
+            entries[msgid] = forms[0]
     for raw in path.read_text(encoding='utf-8').splitlines():
         line = raw.strip()
         if not line or line.startswith('#'):
             continue
         if line.startswith('msgid '):
             flush()
-            msgid, msgstr, section = ast.literal_eval(line[6:]), '', 'id'
+            msgid, plural, forms, section = ast.literal_eval(line[6:]), None, {}, 'id'
+        elif line.startswith('msgid_plural '):
+            plural, section = ast.literal_eval(line[13:]), 'plural'
+        elif line.startswith('msgstr['):
+            n = int(line[7:line.index(']')])
+            forms[n], section = ast.literal_eval(line[line.index(']') + 1:].strip()), n
         elif line.startswith('msgstr '):
-            msgstr, section = ast.literal_eval(line[7:]), 'str'
+            forms[0], section = ast.literal_eval(line[7:]), 0
         elif line.startswith('"'):
             if section == 'id':
                 msgid += ast.literal_eval(line)
+            elif section == 'plural':
+                plural += ast.literal_eval(line)
             else:
-                msgstr += ast.literal_eval(line)
+                forms[section] += ast.literal_eval(line)
     flush()
     return entries
 

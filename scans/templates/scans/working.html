@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Scan inbox" %}{% endblock %}
+
+{% block content %}
+<div class="page-header"><div><h1>{% trans "Scan inbox" %}</h1><p class="lede">{{ batch.filename }} · {{ batch.page_count }} {% trans "pages" %}</p></div></div>
+
+<section class="card" style="max-width:560px">
+    <div class="card-header">
+        <div class="card-title">{% if stage == 'pages' %}{% trans "Looking for the blank separator sheets…" %}{% else %}{% trans "Cutting the documents and reading QR codes…" %}{% endif %}</div>
+        <span class="card-sub">{{ done }} / {{ total }}</span>
+    </div>
+    <div class="card-body">
+        <div class="progress" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ percent }}%"></span></div>
+        <p class="hint" style="margin-top:10px">{% trans "This continues by itself. Keep this page open until it finishes." %}</p>
+        <form method="POST" id="continue-form">{% csrf_token %}<noscript><button class="btn btn-primary">{% trans "Continue" %}</button></noscript></form>
+        <form method="POST" action="{% url 'scans:batch_cancel' batch.id %}" style="margin-top:12px" data-confirm="{% trans 'Stop and throw away this upload?' %}">{% csrf_token %}
+            <button class="btn btn-ghost btn-sm">{% trans "Cancel" %}</button></form>
+    </div>
+</section>
+<script>setTimeout(function () { document.getElementById('continue-form').submit(); }, 300);</script>
+{% endblock %}

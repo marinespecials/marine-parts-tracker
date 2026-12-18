@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'finance', # Your new app is officially registered here
     'books',  # Έσοδα-Έξοδα (income / expenses books)
     'jobs',  # engineer's jobs calendar and voice notes
+    'scans',  # scan inbox: split scanned stacks and file them in Google Drive
 ]
 
 MIDDLEWARE = [
@@ -140,6 +141,11 @@ LOGGING = {
 
 # --- Authentication -------------------------------------------------------
 REQUIRE_LOGIN = os.environ.get('REQUIRE_LOGIN', 'True') == 'True'
+
+# Google Drive for the scan inbox (an OAuth client of type 'Web application'; see scans/drive.py)
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
+GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
+GOOGLE_REDIRECT_URI = os.environ.get('GOOGLE_REDIRECT_URI', '')  # empty = this site's /scans/drive/callback/
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'app_hub'
 LOGOUT_REDIRECT_URL = 'login'
