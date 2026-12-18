@@ -8,5 +8,3 @@ waitress==3.0.2           # production-grade server for Windows
 tzdata==2026.1
 segno==1.6.1             # QR codes for warehouse labels (pure Python)
 openpyxl==3.1.5           # reads Excel files for the import page
-pypdfium2==5.12.1         # reads scanned PDFs and cuts them into documents (scan inbox)
-zxing-cpp==3.2.2          # reads the QR codes on invoices (scan inbox)

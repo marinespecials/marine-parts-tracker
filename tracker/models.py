@@ -222,10 +222,6 @@ class ActivityLog(models.Model):
         'job_updated': _('Updated job'),
         'job_deleted': _('Deleted job'),
         'bill_saved': _('Saved payment reminder'),
-        'scan_uploaded': _('Uploaded a scan'),
-        'scan_filed': _('Filed a scan in Google Drive'),
-        'drive_connected': _('Connected Google Drive'),
-        'drive_disconnected': _('Disconnected Google Drive'),
     }
     user = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
     action = models.CharField(max_length=40)

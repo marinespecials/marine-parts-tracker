@@ -664,31 +664,3 @@ a.job-main:hover strong { color: var(--accent-text); }
 @media (max-width: 560px) { .cal-nav-label { display: none; } .recorder .rec-btn { width: 64px; height: 64px; } }
 .job-meta > span + span::before { content: " · "; }
 .job-meta:empty { display: none; }
-
-/* ---- Scan inbox ---- */
-.scan-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; align-items: start; }
-.scan-upload .card-body { display: grid; gap: 12px; }
-.scan-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-2); }
-.scan-check input { margin-top: 2px; }
-.scan-howto > summary { cursor: pointer; list-style: none; }
-.scan-howto > summary::-webkit-details-marker { display: none; }
-.scan-howto > summary::marker { content: ""; }
-.scan-howto ol { margin: 0 0 8px 18px; display: grid; gap: 6px; font-size: 13px; }
-.scan-drive .card-body { display: grid; gap: 10px; }
-.scan-h2 { font-size: 15px; margin: 0 0 12px; display: flex; gap: 8px; align-items: baseline; }
-.scan-doc { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; padding: 16px; margin-bottom: 14px; scroll-margin-top: 80px; }
-.scan-thumb { position: relative; display: block; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-2, #f4f5f7); align-self: start; min-height: 120px; }
-.scan-thumb img { display: block; width: 100%; height: auto; }
-.scan-pages { position: absolute; left: 6px; bottom: 6px; font-size: 11px; background: rgba(0,0,0,.6); color: #fff; padding: 1px 6px; border-radius: 10px; }
-.scan-fields { display: grid; gap: 12px; }
-.scan-fields .form-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.scan-fields .scan-wide { grid-column: span 2; }
-.scan-info { display: flex; gap: 6px; flex-wrap: wrap; }
-.scan-info:empty { display: none; }
-.scan-info .badge { gap: 4px; }
-.scan-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.scan-actions .btn-icon { margin-left: auto; }
-@media (max-width: 640px) {
-    .scan-doc { grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 12px; }
-    .scan-fields .scan-wide { grid-column: 1 / -1; }
-}
