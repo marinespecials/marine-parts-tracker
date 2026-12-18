@@ -1,0 +1,59 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% if is_new %}{% trans "New job" %}{% else %}{{ job.title }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="{% url 'jobs:month' %}?month={{ job.date|date:'Y-m' }}">{% trans "Jobs" %}</a>{% icon "chevron-right" %}<a href="{% url 'jobs:day' job.date|date:'Y-m-d' %}">{{ job.date|date:"l d/m" }}</a>{% icon "chevron-right" %}<span>{% if is_new %}{% trans "New job" %}{% else %}{{ job.title|truncatechars:40 }}{% endif %}</span></div>
+<div class="page-header">
+    <div><h1>{% if is_new %}{% trans "New job" %}{% else %}{{ job.title }}{% endif %}</h1>
+    {% if not is_new %}<p class="lede">{{ job.get_status_display }}{% if job.engineer %} · {{ job.engineer.get_full_name|default:job.engineer.username }}{% endif %}</p>{% endif %}</div>
+</div>
+
+
+<form method="POST" class="card">
+    {% csrf_token %}
+    <div class="card-body">
+        <div class="form-grid">
+            <div class="field span-all"><label for="title">{% trans "What was done" %}</label><input type="text" id="title" name="title" value="{{ job.title }}" maxlength="200" required autofocus></div>
+            <div class="field"><label for="date">{% trans "Date" %}</label><input type="date" id="date" name="date" value="{{ job.date|date:'Y-m-d' }}" required></div>
+            <div class="field"><label for="time">{% trans "Time" %}</label><input type="time" id="time" name="time" value="{{ job.time|time:'H:i' }}"></div>
+            <div class="field"><label for="status">{% trans "Status" %}</label>
+                <select id="status" name="status">{% for v, l in job.STATUS_CHOICES %}<option value="{{ v }}" {% if job.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+            {% if engineers %}
+            <div class="field"><label for="engineer">{% trans "Engineer" %}</label>
+                <select id="engineer" name="engineer">{% for e in engineers %}<option value="{{ e.id }}" {% if job.engineer_id == e.id %}selected{% endif %}>{{ e.get_full_name|default:e.username }}</option>{% endfor %}
+                {% if job.engineer and job.engineer not in engineers %}<option value="{{ job.engineer.id }}" selected>{{ job.engineer.username }}</option>{% endif %}</select></div>
+            {% endif %}
+            <div class="field"><label for="client">{% trans "Client" %}</label>
+                <input type="text" id="client" name="client" value="{{ job.who }}" list="client-names" autocomplete="off" maxlength="255">
+                <datalist id="client-names">{% for n in client_names %}<option value="{{ n }}"></option>{% endfor %}</datalist>
+                <span class="hint">{% trans "Pick from the list to link the job to the client." %}</span></div>
+            <div class="field"><label for="place">{% trans "Vessel / place" %}</label><input type="text" id="place" name="place" value="{{ job.place }}" maxlength="255"></div>
+        </div>
+
+        <h3 class="form-section">{% trans "Client payment" %}</h3>
+        <div class="form-grid">
+            <div class="field"><label for="price">{% trans "Client owes €" %}</label><input type="text" inputmode="decimal" id="price" name="price" value="{{ job.price|default_if_none:'' }}"></div>
+            <div class="field"><label for="payment_due">{% trans "Pays by" %}</label><input type="date" id="payment_due" name="payment_due" value="{{ job.payment_due|date:'Y-m-d' }}"></div>
+            <div class="field"><label for="client_paid_on">{% trans "Paid on" %}</label><input type="date" id="client_paid_on" name="client_paid_on" value="{{ job.client_paid_on|date:'Y-m-d' }}"><span class="hint">{% trans "Leave empty while unpaid." %}</span></div>
+        </div>
+
+        <h3 class="form-section">{% trans "Engineer's pay" %}</h3>
+        <div class="form-grid">
+            <div class="field"><label for="fee">{% trans "Engineer gets €" %}</label><input type="text" inputmode="decimal" id="fee" name="fee" value="{{ job.fee|default_if_none:'' }}"></div>
+            <div class="field"><label for="fee_paid_on">{% trans "Paid on" %}</label><input type="date" id="fee_paid_on" name="fee_paid_on" value="{{ job.fee_paid_on|date:'Y-m-d' }}" {% if is_tech %}disabled{% endif %}>
+                {% if is_tech %}<span class="hint">{% trans "The office marks this when it pays you." %}</span>{% endif %}</div>
+        </div>
+
+        <div class="form-grid" style="margin-top:16px">
+            <div class="field span-all"><label for="notes">{% trans "Notes" %}</label><textarea id="notes" name="notes" rows="5">{{ job.notes }}</textarea></div>
+        </div>
+    </div>
+    <div class="card-footer">
+        {% if not is_new %}<button type="submit" form="delete-form" class="btn btn-ghost btn-danger" data-confirm="{% trans 'Delete this job and its recordings?' %}">{% icon "trash" %}{% trans "Delete" %}</button>{% endif %}
+        <span class="topbar-spacer"></span>
+        <a href="{% url 'jobs:day' job.date|date:'Y-m-d' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary">{% icon "check" %}{% trans "Save" %}</button>
+    </div>
+</form>
+{% if not is_new %}<form method="POST" action="{% url 'jobs:job_action' job.id %}" id="delete-form">{% csrf_token %}<input type="hidden" name="do" value="delete"></form>{% endif %}
+{% endblock %}

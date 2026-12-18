@@ -218,6 +218,10 @@ class ActivityLog(models.Model):
         'book_entry_deleted': _('Deleted book entry'),
         'book_import': _('Imported income/expenses book'),
         'party_merged': _('Joined client/supplier cards'),
+        'job_created': _('Added job'),
+        'job_updated': _('Updated job'),
+        'job_deleted': _('Deleted job'),
+        'bill_saved': _('Saved payment reminder'),
     }
     user = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
     action = models.CharField(max_length=40)

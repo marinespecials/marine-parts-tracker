@@ -1,0 +1,8 @@
+{% load ui i18n %}
+<div class="job-row voice-note">
+    <div class="job-main">
+        <span class="secondary">{{ n.created_at|date:"d/m H:i" }}</span>
+        {% if n.transcript %}<div class="voice-text">{{ n.transcript|linebreaksbr }}</div>{% endif %}
+    </div>
+    <div class="job-quick"><form method="POST" action="{% url 'jobs:voice_delete' n.id %}" data-confirm="{% trans 'Delete this note?' %}">{% csrf_token %}<button class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Delete' %}">{% icon "trash" %}</button></form></div>
+</div>

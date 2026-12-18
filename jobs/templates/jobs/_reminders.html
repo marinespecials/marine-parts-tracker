@@ -1,0 +1,22 @@
+{% load ui i18n %}
+<section class="card">
+    <div class="card-header"><div class="card-title">{% icon "alert" %}{% trans "Don't forget" %}</div></div>
+    {% if r.upcoming or r.owed or r.bills or r.fees %}
+    <div class="table-wrap"><table class="table"><tbody>
+        {% for j in r.upcoming %}
+        <tr data-href="{% url 'jobs:job' j.id %}" class="row-link"><td><span class="badge badge-info">{% if j.date < today %}{% trans "Not marked done" %}{% elif j.date == today %}{% trans "Today" %}{% else %}{% trans "Tomorrow" %}{% endif %}</span> {{ j.title }}<span class="secondary">{{ j.date|date:"d/m" }}{% if j.time %} {{ j.time|time:"H:i" }}{% endif %}{% if j.who %} · {{ j.who }}{% endif %}{% if show_engineer and j.engineer %} · {{ j.engineer.username }}{% endif %}</span></td><td></td></tr>
+        {% endfor %}
+        {% for j in r.owed %}
+        <tr data-href="{% url 'jobs:job' j.id %}" class="row-link"><td><span class="badge {% if j.payment_overdue %}badge-danger{% else %}badge-warning{% endif %}">{% if j.payment_overdue %}{% trans "Overdue" %}{% else %}{% trans "Client owes" %}{% endif %}</span> {{ j.who|default:j.title }}<span class="secondary">{{ j.title }} · {{ j.date|date:"d/m/Y" }}{% if j.payment_due %} · {% trans "due" %} {{ j.payment_due|date:"d/m" }}{% endif %}</span></td><td class="num">{{ j.price|money }}</td></tr>
+        {% endfor %}
+        {% for b in r.bills %}
+        <tr data-href="{% url 'jobs:bill' b.id %}" class="row-link"><td><span class="badge {% if b.due_date < today %}badge-danger{% else %}badge-warning{% endif %}">{% if b.due_date < today %}{% trans "Overdue" %}{% else %}{% trans "To pay" %}{% endif %}</span> {{ b.title }}<span class="secondary">{% trans "due" %} {{ b.due_date|date:"d/m/Y" }}{% if show_engineer %} · {{ b.engineer.username }}{% endif %}</span></td><td class="num">{% if b.amount %}{{ b.amount|money }}{% endif %}</td></tr>
+        {% endfor %}
+        {% for j in r.fees %}
+        <tr data-href="{% url 'jobs:job' j.id %}" class="row-link"><td><span class="badge badge-neutral">{% trans "Engineer not paid" %}</span> {{ j.title }}<span class="secondary">{{ j.date|date:"d/m/Y" }}{% if show_engineer and j.engineer %} · {{ j.engineer.username }}{% endif %}</span></td><td class="num">{{ j.fee|money }}</td></tr>
+        {% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <div class="card-body subtle">{% trans "Nothing pending. Every job is paid and no payment is due this week." %}</div>
+    {% endif %}
+</section>

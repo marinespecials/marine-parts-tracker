@@ -1,0 +1,55 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Jobs" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% trans "Jobs" %} · {{ first|date:"F Y" }}</h1>
+        <p class="lede">{% if engineer %}{{ engineer.get_full_name|default:engineer.username }}{% else %}{% trans "All engineers" %}{% endif %} · {{ n_done }} {% trans "done" %}, {{ n_planned }} {% trans "planned" %}</p>
+    </div>
+    <div class="actions">
+        {% if engineers %}
+        <form method="GET" class="inline-form"><input type="hidden" name="month" value="{{ first|date:'Y-m' }}">
+            <select name="engineer" data-autosubmit aria-label="{% trans 'Engineer' %}"><option value="">{% trans "All engineers" %}</option>{% for e in engineers %}<option value="{{ e.id }}" {% if engineer and engineer.id == e.id %}selected{% endif %}>{{ e.get_full_name|default:e.username }}</option>{% endfor %}</select>
+        </form>
+        {% endif %}
+        <a href="{% url 'jobs:job_new' %}?date={{ today|date:'Y-m-d' }}{% if keep %}&{{ keep }}{% endif %}" class="btn">{% icon "plus" %}{% trans "New job" %}</a>
+        <a href="{% url 'jobs:day' today|date:'Y-m-d' %}{% if keep %}?{{ keep }}{% endif %}#record" class="btn btn-primary">{% icon "mic" %}{% trans "Record today's work" %}</a>
+    </div>
+</div>
+
+<div class="grid grid-main-side">
+    <section class="card">
+        <div class="card-header">
+            <a class="btn btn-ghost btn-sm" href="?month={{ prev_m|date:'Y-m' }}{% if keep %}&{{ keep }}{% endif %}">{% icon "arrow-left" %}<span class="cal-nav-label">{{ prev_m|date:"F" }}</span></a>
+            <a class="btn btn-ghost btn-sm" href="?{% if keep %}{{ keep }}{% endif %}">{% trans "Today" %}</a>
+            <a class="btn btn-ghost btn-sm" href="?month={{ next_m|date:'Y-m' }}{% if keep %}&{{ keep }}{% endif %}"><span class="cal-nav-label">{{ next_m|date:"F" }}</span>{% icon "arrow-right" %}</a>
+        </div>
+        <div class="cal">
+            {% for w in weekdays %}<div class="cal-head">{{ w }}</div>{% endfor %}
+            {% for week in weeks %}{% for d in week %}
+            <a class="cal-day{% if not d.in_month %} out{% endif %}{% if d.today %} today{% endif %}" href="{% url 'jobs:day' d.date|date:'Y-m-d' %}{% if keep %}?{{ keep }}{% endif %}">
+                <span class="cal-num">{{ d.date.day }}</span>
+                {% for j in d.jobs|slice:":3" %}<span class="cal-item {% if j.status == 'CANCELLED' %}is-cancelled{% elif j.payment_overdue %}is-overdue{% elif j.client_owes %}is-owed{% elif j.status == 'DONE' %}is-done{% else %}is-planned{% endif %}">{% if j.time %}{{ j.time|time:"H:i" }} {% endif %}{{ j.title }}</span>{% endfor %}
+                {% if d.jobs|length > 3 %}<span class="cal-more">+{{ d.jobs|length|add:"-3" }}</span>{% endif %}
+                {% for b in d.bills %}<span class="cal-item {% if b.paid_on %}is-done{% else %}is-bill{% endif %}">€ {{ b.title }}</span>{% endfor %}
+                {% if d.notes %}<span class="cal-more">{% icon "mic" "icon-sm" %}{{ d.notes }}</span>{% endif %}
+                <span class="cal-dots">{% for j in d.jobs %}<i class="{% if j.payment_overdue %}is-overdue{% elif j.client_owes %}is-owed{% elif j.status == 'DONE' %}is-done{% else %}is-planned{% endif %}"></i>{% endfor %}{% for b in d.bills %}<i class="is-bill"></i>{% endfor %}</span>
+            </a>
+            {% endfor %}{% endfor %}
+        </div>
+        <div class="card-footer cal-legend">
+            <span><i class="is-done"></i>{% trans "Done" %}</span><span><i class="is-planned"></i>{% trans "Planned" %}</span>
+            <span><i class="is-owed"></i>{% trans "Client owes" %}</span><span><i class="is-overdue"></i>{% trans "Overdue" %}</span><span><i class="is-bill"></i>{% trans "To pay" %}</span>
+        </div>
+    </section>
+    <div class="stack">
+        {% include 'jobs/_reminders.html' with show_engineer=engineers %}
+        <section class="card"><div class="card-body">
+            <div class="kv-row"><span>{% trans "Clients owe" %}</span><strong>{{ r.owed_total|money }}</strong></div>
+            <div class="kv-row"><span>{% trans "Engineer is owed" %}</span><strong>{{ r.fees_total|money }}</strong></div>
+            <div class="kv-row"><span>{% trans "Bills this week" %}</span><strong>{{ r.bills_total|money }}</strong></div>
+        </div></section>
+    </div>
+</div>
+{% endblock %}

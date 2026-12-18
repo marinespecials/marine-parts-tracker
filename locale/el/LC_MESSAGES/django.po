@@ -2975,3 +2975,283 @@ msgstr "αρχεία"
 
 msgid "This continues by itself. Keep this page open until it finishes."
 msgstr "Συνεχίζει μόνο του. Αφήστε τη σελίδα ανοιχτή μέχρι να τελειώσει."
+
+# --- jobs (engineer calendar) ---
+msgid "Payment to make"
+msgstr "Πληρωμή προς εξόφληση"
+
+msgid "Jobs"
+msgstr "Εργασίες"
+
+msgid "A bill or payment you must not forget. It shows on the calendar and in the reminders from a week before."
+msgstr "Ένας λογαριασμός ή μια πληρωμή που δεν πρέπει να ξεχαστεί. Εμφανίζεται στο ημερολόγιο και στις υπενθυμίσεις μία εβδομάδα πριν."
+
+msgid "What to pay"
+msgstr "Τι πληρώνεται"
+
+msgid "e.g. Supplier invoice, rent, insurance"
+msgstr "π.χ. τιμολόγιο προμηθευτή, ενοίκιο, ασφάλεια"
+
+msgid "Pay by"
+msgstr "Πληρωμή έως"
+
+msgid "Amount €"
+msgstr "Ποσό €"
+
+msgid "Engineer"
+msgstr "Μηχανικός"
+
+msgid "Delete this payment reminder?"
+msgstr "Διαγραφή αυτής της υπενθύμισης πληρωμής;"
+
+msgid "Today"
+msgstr "Σήμερα"
+
+msgid "All engineers"
+msgstr "Όλοι οι μηχανικοί"
+
+msgid "Previous day"
+msgstr "Προηγούμενη μέρα"
+
+msgid "Next day"
+msgstr "Επόμενη μέρα"
+
+msgid "New job"
+msgstr "Νέα εργασία"
+
+msgid "Start recording"
+msgstr "Έναρξη ηχογράφησης"
+
+msgid "Tap the microphone and say what you did"
+msgstr "Πάτησε το μικρόφωνο και πες τι έκανες"
+
+msgid "e.g. “Changed the batteries on Blue Star Delos, client owes 350 euros, pays at the end of the month.”"
+msgstr "π.χ. «Άλλαξα τις μπαταρίες στο Blue Star Delos, ο πελάτης χρωστάει 350 ευρώ, πληρώνει στο τέλος του μήνα.»"
+
+msgid "Text"
+msgstr "Κείμενο"
+
+msgid "The text of the recording appears here. You can correct it, or type / use the keyboard microphone."
+msgstr "Εδώ εμφανίζεται το κείμενο της ηχογράφησης. Μπορείς να το διορθώσεις ή να γράψεις / να χρησιμοποιήσεις το μικρόφωνο του πληκτρολογίου."
+
+msgid "Save to"
+msgstr "Αποθήκευση σε"
+
+msgid "Save as a new job"
+msgstr "Αποθήκευση ως νέα εργασία"
+
+msgid "Add to:"
+msgstr "Προσθήκη σε:"
+
+msgid "Keep as a note for this day"
+msgstr "Σημείωση για αυτή τη μέρα"
+
+msgid "Discard"
+msgstr "Απόρριψη"
+
+msgid "paid"
+msgstr "πληρώθηκε"
+
+msgid "Done"
+msgstr "Ολοκληρώθηκε"
+
+msgid "Client paid"
+msgstr "Πλήρωσε ο πελάτης"
+
+msgid "No jobs on this day yet. Record one above, or add it by hand."
+msgstr "Δεν υπάρχουν εργασίες αυτή τη μέρα. Ηχογράφησε μία παραπάνω ή πρόσθεσέ τη με το χέρι."
+
+msgid "Payments to make"
+msgstr "Πληρωμές προς εξόφληση"
+
+msgid "Voice notes"
+msgstr "Φωνητικά μηνύματα"
+
+msgid "Recording… tap again to stop"
+msgstr "Ηχογράφηση… πάτησε ξανά για διακοπή"
+
+msgid "Check the text, then save"
+msgstr "Έλεγξε το κείμενο και αποθήκευσε"
+
+msgid "The phone could not write the text this time. Type it, or use the keyboard microphone."
+msgstr "Το κινητό δεν μπόρεσε να γράψει το κείμενο αυτή τη φορά. Γράψ’ το ή χρησιμοποίησε το μικρόφωνο του πληκτρολογίου."
+
+msgid "The microphone is blocked. Allow it for this site in the browser settings."
+msgstr "Το μικρόφωνο είναι μπλοκαρισμένο. Επίτρεψέ το για αυτή τη σελίδα στις ρυθμίσεις του browser."
+
+msgid "Saving…"
+msgstr "Αποθήκευση…"
+
+msgid "Could not save. Check the connection and try again."
+msgstr "Δεν αποθηκεύτηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά."
+
+msgid "Stop recording"
+msgstr "Διακοπή ηχογράφησης"
+
+msgid "What was done"
+msgstr "Τι έγινε"
+
+msgid "Time"
+msgstr "Ώρα"
+
+msgid "Pick from the list to link the job to the client."
+msgstr "Διάλεξε από τη λίστα για να συνδεθεί η εργασία με τον πελάτη."
+
+msgid "Vessel / place"
+msgstr "Σκάφος / τοποθεσία"
+
+msgid "Client payment"
+msgstr "Πληρωμή πελάτη"
+
+msgid "Client owes €"
+msgstr "Οφειλή πελάτη €"
+
+msgid "Pays by"
+msgstr "Πληρώνει έως"
+
+msgid "Engineer's pay"
+msgstr "Αμοιβή μηχανικού"
+
+msgid "Engineer gets €"
+msgstr "Αμοιβή μηχανικού €"
+
+msgid "The office marks this when it pays you."
+msgstr "Το γραφείο το σημειώνει όταν σε πληρώσει."
+
+msgid "Delete this job and its recordings?"
+msgstr "Διαγραφή της εργασίας και των ηχογραφήσεών της;"
+
+msgid "done"
+msgstr "ολοκληρωμένες"
+
+msgid "planned"
+msgstr "προγραμματισμένες"
+
+msgid "Record today's work"
+msgstr "Ηχογράφηση σημερινών εργασιών"
+
+msgid "Planned"
+msgstr "Προγραμματισμένη"
+
+msgid "Client owes"
+msgstr "Χρωστάει ο πελάτης"
+
+msgid "To pay"
+msgstr "Προς πληρωμή"
+
+msgid "Clients owe"
+msgstr "Οφειλές πελατών"
+
+msgid "Engineer is owed"
+msgstr "Οφειλή προς μηχανικό"
+
+msgid "Bills this week"
+msgstr "Πληρωμές εβδομάδας"
+
+msgid "Don't forget"
+msgstr "Μην ξεχάσεις"
+
+msgid "Not marked done"
+msgstr "Δεν σημειώθηκε"
+
+msgid "Tomorrow"
+msgstr "Αύριο"
+
+msgid "due"
+msgstr "λήξη"
+
+msgid "Engineer not paid"
+msgstr "Απλήρωτος μηχανικός"
+
+msgid "Nothing pending. Every job is paid and no payment is due this week."
+msgstr "Τίποτα εκκρεμές. Όλες οι εργασίες έχουν πληρωθεί και δεν λήγει καμία πληρωμή αυτή την εβδομάδα."
+
+msgid "Delete this recording?"
+msgstr "Διαγραφή αυτής της ηχογράφησης;"
+
+msgid "Scheduled"
+msgstr "Προγραμματισμένη"
+
+msgid "Cancelled"
+msgstr "Ακυρώθηκε"
+
+msgid "Mon"
+msgstr "Δευ"
+
+msgid "Tue"
+msgstr "Τρί"
+
+msgid "Wed"
+msgstr "Τετ"
+
+msgid "Thu"
+msgstr "Πέμ"
+
+msgid "Fri"
+msgstr "Παρ"
+
+msgid "Sat"
+msgstr "Σάβ"
+
+msgid "Sun"
+msgstr "Κυρ"
+
+msgid "Job"
+msgstr "Εργασία"
+
+msgid "Job saved."
+msgstr "Η εργασία αποθηκεύτηκε."
+
+msgid "Job deleted."
+msgstr "Η εργασία διαγράφηκε."
+
+msgid "Payment"
+msgstr "Πληρωμή"
+
+msgid "Payment reminder saved."
+msgstr "Η υπενθύμιση πληρωμής αποθηκεύτηκε."
+
+msgid "Payment reminder deleted."
+msgstr "Η υπενθύμιση πληρωμής διαγράφηκε."
+
+msgid "The recording is too long."
+msgstr "Η ηχογράφηση είναι πολύ μεγάλη."
+
+msgid "Nothing was recorded."
+msgstr "Δεν ηχογραφήθηκε τίποτα."
+
+msgid "Unsupported audio format."
+msgstr "Μη υποστηριζόμενη μορφή ήχου."
+
+msgid "Voice note"
+msgstr "Φωνητικό μήνυμα"
+
+msgid "Recording deleted."
+msgstr "Η ηχογράφηση διαγράφηκε."
+
+msgid "Needs attention"
+msgstr "Θέλει προσοχή"
+
+msgid "Added job"
+msgstr "Πρόσθεσε εργασία"
+
+msgid "Updated job"
+msgstr "Ενημέρωσε εργασία"
+
+msgid "Deleted job"
+msgstr "Διέγραψε εργασία"
+
+msgid "Saved payment reminder"
+msgstr "Αποθήκευσε υπενθύμιση πληρωμής"
+
+msgid "not paid yet"
+msgstr "δεν πληρώθηκε"
+
+msgid "This browser cannot write speech. Type here, or tap the microphone on the keyboard."
+msgstr "Αυτός ο browser δεν γράφει την ομιλία. Γράψτε εδώ ή πατήστε το μικρόφωνο του πληκτρολογίου."
+
+msgid "Delete this note?"
+msgstr "Διαγραφή αυτής της σημείωσης;"
+
+msgid "Note deleted."
+msgstr "Η σημείωση διαγράφηκε."

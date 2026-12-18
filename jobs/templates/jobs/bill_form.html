@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% if is_new %}{% trans "Payment to make" %}{% else %}{{ bill.title }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="{% url 'jobs:month' %}?month={{ bill.due_date|date:'Y-m' }}">{% trans "Jobs" %}</a>{% icon "chevron-right" %}<a href="{% url 'jobs:day' bill.due_date|date:'Y-m-d' %}">{{ bill.due_date|date:"l d/m" }}</a>{% icon "chevron-right" %}<span>{% trans "Payment to make" %}</span></div>
+<div class="page-header"><div>
+    <h1>{% if is_new %}{% trans "Payment to make" %}{% else %}{{ bill.title }}{% endif %}</h1>
+    <p class="lede">{% trans "A bill or payment you must not forget. It shows on the calendar and in the reminders from a week before." %}</p>
+</div></div>
+
+<form method="POST" class="card">
+    {% csrf_token %}
+    <div class="card-body"><div class="form-grid">
+        <div class="field span-all"><label for="title">{% trans "What to pay" %}</label><input type="text" id="title" name="title" value="{{ bill.title }}" maxlength="200" required autofocus placeholder="{% trans 'e.g. Supplier invoice, rent, insurance' %}"></div>
+        <div class="field"><label for="due_date">{% trans "Pay by" %}</label><input type="date" id="due_date" name="due_date" value="{{ bill.due_date|date:'Y-m-d' }}" required></div>
+        <div class="field"><label for="amount">{% trans "Amount €" %}</label><input type="text" inputmode="decimal" id="amount" name="amount" value="{{ bill.amount|default_if_none:'' }}"></div>
+        <div class="field"><label for="paid_on">{% trans "Paid on" %}</label><input type="date" id="paid_on" name="paid_on" value="{{ bill.paid_on|date:'Y-m-d' }}"><span class="hint">{% trans "Leave empty while unpaid." %}</span></div>
+        {% if engineers %}<div class="field"><label for="engineer">{% trans "Engineer" %}</label>
+            <select id="engineer" name="engineer">{% for e in engineers %}<option value="{{ e.id }}" {% if bill.engineer_id == e.id %}selected{% endif %}>{{ e.get_full_name|default:e.username }}</option>{% endfor %}</select></div>{% endif %}
+        <div class="field span-all"><label for="notes">{% trans "Notes" %}</label><textarea id="notes" name="notes" rows="3">{{ bill.notes }}</textarea></div>
+    </div></div>
+    <div class="card-footer">
+        {% if not is_new %}<button type="submit" form="delete-form" class="btn btn-ghost btn-danger" data-confirm="{% trans 'Delete this payment reminder?' %}">{% icon "trash" %}{% trans "Delete" %}</button>{% endif %}
+        <span class="topbar-spacer"></span>
+        <a href="{% url 'jobs:day' bill.due_date|date:'Y-m-d' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary">{% icon "check" %}{% trans "Save" %}</button>
+    </div>
+</form>
+{% if not is_new %}<form method="POST" action="{% url 'jobs:bill_action' bill.id %}" id="delete-form">{% csrf_token %}<input type="hidden" name="do" value="delete"></form>{% endif %}
+{% endblock %}

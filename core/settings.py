@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'tracker',
     'finance', # Your new app is officially registered here
     'books',  # Έσοδα-Έξοδα (income / expenses books)
+    'jobs',  # engineer's jobs calendar and voice notes
 ]
 
 MIDDLEWARE = [

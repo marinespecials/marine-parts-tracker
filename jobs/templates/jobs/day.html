@@ -1,0 +1,106 @@
+{% extends 'base.html' %}{% load ui i18n static %}
+{% block title %}{{ day|date:"d/m/Y" }} · {% trans "Jobs" %}{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="{% url 'jobs:month' %}?month={{ day|date:'Y-m' }}{% if keep %}&{{ keep }}{% endif %}">{% trans "Jobs" %} · {{ day|date:"F Y" }}</a>{% icon "chevron-right" %}<span>{{ day|date:"l d/m" }}</span></div>
+<div class="page-header">
+    <div>
+        <h1>{{ day|date:"l j E" }}{% if day == today %} <span class="badge badge-info">{% trans "Today" %}</span>{% endif %}</h1>
+        <p class="lede">{% if engineer %}{{ engineer.get_full_name|default:engineer.username }}{% else %}{% trans "All engineers" %}{% endif %}</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-ghost btn-icon" href="{% url 'jobs:day' prev_d|date:'Y-m-d' %}{% if keep %}?{{ keep }}{% endif %}" title="{% trans 'Previous day' %}">{% icon "arrow-left" %}</a>
+        <a class="btn btn-ghost btn-icon" href="{% url 'jobs:day' next_d|date:'Y-m-d' %}{% if keep %}?{{ keep }}{% endif %}" title="{% trans 'Next day' %}">{% icon "arrow-right" %}</a>
+        <a href="{% url 'jobs:bill_new' %}?date={{ day|date:'Y-m-d' }}{% if keep %}&{{ keep }}{% endif %}" class="btn">{% icon "euro" %}{% trans "Payment to make" %}</a>
+        <a href="{% url 'jobs:job_new' %}?date={{ day|date:'Y-m-d' }}{% if keep %}&{{ keep }}{% endif %}" class="btn btn-primary">{% icon "plus" %}{% trans "New job" %}</a>
+    </div>
+</div>
+
+<section class="card mb-20 recorder" id="record" data-recorder
+         data-upload="{% url 'jobs:voice_upload' %}" data-date="{{ day|date:'Y-m-d' }}"{% if engineer and not is_tech %} data-engineer="{{ engineer.id }}"{% endif %}>
+    {% csrf_token %}
+    <div class="card-body">
+        <div class="rec-top">
+            <button type="button" class="rec-btn" data-rec-toggle aria-label="{% trans 'Start recording' %}">{% icon "mic" %}</button>
+            <div>
+                <div class="rec-title" data-rec-status>{% trans "Tap the microphone and say what you did" %}</div>
+                <div class="hint" data-rec-hint>{% trans "e.g. “Changed the batteries on Blue Star Delos, client owes 350 euros, pays at the end of the month.”" %}</div>
+            </div>
+            <span class="rec-time" data-rec-time hidden>0:00</span>
+        </div>
+        <div class="rec-result" data-rec-result hidden>
+            <label class="label" for="rec-text">{% trans "Text" %}</label>
+            <textarea id="rec-text" rows="4" data-rec-text placeholder="{% trans 'The text of the recording appears here. You can correct it, or type / use the keyboard microphone.' %}"></textarea>
+            <div class="rec-actions">
+                <select data-rec-target aria-label="{% trans 'Save to' %}">
+                    <option value="new">{% trans "Save as a new job" %}</option>
+                    {% for j in jobs %}<option value="{{ j.id }}">{% trans "Add to:" %} {{ j.title|truncatechars:50 }}</option>{% endfor %}
+                    <option value="none">{% trans "Keep as a note for this day" %}</option>
+                </select>
+                <button type="button" class="btn btn-primary" data-rec-save>{% icon "check" %}{% trans "Save" %}</button>
+                <button type="button" class="btn btn-ghost" data-rec-discard>{% trans "Discard" %}</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card mb-20">
+    <div class="card-header"><div class="card-title">{% icon "clipboard-check" %}{% trans "Jobs" %}</div><span class="card-sub">{{ jobs|length }}</span></div>
+    {% if jobs %}
+    <div class="job-list">{% for j in jobs %}
+        <div class="job-row">
+            <a class="job-main" href="{% url 'jobs:job' j.id %}">
+                <strong>{% if j.time %}{{ j.time|time:"H:i" }} · {% endif %}{{ j.title }}</strong>
+                <span class="secondary job-meta">{% if j.who %}<span>{{ j.who }}</span>{% endif %}{% if j.place %}<span>{{ j.place }}</span>{% endif %}{% if not is_tech and j.engineer %}<span>{{ j.engineer.username }}</span>{% endif %}</span>
+                <span class="job-badges">
+                    <span class="badge {% if j.status == 'DONE' %}badge-success{% elif j.status == 'CANCELLED' %}badge-neutral{% else %}badge-info{% endif %}">{{ j.get_status_display }}</span>
+                    {% if j.price %}<span class="badge {% if j.client_paid_on %}badge-success{% elif j.payment_overdue %}badge-danger{% else %}badge-warning{% endif %}">{% trans "Client" %} {{ j.price|money }} · {% if j.client_paid_on %}{% trans "paid" %}{% else %}{% trans "not paid yet" %}{% endif %}</span>{% endif %}
+                    {% if j.fee %}<span class="badge {% if j.fee_paid_on %}badge-success{% else %}badge-neutral{% endif %}">{% trans "Engineer" %} {{ j.fee|money }} · {% if j.fee_paid_on %}{% trans "paid" %}{% else %}{% trans "not paid yet" %}{% endif %}</span>{% endif %}
+                </span>
+            </a>
+            <div class="job-quick">
+                {% if j.status == 'SCHEDULED' %}<form method="POST" action="{% url 'jobs:job_action' j.id %}">{% csrf_token %}<input type="hidden" name="do" value="done"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm">{% icon "check" %}{% trans "Done" %}</button></form>{% endif %}
+                {% if j.client_owes %}<form method="POST" action="{% url 'jobs:job_action' j.id %}">{% csrf_token %}<input type="hidden" name="do" value="client_paid"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm">{% icon "euro" %}{% trans "Client paid" %}</button></form>{% endif %}
+            </div>
+        </div>
+    {% endfor %}</div>
+    {% else %}
+    <div class="card-body subtle">{% trans "No jobs on this day yet. Record one above, or add it by hand." %}</div>
+    {% endif %}
+</section>
+
+{% if bills %}
+<section class="card mb-20">
+    <div class="card-header"><div class="card-title">{% icon "euro" %}{% trans "Payments to make" %}</div></div>
+    <div class="job-list">{% for b in bills %}
+        <div class="job-row">
+            <a class="job-main" href="{% url 'jobs:bill' b.id %}"><strong>{{ b.title }}</strong>
+                <span class="job-badges">{% if b.amount %}<span class="badge plain">{{ b.amount|money }}</span>{% endif %}<span class="badge {% if b.paid_on %}badge-success{% elif b.overdue %}badge-danger{% else %}badge-warning{% endif %}">{% if b.paid_on %}{% trans "paid" %} {{ b.paid_on|date:"d/m" }}{% else %}{% trans "not paid yet" %}{% endif %}</span></span></a>
+            {% if not b.paid_on %}<div class="job-quick"><form method="POST" action="{% url 'jobs:bill_action' b.id %}">{% csrf_token %}<input type="hidden" name="do" value="paid"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm">{% icon "check" %}{% trans "Paid" %}</button></form></div>{% endif %}
+        </div>
+    {% endfor %}</div>
+</section>
+{% endif %}
+
+{% if loose_notes %}
+<section class="card">
+    <div class="card-header"><div class="card-title">{% icon "mic" %}{% trans "Voice notes" %}</div></div>
+    <div class="job-list">{% for n in loose_notes %}{% include 'jobs/_voice_note.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>window.REC_TEXT = {
+    listening: "{{ _('Recording… tap again to stop')|escapejs }}",
+    stopped: "{{ _('Check the text, then save')|escapejs }}",
+    noSpeech: "{{ _('The phone could not write the text this time. Type it, or use the keyboard microphone.')|escapejs }}",
+    noMic: "{{ _('The microphone is blocked. Allow it for this site in the browser settings.')|escapejs }}",
+    noSpeechHere: "{{ _('This browser cannot write speech. Type here, or tap the microphone on the keyboard.')|escapejs }}",
+    saving: "{{ _('Saving…')|escapejs }}",
+    failed: "{{ _('Could not save. Check the connection and try again.')|escapejs }}",
+    start: "{{ _('Start recording')|escapejs }}",
+    stop: "{{ _('Stop recording')|escapejs }}"
+};</script>
+<script src="{% static 'js/recorder.js' %}" defer></script>
+{% endblock %}

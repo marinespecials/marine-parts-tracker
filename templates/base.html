@@ -53,6 +53,9 @@
                     {% icon "box" %}{% trans "Warehouse" %}{% if nav_counts.low_stock %}<span class="count alert" title="{% trans 'Low stock' %}">{{ nav_counts.low_stock }}</span>{% endif %}
                 </a>
                 <a href="{% url 'stock_count' %}" class="{% active 'stock_count' 'scan_part' %}">{% icon "clipboard-check" %}{% trans "Stock count" %}</a>
+                <a href="{% url 'jobs:month' %}" class="{% active 'jobs:month' 'jobs:day' 'jobs:job' 'jobs:job_new' 'jobs:bill' 'jobs:bill_new' %}">
+                    {% icon "calendar" %}{% trans "Jobs" %}{% if nav_counts.jobs_urgent %}<span class="count alert" title="{% trans 'Needs attention' %}">{{ nav_counts.jobs_urgent }}</span>{% endif %}
+                </a>
             </div>
 
             {% if can_money %}

@@ -13,4 +13,5 @@ urlpatterns = [
     path('', include('tracker.urls')),  # Main Hub and Warehouse
     path('finance/', include('finance.urls')),  # Financial Intelligence
     path('books/', include('books.urls')),  # Έσοδα-Έξοδα
+    path('jobs/', include('jobs.urls')),  # engineer's jobs calendar
 ]
