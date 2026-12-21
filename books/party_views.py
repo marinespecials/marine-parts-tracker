@@ -19,6 +19,7 @@ from tracker.models import Customer, Supplier
 from tracker.stock import log_activity
 
 from .linking import link_entries, merge, similar_parties
+from .price_views import last_prices_for
 from .models import CATEGORY_CHOICES, EXPENSE, INCOME, Book, Entry, EntryLine
 
 ZERO = Decimal('0.00')
@@ -193,6 +194,7 @@ def party_card(request, which, party_id):
         'similar': similar_parties(party),
         'others': p['model'].objects.exclude(pk=party.pk).filter(archived=False).order_by('name').only('id', 'name'),
         'usage': party_rules.usage(party),
+        'item_prices': last_prices_for(party, which),
         'printed': timezone.localtime(), 'tab': which,
         'keep': '&'.join(f'{k}={v}' for k, v in (('book', book.id if book else ''), ('year', year or '')) if v),
     })

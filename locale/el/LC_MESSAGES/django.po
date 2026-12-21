@@ -3330,3 +3330,215 @@ msgstr "Αφαίρεση παλιών…"
 
 msgid "Find suppliers with no recent activity and remove them"
 msgstr "Βρείτε προμηθευτές χωρίς πρόσφατη κίνηση και αφαιρέστε τους"
+
+msgid "Invoices issued and received, straight from AADE: new ones go into the books, with their lines for the price history. Nothing is counted twice."
+msgstr "Παραστατικά που εκδόθηκαν και λήφθηκαν, απευθείας από την ΑΑΔΕ: τα νέα μπαίνουν στα βιβλία, με τις γραμμές τους για το ιστορικό τιμών. Τίποτα δεν μετριέται δύο φορές."
+
+msgid "Fetch from myDATA"
+msgstr "Λήψη από το myDATA"
+
+msgid "First time: fetch from"
+msgstr "Πρώτη φορά: λήψη από"
+
+msgid "Fetch older years"
+msgstr "Λήψη παλαιότερων ετών"
+
+msgid "From year"
+msgstr "Από έτος"
+
+msgid "Fetch new invoices"
+msgstr "Λήψη νέων παραστατικών"
+
+msgid "Each run also looks again at the last weeks, for invoices a supplier sent to myDATA late. Older years only add lines to the price history and link entries; they never add entries the Excel books already cover."
+msgstr "Κάθε λήψη ξανακοιτάζει και τις τελευταίες εβδομάδες, για παραστατικά που κάποιος προμηθευτής έστειλε αργά στο myDATA. Τα παλαιότερα έτη προσθέτουν μόνο γραμμές στο ιστορικό τιμών και συνδέουν εγγραφές· δεν προσθέτουν ποτέ εγγραφές που καλύπτουν ήδη τα βιβλία Excel."
+
+msgid "Business"
+msgstr "Επιχείρηση"
+
+msgid "API codes"
+msgstr "Κωδικοί API"
+
+msgid "Sales fetched until"
+msgstr "Πωλήσεις έως"
+
+msgid "Purchases fetched until"
+msgstr "Αγορές έως"
+
+msgid "Matched"
+msgstr "Συνδέθηκαν"
+
+msgid "To check"
+msgstr "Για έλεγχο"
+
+msgid "Set"
+msgstr "Ορισμένοι"
+
+msgid "Missing"
+msgstr "Λείπουν"
+
+msgid "Last entries added from myDATA"
+msgstr "Τελευταίες εγγραφές από το myDATA"
+
+msgid "Check the category of new suppliers"
+msgstr "Ελέγξτε την κατηγορία των νέων προμηθευτών"
+
+msgid "In myDATA, not found in the Excel books"
+msgstr "Στο myDATA, αλλά όχι στα βιβλία Excel"
+
+msgid "These dates are covered by the Excel books, but no entry with the same total was found. Bank charges and phone bills are often missing there. Add what is really missing; hide what is in the books under another date or amount."
+msgstr "Αυτές οι ημερομηνίες καλύπτονται από τα βιβλία Excel, αλλά δεν βρέθηκε εγγραφή με το ίδιο σύνολο. Τραπεζικά έξοδα και λογαριασμοί τηλεφώνου συχνά λείπουν από εκεί. Προσθέστε ό,τι πράγματι λείπει· κρύψτε ό,τι υπάρχει στα βιβλία με άλλη ημερομηνία ή ποσό."
+
+msgid "Add ticked to the books"
+msgstr "Προσθήκη τσεκαρισμένων στα βιβλία"
+
+msgid "Hide ticked: they are in the books"
+msgstr "Απόκρυψη τσεκαρισμένων: υπάρχουν στα βιβλία"
+
+msgid "Fetching from myDATA…"
+msgstr "Λήψη από το myDATA…"
+
+msgid "Stop"
+msgstr "Διακοπή"
+
+msgid "%(found)s documents so far"
+msgstr "%(found)s παραστατικά μέχρι τώρα"
+
+msgid "myDATA allows only a few requests a minute. Continuing in <span id=\"wait-left\">%(wait)s</span> seconds…"
+msgstr "Το myDATA επιτρέπει λίγες κλήσεις το λεπτό. Συνέχεια σε <span id=\"wait-left\">%(wait)s</span> δευτερόλεπτα…"
+
+msgid "Items sold to them"
+msgstr "Είδη που τους πουλήσαμε"
+
+msgid "Items bought from them"
+msgstr "Είδη που αγοράσαμε από αυτούς"
+
+msgid "from the invoice lines in myDATA"
+msgstr "από τις γραμμές των παραστατικών στο myDATA"
+
+msgid "Last time"
+msgstr "Τελευταία φορά"
+
+msgid "Prices from invoices"
+msgstr "Τιμές από τιμολόγια"
+
+msgid "Every item on the invoices in myDATA: what we paid each supplier and what we charged, and how it changed. Open an item to see every invoice."
+msgstr "Κάθε είδος στα παραστατικά του myDATA: τι πληρώσαμε σε κάθε προμηθευτή, τι χρεώσαμε, και πώς άλλαξε. Ανοίξτε ένα είδος για να δείτε κάθε τιμολόγιο."
+
+msgid "Prices typed in by hand"
+msgstr "Τιμές καταχωρημένες με το χέρι"
+
+msgid "Item or code, e.g. VRLA 12V"
+msgstr "Είδος ή κωδικός, π.χ. VRLA 12V"
+
+msgid "Search items"
+msgstr "Αναζήτηση ειδών"
+
+msgid "Side"
+msgstr "Πλευρά"
+
+msgid "Bought"
+msgstr "Αγορά"
+
+msgid "Sold"
+msgstr "Πώληση"
+
+msgid "Last bought"
+msgstr "Τελευταία αγορά"
+
+msgid "Buying price"
+msgstr "Τιμή αγοράς"
+
+msgid "Try part of the description or the supplier's code."
+msgstr "Δοκιμάστε μέρος της περιγραφής ή τον κωδικό του προμηθευτή."
+
+msgid "No invoice lines yet"
+msgstr "Δεν υπάρχουν ακόμα γραμμές τιμολογίων"
+
+msgid "Fetch the invoices from myDATA: their lines fill this page."
+msgstr "Κάντε λήψη των παραστατικών από το myDATA: οι γραμμές τους γεμίζουν αυτή τη σελίδα."
+
+msgid "Go to myDATA"
+msgstr "Μετάβαση στο myDATA"
+
+msgid "Last buying price"
+msgstr "Τελευταία τιμή αγοράς"
+
+msgid "Lowest – highest paid"
+msgstr "Χαμηλότερη – υψηλότερη τιμή αγοράς"
+
+msgid "Last selling price"
+msgstr "Τελευταία τιμή πώλησης"
+
+msgid "net, per supplier; dashed: our selling price"
+msgstr "καθαρή, ανά προμηθευτή· διακεκομμένη: η τιμή πώλησής μας"
+
+msgid "Every invoice"
+msgstr "Όλα τα τιμολόγια"
+
+msgid "newest first"
+msgstr "νεότερα πρώτα"
+
+msgid "Our selling price"
+msgstr "Η τιμή πώλησής μας"
+
+msgid "since the first purchase (%(p)s)"
+msgstr "από την πρώτη αγορά (%(p)s)"
+
+msgid "over the last buying price"
+msgstr "πάνω από την τελευταία τιμή αγοράς"
+
+msgid "Prices"
+msgstr "Τιμές"
+
+msgid "From myDATA"
+msgstr "Από το myDATA"
+
+msgid "Issued by us"
+msgstr "Εκδόθηκαν από εμάς"
+
+msgid "new entries added to the books"
+msgstr "νέες εγγραφές στα βιβλία"
+
+msgid "matched to entries already in the books"
+msgstr "συνδέθηκαν με εγγραφές που υπήρχαν ήδη"
+
+msgid "from the time of the Excel books, not found there: listed below to check"
+msgstr "από την περίοδο των βιβλίων Excel, χωρίς εγγραφή εκεί: παρακάτω για έλεγχο"
+
+msgid "delivery notes and other documents without money for the books"
+msgstr "δελτία αποστολής και άλλα παραστατικά χωρίς ποσά για τα βιβλία"
+
+msgid "cancelled in myDATA"
+msgstr "ακυρώθηκαν στο myDATA"
+
+msgid "belonged to another ΑΦΜ and were left out"
+msgstr "ανήκαν σε άλλο ΑΦΜ και αγνοήθηκαν"
+
+msgid "new client / supplier cards"
+msgstr "νέες καρτέλες πελατών / προμηθευτών"
+
+msgid "No myDATA codes are set for the books."
+msgstr "Δεν έχουν οριστεί κωδικοί myDATA για τα βιβλία."
+
+msgid "myDATA: "
+msgstr "myDATA: "
+
+msgid "myDATA: nothing new."
+msgstr "myDATA: τίποτα καινούργιο."
+
+msgid "Fetching stopped. What was fetched so far is kept."
+msgstr "Η λήψη σταμάτησε. Ό,τι ήρθε μέχρι τώρα κρατήθηκε."
+
+msgid "Added to the books: %(n)s documents."
+msgstr "Προστέθηκαν στα βιβλία: %(n)s παραστατικά."
+
+msgid "Hidden from the list: %(n)s documents."
+msgstr "Κρύφτηκαν από τη λίστα: %(n)s παραστατικά."
+
+msgid "Fetched documents from myDATA"
+msgstr "Έκανε λήψη παραστατικών από το myDATA"
+
+msgid "%(n)s document"
+msgid_plural "%(n)s documents"
+msgstr[0] "%(n)s παραστατικό"
+msgstr[1] "%(n)s παραστατικά"

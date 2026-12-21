@@ -97,6 +97,20 @@
     {% endif %}
 </section>
 
+{% if item_prices %}
+<section class="card" style="margin-top:16px">
+    <div class="card-header"><div class="card-title">{% icon "trending" %}{% if kind == 'IN' %}{% trans "Items sold to them" %}{% else %}{% trans "Items bought from them" %}{% endif %}</div><span class="card-sub">{% trans "from the invoice lines in myDATA" %}</span></div>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% trans "Item" %}</th><th>{% trans "Last time" %}</th><th class="num">{% trans "Unit price" %}</th><th class="num">{% trans "Change" %}</th></tr></thead>
+        <tbody>{% for it in item_prices %}{% if kind == 'IN' %}{% with p=it.sell %}
+        <tr><td><a href="{% url 'books:prices' %}?item={{ it.key|urlencode }}">{{ it.name }}</a>{% if it.code %}<span class="secondary mono">{{ it.code }}</span>{% endif %}</td><td class="nowrap">{{ p.date|date:"d/m/Y" }}</td><td class="num"><strong>{{ p.price|money }}</strong></td><td class="num">{% if p.change is not None %}{% include 'books/_change.html' with change=p.change %}{% endif %}</td></tr>
+        {% endwith %}{% else %}{% with p=it.buy %}
+        <tr><td><a href="{% url 'books:prices' %}?item={{ it.key|urlencode }}">{{ it.name }}</a>{% if it.code %}<span class="secondary mono">{{ it.code }}</span>{% endif %}</td><td class="nowrap">{{ p.date|date:"d/m/Y" }}</td><td class="num"><strong>{{ p.price|money }}</strong></td><td class="num">{% if p.change is not None %}{% include 'books/_change.html' with change=p.change %}{% endif %}</td></tr>
+        {% endwith %}{% endif %}{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endif %}
+
 <div class="grid grid-main-side" style="margin-top:16px">
     <section class="card">
         {% if kind == 'IN' %}

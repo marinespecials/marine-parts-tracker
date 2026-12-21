@@ -40,7 +40,7 @@
             <a href="{% url 'print_labels' %}?q={{ item.part_code|default:item.part_name|urlencode }}" class="btn btn-sm">{% icon "qr" %}{% trans "Label" %}</a>
             {% if can_money %}
             <a href="{% url 'po_list' %}#new-po" class="btn btn-sm">{% icon "cart" %}{% trans "Reorder" %}</a>
-            <a href="{% url 'finance:price_history' %}?q={{ item.part_name|urlencode }}" class="btn btn-sm">{% icon "trending" %}{% trans "Price history" %}</a>
+            <a href="{% url 'books:prices' %}?q={{ item.part_name|urlencode }}" class="btn btn-sm">{% icon "trending" %}{% trans "Price history" %}</a>
             {% endif %}
             <a href="{% url 'edit_inventory_item' item.id %}" class="btn btn-sm btn-primary">{% icon "edit" %}{% trans "Edit part" %}</a>
         </div>

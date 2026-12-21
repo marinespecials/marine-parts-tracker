@@ -8,6 +8,15 @@ import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Local secrets (e.g. the myDATA API codes) can live in a .env file next to manage.py. Git ignores it.
+# Values already set in the environment (Render's Environment settings) win.
+_env_file = BASE_DIR / '.env'
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding='utf-8-sig').splitlines():
+        if '=' in _line and not _line.lstrip().startswith('#'):
+            _k, _v = _line.split('=', 1)
+            os.environ.setdefault(_k.strip(), _v.strip())
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-&gl#=8nk77#ri2u5l2^e%3^kfxvx6l+sa(z&cg1k*onh-u6cx7')
 
@@ -161,3 +170,11 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_REFERRER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'
+
+# myDATA (AADE) API codes, one pair per business: MYDATA_<NAME>_USER and MYDATA_<NAME>_KEY, where <NAME> is the
+# book's short name in Latin capitals (Θανάσης -> THANASIS, Σπύρος -> SPYROS). See books/mydata.py.
+MYDATA_ACCOUNTS = {
+    _k[len('MYDATA_'):-len('_USER')]: (_v, os.environ.get(_k[:-len('_USER')] + '_KEY', ''))
+    for _k, _v in os.environ.items() if _k.startswith('MYDATA_') and _k.endswith('_USER') and _v
+}
+MYDATA_URL = os.environ.get('MYDATA_URL', 'https://mydatapi.aade.gr/myDATA/')

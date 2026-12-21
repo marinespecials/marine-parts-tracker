@@ -71,7 +71,7 @@
             </div>
             {% endif %}
 
-            {% active 'print_labels' 'research_hub' 'client_pricelist' 'finance:pricelist_dashboard' 'finance:price_history' 'finance:bulk_import' 'activity' 'team' 'import_data' as more_active %}
+            {% active 'print_labels' 'research_hub' 'client_pricelist' 'finance:pricelist_dashboard' 'finance:price_history' 'books:prices' 'finance:bulk_import' 'activity' 'team' 'import_data' as more_active %}
             <details class="nav-section nav-more" {% if more_active %}open{% endif %}>
                 <summary class="nav-label">{% trans "More" %}{% icon "chevron-down" "icon-sm" %}</summary>
                 <a href="{% url 'print_labels' %}" class="{% active 'print_labels' %}">{% icon "qr" %}{% trans "QR labels" %}</a>
@@ -79,7 +79,7 @@
                 <a href="{% url 'research_hub' %}" class="{% active 'research_hub' %}">{% icon "chart" %}{% trans "Analytics" %}</a>
                 <a href="{% url 'client_pricelist' %}" class="{% active 'client_pricelist' %}">{% icon "tag" %}{% trans "Client catalog" %}</a>
                 <a href="{% url 'finance:pricelist_dashboard' %}" class="{% active 'finance:pricelist_dashboard' %}">{% icon "list" %}{% trans "Master price list" %}</a>
-                <a href="{% url 'finance:price_history' %}" class="{% active 'finance:price_history' %}">{% icon "trending" %}{% trans "Price history" %}</a>
+                <a href="{% url 'books:prices' %}" class="{% active 'books:prices' %}">{% icon "trending" %}{% trans "Price history" %}</a>
                 <a href="{% url 'finance:bulk_import' %}" class="{% active 'finance:bulk_import' %}">{% icon "upload" %}{% trans "Drive links" %}</a>
                 <a href="{% url 'activity' %}" class="{% active 'activity' %}">{% icon "history" %}{% trans "Activity" %}</a>
                 {% if is_admin %}<a href="{% url 'team' %}" class="{% active 'team' %}">{% icon "users" %}{% trans "Team members" %}</a>{% endif %}

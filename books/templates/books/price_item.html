@@ -1,0 +1,71 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{{ item_name }}{% endblock %}
+{% block extra_head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="crumbs"><a href="{% url 'books:prices' %}">{% trans "Prices from invoices" %}</a>{% icon "chevron-right" %}</div>
+        <h1>{{ item_name }}</h1>
+        {% if item_code %}<p class="lede mono">{{ item_code }}</p>{% endif %}
+    </div>
+</div>
+
+<div class="stats mb-20">
+    <div class="stat"><div class="stat-label">{% trans "Last buying price" %}</div><div class="stat-value">{{ stats.last_buy|money|default:"—" }}</div>
+        <div class="stat-meta">{% if stats.buy_change is not None %}{% include 'books/_change.html' with change=stats.buy_change %} {% blocktrans with p=stats.first_buy|money %}since the first purchase ({{ p }}){% endblocktrans %}{% endif %}</div></div>
+    <div class="stat"><div class="stat-label">{% trans "Lowest – highest paid" %}</div><div class="stat-value">{% if stats.min_buy is not None %}{{ stats.min_buy|money }} – {{ stats.max_buy|money }}{% else %}—{% endif %}</div></div>
+    <div class="stat"><div class="stat-label">{% trans "Last selling price" %}</div><div class="stat-value">{{ stats.last_sell|money|default:"—" }}</div>
+        <div class="stat-meta">{% if stats.margin is not None %}{{ stats.margin }}% {% trans "over the last buying price" %}{% endif %}</div></div>
+</div>
+
+{% if chart.labels|length > 1 %}
+<section class="card mb-20">
+    <div class="card-header"><div class="card-title">{% icon "trending" %}{% trans "Unit price over time" %}</div><span class="card-sub">{% trans "net, per supplier; dashed: our selling price" %}</span></div>
+    <div class="card-body"><div class="chart-box" style="height:300px"><canvas id="itemPriceChart"></canvas></div></div>
+</section>
+{% endif %}
+
+<section class="card">
+    <div class="card-header"><div class="card-title">{% trans "Every invoice" %}</div><span class="card-sub">{% trans "newest first" %}</span></div>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% trans "Date" %}</th><th></th><th>{% trans "Client / supplier" %}</th><th>{% trans "Document" %}</th><th class="num">{% trans "Quantity" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "Unit price" %}</th><th class="num">{% trans "Change" %}</th><th></th></tr></thead>
+        <tbody>{% for r in rows %}
+        <tr>
+            <td class="nowrap">{{ r.doc.date|date:"d/m/Y" }}</td>
+            <td>{% if r.side == 'buy' %}<span class="badge badge-neutral plain">{% trans "Bought" %}</span>{% else %}<span class="badge badge-success plain">{% trans "Sold" %}</span>{% endif %}</td>
+            <td>{% if r.card %}<a href="{% url 'books:party' r.card.0 r.card.1 %}">{{ r.doc.other_name|default:r.doc.other_vat }}</a>{% else %}{{ r.doc.other_name|default:r.doc.other_vat }}{% endif %}<span class="secondary">{{ r.doc.book.short_name }}</span></td>
+            <td class="nowrap">{% if r.doc.entry_id %}<a href="{% url 'books:entry_edit' r.doc.entry_id %}">{{ r.doc.document|default:"—" }}</a>{% else %}{{ r.doc.document|default:"—" }}{% endif %}</td>
+            <td class="num">{{ r.line.quantity|floatformat:"-2" }}</td>
+            <td class="num subtle">{{ r.line.net|money }}</td>
+            <td class="num"><strong>{{ r.price|money }}</strong></td>
+            <td class="num">{% if r.change is not None %}{% include 'books/_change.html' with change=r.change %}{% endif %}</td>
+            <td class="actions">{% if r.doc.pdf_url %}<a href="{{ r.doc.pdf_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">PDF</a>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('load', function () {
+    var chart = JSON.parse(document.getElementById('chart-data').textContent);
+    if (!document.getElementById('itemPriceChart')) return;
+    var sellLabel = '{% trans "Our selling price" %}';
+    MS.chart('itemPriceChart', function (c) {
+        return {
+            type: 'line',
+            data: { labels: chart.labels, datasets: chart.series.map(function (s, i) {
+                var col = c[i % c.length];
+                return { label: s.sell ? sellLabel : s.label, data: s.data, borderColor: col, backgroundColor: col,
+                         borderDash: s.sell ? [6, 4] : [], spanGaps: true, tension: .2, pointRadius: 3, borderWidth: 2 };
+            }) },
+            options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
+                       plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10 } } },
+                       scales: { y: { title: { display: true, text: '{% trans "Unit price" %}' } }, x: { grid: { display: false } } } }
+        };
+    });
+});
+</script>
+{% endblock %}

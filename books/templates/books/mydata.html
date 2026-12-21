@@ -1,0 +1,105 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}myDATA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>myDATA</h1>
+        <p class="lede">{% trans "Invoices issued and received, straight from AADE: new ones go into the books, with their lines for the price history. Nothing is counted twice." %}</p>
+    </div>
+</div>
+
+{% include 'books/_nav.html' %}
+
+<section class="card mb-20">
+    <div class="card-header"><div class="card-title">{% icon "refresh" %}{% trans "Fetch from myDATA" %}</div></div>
+    <div class="card-body">
+        <form method="POST" class="inline-form" style="flex-wrap:wrap;gap:10px;align-items:center">{% csrf_token %}
+            {% if never_fetched %}
+            <label class="subtle" for="start_year">{% trans "First time: fetch from" %}</label>
+            <select id="start_year" name="start_year">{% for y in first_years %}<option value="{{ y }}" {% if forloop.last %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+            {% else %}
+            <details class="mydata-more"><summary class="subtle">{% trans "Fetch older years" %}</summary>
+                <select name="start_year" aria-label="{% trans 'From year' %}"><option value="">—</option>{% for y in first_years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}</select>
+            </details>
+            {% endif %}
+            <button class="btn btn-primary">{% icon "download" %}{% trans "Fetch new invoices" %}</button>
+        </form>
+        <p class="hint" style="margin-top:10px">{% trans "Each run also looks again at the last weeks, for invoices a supplier sent to myDATA late. Older years only add lines to the price history and link entries; they never add entries the Excel books already cover." %}</p>
+    </div>
+</section>
+
+<div class="table-wrap card mb-20"><table class="table">
+    <thead><tr><th>{% trans "Business" %}</th><th>{% trans "API codes" %}</th><th>{% trans "Sales fetched until" %}</th><th>{% trans "Purchases fetched until" %}</th><th class="num">{% trans "Added" %}</th><th class="num">{% trans "Matched" %}</th><th class="num">{% trans "To check" %}</th></tr></thead>
+    <tbody>{% for r in rows %}
+    <tr>
+        <td><strong>{{ r.book.short_name }}</strong> <span class="secondary mono">{{ r.book.tax_id }}</span></td>
+        <td>{% if r.configured %}<span class="badge badge-success">{% trans "Set" %}</span>{% else %}<span class="badge badge-warning" title="MYDATA_{{ r.env }}_USER / MYDATA_{{ r.env }}_KEY">{% trans "Missing" %}</span>{% endif %}</td>
+        <td>{{ r.sales.fetched_until|date:"d/m/Y"|default:"—" }}{% if r.sales.last_error %}<span class="secondary" style="color:var(--danger)">{{ r.sales.last_error }}</span>{% endif %}</td>
+        <td>{{ r.purchases.fetched_until|date:"d/m/Y"|default:"—" }}{% if r.purchases.last_error %}<span class="secondary" style="color:var(--danger)">{{ r.purchases.last_error }}</span>{% endif %}</td>
+        <td class="num">{{ r.counts.CREATED|default:0 }}</td>
+        <td class="num">{{ r.counts.LINKED|default:0 }}</td>
+        <td class="num">{% if r.counts.OUTSIDE %}<a href="#outside">{{ r.counts.OUTSIDE }}</a>{% else %}0{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+
+{% if created %}
+<section class="card mb-20">
+    <div class="card-header"><div class="card-title">{% trans "Last entries added from myDATA" %}</div><span class="card-sub">{% trans "Check the category of new suppliers" %}</span></div>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Business" %}</th><th>{% trans "Document" %}</th><th>{% trans "Client / supplier" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th></th></tr></thead>
+        <tbody>{% for d in created %}
+        <tr{% if d.entry %} data-href="{% url 'books:entry_edit' d.entry.id %}" class="row-link"{% endif %}>
+            <td class="nowrap">{{ d.date|date:"d/m/Y" }}</td><td>{{ d.book.short_name }}</td>
+            <td>{{ d.document }}{% if d.kind == 'IN' %} <span class="badge badge-success plain">{% trans "Income" %}</span>{% else %} <span class="badge badge-neutral plain">{% trans "Expense" %}</span>{% endif %}</td>
+            <td>{{ d.entry.counterparty|default:d.other_name }}</td>
+            <td class="num">{{ d.net|money }}</td><td class="num subtle">{{ d.vat|money }}</td>
+            <td class="actions">{% if d.pdf_url %}<a href="{{ d.pdf_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">PDF</a>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endif %}
+
+{% if groups %}
+<section class="card mb-20" id="outside">
+    <div class="card-header"><div class="card-title">{% icon "alert" %}{% trans "In myDATA, not found in the Excel books" %}</div><span class="card-sub">{{ n_outside }}</span></div>
+    <div class="card-body"><p class="hint" style="margin:0">{% trans "These dates are covered by the Excel books, but no entry with the same total was found. Bank charges and phone bills are often missing there. Add what is really missing; hide what is in the books under another date or amount." %}</p></div>
+    {% for g in groups %}
+    <details class="mydata-group">
+        <summary>
+            <span class="mydata-group-name"><strong>{{ g.name|default:g.vat }}</strong> <span class="secondary">{{ g.book.short_name }} · {% if g.kind == 'IN' %}{% trans "Income" %}{% else %}{% trans "Expense" %}{% endif %}{% if g.vat %} · ΑΦΜ {{ g.vat }}{% endif %}</span></span>
+            <span class="subtle nowrap">{% blocktrans count n=g.docs|length %}{{ n }} document{% plural %}{{ n }} documents{% endblocktrans %}</span>
+            <span class="num nowrap" style="min-width:90px">{{ g.total|money }}</span>
+        </summary>
+        <form method="POST" action="{% url 'books:mydata_check' %}">{% csrf_token %}
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th class="check-col"><input type="checkbox" checked data-check-all="{{ g.key }}" aria-label="{% trans 'All' %}"></th><th>{% trans "Date" %}</th><th>{% trans "Document" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th></th></tr></thead>
+                <tbody>{% for d in g.docs %}
+                <tr>
+                    <td class="check-col"><input type="checkbox" name="ids" value="{{ d.id }}" checked data-group="{{ g.key }}" aria-label="{{ d.document }}"></td>
+                    <td class="nowrap">{{ d.date|date:"d/m/Y" }}</td>
+                    <td>{{ d.document|default:"—" }} <span class="secondary">{{ d.invoice_type }}</span></td>
+                    <td class="num">{{ d.net|money }}</td><td class="num subtle">{{ d.vat|money }}</td>
+                    <td class="actions">{% if d.pdf_url %}<a href="{{ d.pdf_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">PDF</a>{% endif %}</td>
+                </tr>{% endfor %}</tbody>
+            </table></div>
+            <div class="bulk-bar">
+                <button name="action" value="add" class="btn btn-sm">{% icon "plus" %}{% trans "Add ticked to the books" %}</button>
+                <button name="action" value="hide" class="btn btn-ghost btn-sm">{% trans "Hide ticked: they are in the books" %}</button>
+            </div>
+        </form>
+    </details>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('[data-check-all]').forEach(function (all) {
+    all.addEventListener('change', function () {
+        document.querySelectorAll('[data-group="' + all.dataset.checkAll + '"]').forEach(function (c) { c.checked = all.checked; });
+    });
+});
+</script>
+{% endblock %}

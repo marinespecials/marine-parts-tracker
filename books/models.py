@@ -36,6 +36,7 @@ VAT_RATES = [24, 13, 6, 0]
 SOURCE_CHOICES = [
     ('IMPORT', _('Imported book')),
     ('MANUAL', _('Typed in')),
+    ('MYDATA', _('From myDATA')),
 ]
 
 
@@ -132,3 +133,79 @@ class EntryLine(models.Model):
 
     def __str__(self):
         return f"{self.get_category_display()} {self.net}"
+
+
+# ---------------------------------------------------------------- myDATA (AADE)
+
+class MyDataDoc(models.Model):
+    """One document as AADE's myDATA has it, for one of the two businesses. Fetched documents are kept
+    (with their lines) even when they are not, or not yet, in the book: the lines feed the price history."""
+    SALES, PURCHASES = 'SALES', 'PURCHASES'
+    DIRECTIONS = [(SALES, _('Issued by us')), (PURCHASES, _('Received'))]
+    # what happened to it in the book
+    CREATED, LINKED, OUTSIDE, SKIPPED, CANCELLED = 'CREATED', 'LINKED', 'OUTSIDE', 'SKIPPED', 'CANCELLED'
+
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, related_name='mydata_docs')
+    direction = models.CharField(max_length=10, choices=DIRECTIONS)
+    mark = models.CharField(max_length=20, unique=True)
+    invoice_type = models.CharField(max_length=10)
+    kind = models.CharField(max_length=3, choices=KIND_CHOICES, help_text='Income or expense for our book')
+    date = models.DateField(db_index=True)
+    series = models.CharField(max_length=50, blank=True, default='')
+    number = models.CharField(max_length=50, blank=True, default='')
+    other_vat = models.CharField(max_length=20, blank=True, default='', help_text='ΑΦΜ of the client / supplier')
+    other_name = models.CharField(max_length=255, blank=True, default='')
+    net = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    vat = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    gross = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    pdf_url = models.URLField(max_length=500, blank=True, default='')
+    cancelled = models.BooleanField(default=False)
+    status = models.CharField(max_length=10, blank=True, default='', db_index=True)
+    entry = models.ForeignKey(Entry, on_delete=models.SET_NULL, null=True, blank=True, related_name='mydata_docs')
+    fetched_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-date', '-id']
+
+    def __str__(self):
+        return f'{self.date} {self.series}{self.number} {self.other_name}'
+
+    @property
+    def document(self):
+        return f'{self.series}{self.number}'.strip()[:60]
+
+
+class MyDataLine(models.Model):
+    """One line of a myDATA document: what was bought or sold, how many, for how much."""
+    doc = models.ForeignKey(MyDataDoc, on_delete=models.CASCADE, related_name='lines')
+    line_no = models.PositiveIntegerField(default=0)
+    item_code = models.CharField(max_length=100, blank=True, default='')
+    description = models.CharField(max_length=300, blank=True, default='')
+    key = models.CharField(max_length=300, blank=True, default='', db_index=True,
+                           help_text='Description in capitals without accents or extra spaces, to group the same part')
+    quantity = models.DecimalField(max_digits=14, decimal_places=3, null=True, blank=True)
+    net = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    vat = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    vat_rate = models.PositiveSmallIntegerField(null=True, blank=True)
+    category = models.CharField(max_length=20, blank=True, default='', help_text='Book category for this line')
+
+    class Meta:
+        ordering = ['doc', 'line_no']
+
+    @property
+    def unit_price(self):
+        if self.quantity:
+            return (self.net / self.quantity).quantize(Decimal('0.01'))
+        return None
+
+
+class MyDataSync(models.Model):
+    """How far each business has been fetched, per direction."""
+    book = models.ForeignKey(Book, on_delete=models.CASCADE)
+    direction = models.CharField(max_length=10, choices=MyDataDoc.DIRECTIONS)
+    fetched_until = models.DateField(null=True, blank=True)
+    last_run = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=500, blank=True, default='')
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['book', 'direction'], name='one_sync_per_book_direction')]

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}myDATA{% endblock %}
+
+{% block content %}
+<div class="page-header"><div><h1>myDATA</h1></div></div>
+
+<section class="card" style="max-width:560px">
+    <div class="card-header">
+        <div class="card-title">{% trans "Fetching from myDATA…" %}</div>
+        <span class="card-sub">{{ done }} / {{ total }}</span>
+    </div>
+    <div class="card-body">
+        <div class="progress" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ percent }}%"></span></div>
+        {% if current_book %}<p class="subtle" style="margin-top:10px">{{ current_book.short_name }} · {{ current_direction }} · {% blocktrans %}{{ found }} documents so far{% endblocktrans %}</p>{% endif %}
+        {% if wait %}<p class="hint">{% blocktrans %}myDATA allows only a few requests a minute. Continuing in <span id="wait-left">{{ wait }}</span> seconds…{% endblocktrans %}</p>{% endif %}
+        <p class="hint">{% trans "This continues by itself. Keep this page open until it finishes." %}</p>
+        <form method="POST" id="continue-form">{% csrf_token %}<noscript><button class="btn btn-primary">{% trans "Continue" %}</button></noscript></form>
+        <form method="POST" action="{% url 'books:mydata_stop' %}" style="margin-top:12px">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% trans "Stop" %}</button></form>
+    </div>
+</section>
+<script>
+(function () {
+    var left = {{ wait|default:0 }};
+    var el = document.getElementById('wait-left');
+    var tick = setInterval(function () {
+        left -= 1;
+        if (el && left > 0) el.textContent = left;
+        if (left <= 0) { clearInterval(tick); document.getElementById('continue-form').submit(); }
+    }, left > 0 ? 1000 : 300);
+})();
+</script>
+{% endblock %}

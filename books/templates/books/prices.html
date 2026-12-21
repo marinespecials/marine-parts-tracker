@@ -1,0 +1,54 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Prices from invoices" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% trans "Prices from invoices" %}</h1>
+        <p class="lede">{% trans "Every item on the invoices in myDATA: what we paid each supplier and what we charged, and how it changed. Open an item to see every invoice." %}</p>
+    </div>
+    <div class="actions"><a href="{% url 'finance:price_history' %}" class="btn btn-ghost btn-sm">{% trans "Prices typed in by hand" %}</a></div>
+</div>
+
+{% include 'books/_nav.html' %}
+
+<form method="GET" class="toolbar" style="flex-wrap:wrap">
+    <div class="search-box" style="flex:1 1 280px">{% icon "search" %}<input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Item or code, e.g. VRLA 12V' %}" aria-label="{% trans 'Search items' %}" autofocus></div>
+    <div class="segmented" role="group" aria-label="{% trans 'Side' %}">
+        <a href="?q={{ q|urlencode }}" class="btn btn-sm btn-ghost {% if not side %}on{% endif %}" style="height:28px">{% trans "All" %}</a>
+        <a href="?q={{ q|urlencode }}&side=buy" class="btn btn-sm btn-ghost {% if side == 'buy' %}on{% endif %}" style="height:28px">{% trans "Bought" %}</a>
+        <a href="?q={{ q|urlencode }}&side=sell" class="btn btn-sm btn-ghost {% if side == 'sell' %}on{% endif %}" style="height:28px">{% trans "Sold" %}</a>
+    </div>
+    {% if side %}<input type="hidden" name="side" value="{{ side }}">{% endif %}
+</form>
+
+<section class="card">
+    {% if items %}
+    <div class="table-wrap"><table class="table price-table">
+        <thead><tr><th>{% trans "Item" %}</th><th>{% trans "Last bought" %}</th><th class="num">{% trans "Buying price" %}</th><th class="num">{% trans "Change" %}</th><th>{% trans "Last sold" %}</th><th class="num">{% trans "Selling price" %}</th><th class="num">{% trans "Invoices" %}</th></tr></thead>
+        <tbody>{% for it in items %}
+        <tr class="row-link" data-href="?item={{ it.key|urlencode }}">
+            <td><a href="?item={{ it.key|urlencode }}"><strong>{{ it.name }}</strong></a>{% if it.code %}<span class="secondary mono">{{ it.code }}</span>{% endif %}</td>
+            <td>{% if it.buy %}<span class="nowrap">{{ it.buy.date|date:"d/m/Y" }}</span><span class="secondary">{{ it.buy.who|truncatechars:34 }}</span>{% else %}<span class="subtle">—</span>{% endif %}</td>
+            <td class="num">{% if it.buy %}<strong>{{ it.buy.price|money }}</strong>{% endif %}</td>
+            <td class="num">{% if it.buy.change is not None %}{% include 'books/_change.html' with change=it.buy.change %}{% endif %}</td>
+            <td>{% if it.sell %}<span class="nowrap">{{ it.sell.date|date:"d/m/Y" }}</span><span class="secondary">{{ it.sell.who|truncatechars:34 }}</span>{% else %}<span class="subtle">—</span>{% endif %}</td>
+            <td class="num">{% if it.sell %}{{ it.sell.price|money }}{% endif %}</td>
+            <td class="num subtle">{{ it.n }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% if page.has_other_pages %}
+    <div class="card-footer">
+        {% if page.has_previous %}<a class="btn btn-sm" href="?q={{ q|urlencode }}&side={{ side }}&page={{ page.previous_page_number }}">{% icon "arrow-left" %}{% trans "Newer" %}</a>{% endif %}
+        <span class="subtle">{% blocktrans with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktrans %}</span>
+        {% if page.has_next %}<a class="btn btn-sm" href="?q={{ q|urlencode }}&side={{ side }}&page={{ page.next_page_number }}">{% trans "Older" %}{% icon "arrow-right" %}</a>{% endif %}
+    </div>
+    {% endif %}
+    {% elif has_lines %}
+    {% include 'partials/empty.html' with icon='search' title=_("No items match") text=_("Try part of the description or the supplier's code.") %}
+    {% else %}
+    {% url 'books:mydata' as mydata_url %}
+    {% include 'partials/empty.html' with icon='trending' title=_("No invoice lines yet") text=_("Fetch the invoices from myDATA: their lines fill this page.") action_url=mydata_url action_label=_("Go to myDATA") %}
+    {% endif %}
+</section>
+{% endblock %}

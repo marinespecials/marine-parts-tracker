@@ -227,6 +227,7 @@ class ActivityLog(models.Model):
         'job_deleted': _('Deleted job'),
         'bill_saved': _('Saved payment reminder'),
         'party_removed': _('Removed client/supplier cards'),
+        'mydata_fetch': _('Fetched documents from myDATA'),
     }
     user = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
     action = models.CharField(max_length=40)
