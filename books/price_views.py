@@ -13,13 +13,22 @@ from . import mydata
 from .models import MyDataDoc, MyDataLine
 
 PCT = Decimal('100')
+# charges that ride along on invoices and are not items: recycling fees, bags
+NOT_ITEMS = ('ΕΙΣΦ', 'ΣΑΚΟΥΛ')
 
 
 def priced_lines():
     """Lines that say what was bought or sold: with a description, a quantity and an amount."""
     return (MyDataLine.objects.filter(quantity__gt=0).exclude(description='').exclude(net=0)
             .exclude(doc__status__in=[MyDataDoc.CANCELLED]).exclude(doc__invoice_type__in=['5.1', '5.2'])
-            .select_related('doc', 'doc__book'))
+            .exclude(_not_items()).select_related('doc', 'doc__book'))
+
+
+def _not_items():
+    q = Q(pk__in=[])
+    for word in NOT_ITEMS:
+        q |= Q(key__contains=word)
+    return q
 
 
 def card_ids():

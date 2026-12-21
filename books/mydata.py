@@ -5,6 +5,7 @@ ocp-apim-subscription-key):
 - RequestTransmittedDocs: documents the business issued (its sales),
 - RequestDocs: documents others issued to it (its purchases).
 Both answer with XML pages; a continuationToken means there is another page."""
+import html
 import re
 import urllib.error
 import urllib.parse
@@ -133,7 +134,8 @@ def parse(body):
 
 
 def _party(el):
-    return {'vat': _text(el, 'vatNumber'), 'name': ' '.join(_text(el, 'name').split())}
+    # some providers escape names twice ('SAIL &amp; SOLAR'): undo what is left after the XML reader
+    return {'vat': _text(el, 'vatNumber'), 'name': ' '.join(html.unescape(_text(el, 'name')).split())}
 
 
 def _invoice(el):
@@ -153,7 +155,7 @@ def _invoice(el):
         lines.append({
             'line_no': int(_text(d, 'lineNumber') or 0),
             'item_code': _text(d, 'itemCode')[:100],
-            'description': ' '.join(_text(d, 'itemDescr').split())[:300],
+            'description': ' '.join(html.unescape(_text(d, 'itemDescr')).split())[:300],
             'quantity': _dec(_text(d, 'quantity')),
             'net': _money(_text(d, 'netValue')),
             'vat': _money(_text(d, 'vatAmount')),

@@ -205,6 +205,15 @@ class MyDataImportTests(TestCase):
         r = self.client.get(reverse('books:party', args=['suppliers', self.supplier.id]))
         self.assertEqual([i['name'] for i in r.context['item_prices']], ['BATTERY 12V 5AH'])
 
+    def test_names_escaped_twice_and_fees_are_cleaned(self):
+        self.run_with({'PURCHASES': [page(invoice('400061', '555555555', US, '2026-11-02', [
+            line(1, 'SOLAR PANEL 100W', '1', '100'), line(2, 'ΕΙΣΦΟΡΑ ΑΝΑΚΥΚΛΩΣΗΣ', '1', '2'),
+            line(3, 'ΠΛΑΣΤΙΚΗ ΣΑΚΟΥΛΑ', '1', '0.03')], name='SAIL &amp;amp; SOLAR BV'))]})
+        self.assertEqual(MyDataDoc.objects.get(mark='400061').other_name, 'SAIL & SOLAR BV')
+        self.assertTrue(Supplier.objects.filter(name='SAIL & SOLAR BV').exists())
+        from .price_views import items_summary, priced_lines
+        self.assertEqual([i['name'] for i in items_summary(priced_lines())], ['SOLAR PANEL 100W'])
+
     def test_codes_come_from_the_book_name(self):
         self.assertEqual(mydata.account_name(Book(short_name='Θανάσης')), 'THANASIS')
         self.assertEqual(mydata.account_name(Book(short_name='Σπύρος')), 'SPYROS')
