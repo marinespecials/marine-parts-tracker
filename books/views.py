@@ -196,8 +196,8 @@ def _form_context(request, entry):
         'entry': entry, 'line': line, 'books': Book.objects.all(), 'vat_rates': VAT_RATES,
         'multi_line': entry.pk and entry.lines.count() > 1,
         'income_categories': INCOME_CATEGORIES, 'expense_categories': EXPENSE_CATEGORIES,
-        'names': list(Customer.objects.values_list('name', flat=True)) +
-                 list(Supplier.objects.values_list('name', flat=True)),
+        'names': list(Customer.objects.filter(archived=False).values_list('name', flat=True)) +
+                 list(Supplier.objects.filter(archived=False).values_list('name', flat=True)),
     }
 
 

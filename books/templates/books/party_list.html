@@ -24,15 +24,32 @@
         {% if book %}<input type="hidden" name="book" value="{{ book.id }}">{% endif %}
         <div class="search-box">{% icon "search" %}<input type="search" name="q" value="{{ query }}" placeholder="{% trans 'Name or ΑΦΜ' %}" aria-label="{% trans 'Search' %}"></div>
         <select name="year" aria-label="{% trans 'Year' %}"><option value="">{% trans "All years" %}</option>{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+        <select name="before" aria-label="{% trans 'No activity since' %}"><option value="">{% trans "Any last activity" %}</option>{% for y in years %}<option value="{{ y }}" {% if y == before %}selected{% endif %}>{% blocktrans %}Nothing since {{ y }}{% endblocktrans %}</option>{% endfor %}</select>
         <label class="subtle" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="all" value="1" {% if show_all %}checked{% endif %}>{% trans "Also without book entries" %}</label>
+        {% if show_hidden %}<input type="hidden" name="hidden" value="1">{% endif %}
         <button type="submit" class="btn btn-sm">{% trans "Filter" %}</button>
-        {% if query or year or show_all %}<a href="?{% if book %}book={{ book.id }}{% endif %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>{% endif %}
+        {% if query or year or show_all or before %}<a href="?{% if book %}book={{ book.id }}{% endif %}{% if show_hidden %}&hidden=1{% endif %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>{% endif %}
+        <span class="toolbar-spacer"></span>
+        {% if show_hidden %}<a href="?{% if book %}book={{ book.id }}{% endif %}" class="btn btn-sm">{% trans "Back to the list" %}</a>
+        {% elif n_hidden %}<a href="?hidden=1{% if book %}&book={{ book.id }}{% endif %}" class="btn btn-ghost btn-sm">{% blocktrans with n=n_hidden %}Show hidden ({{ n }}){% endblocktrans %}</a>{% endif %}
     </form>
+    {% if show_hidden %}<div class="callout" style="margin:0 16px 12px">{% icon "info" %}<div>{% trans "Hidden cards: not in lists or pickers, but their book entries and documents stay. Tick and press “Show again” to bring one back." %}</div></div>{% endif %}
     {% if page.object_list %}
+    <form method="POST" id="bulk">{% csrf_token %}
+    <div class="bulk-bar no-print">
+        <label class="subtle bulk-all"><input type="checkbox" data-check-all> {% trans "All on this page" %}</label>
+        <span class="subtle" data-checked-count></span>
+        {% if show_hidden %}
+        <button class="btn btn-sm" name="action" value="restore">{% icon "refresh" %}{% trans "Show again" %}</button>
+        {% else %}
+        <button class="btn btn-sm btn-danger" name="action" value="remove" data-confirm="{% trans 'Remove the ticked cards? Cards with no history are deleted; cards with book entries, invoices or orders are hidden and keep their history.' %}">{% icon "trash" %}{% trans "Remove ticked" %}</button>
+        {% endif %}
+    </div>
     <div class="table-wrap"><table class="table">
-        <thead><tr><th>{% trans "Company name" %}</th><th>{% trans "ΑΦΜ" %}</th><th class="num">{% trans "Documents" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th>{% trans "Last" %}</th><th class="no-print"></th></tr></thead>
+        <thead><tr><th class="no-print check-col"></th><th>{% trans "Company name" %}</th><th>{% trans "ΑΦΜ" %}</th><th class="num">{% trans "Documents" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th>{% trans "Last" %}</th><th class="no-print"></th></tr></thead>
         <tbody>{% for p in page.object_list %}
             <tr data-href="{% url 'books:party' which p.id %}{% if keep %}?{{ keep }}{% endif %}" class="row-link">
+                <td class="no-print check-col"><label><input type="checkbox" name="ids" value="{{ p.id }}" aria-label="{{ p.name }}"></label></td>
                 <td><a href="{% url 'books:party' which p.id %}{% if keep %}?{{ keep }}{% endif %}">{{ p.name }}</a>{% if p.city %}<span class="secondary">{{ p.city }}</span>{% endif %}</td>
                 <td class="mono subtle">{{ p.tax_id|default:"—" }}</td>
                 <td class="num">{{ p.n }}</td>
@@ -42,6 +59,7 @@
                 <td class="actions no-print"><a href="{% url 'books:party' which p.id %}" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Open' %}">{% icon "chevron-right" %}</a></td>
             </tr>{% endfor %}</tbody>
     </table></div>
+    </form>
     {% if page.has_other_pages %}
     <div class="card-footer no-print">
         {% if page.has_previous %}<a class="btn btn-sm" href="?page={{ page.previous_page_number }}{% if keep %}&{{ keep }}{% endif %}{% if show_all %}&all=1{% endif %}">{% trans "Previous" %}</a>{% endif %}
@@ -60,4 +78,20 @@
     <form method="POST" action="{% url 'books:relink' which %}" style="display:inline">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% trans "Check again" %}</button></form>
 </div></div>
 {% endif %}
+<script>
+(function () {
+    var form = document.getElementById('bulk');
+    if (!form) return;
+    var all = form.querySelector('[data-check-all]'), count = form.querySelector('[data-checked-count]');
+    function update() {
+        var n = form.querySelectorAll('input[name=ids]:checked').length;
+        count.textContent = n ? n + ' ✓' : '';
+    }
+    all.addEventListener('change', function () {
+        form.querySelectorAll('input[name=ids]').forEach(function (b) { b.checked = all.checked; });
+        update();
+    });
+    form.addEventListener('change', function (e) { if (e.target.name === 'ids') update(); });
+})();
+</script>
 {% endblock %}

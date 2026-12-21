@@ -174,7 +174,7 @@ def _job_form(request, job, is_new):
     return render(request, 'jobs/job_form.html', {
         'job': job, 'is_new': is_new, 'is_tech': _is_tech(request.user),
         'engineers': _engineers() if not _is_tech(request.user) else [],
-        'client_names': Customer.objects.order_by('name').values_list('name', flat=True),
+        'client_names': Customer.objects.filter(archived=False).order_by('name').values_list('name', flat=True),
         'today': timezone.localdate(),
     })
 

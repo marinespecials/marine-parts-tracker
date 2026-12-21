@@ -11,11 +11,13 @@ joined later with `merge`; one card can't be split):
 4. otherwise a new client/supplier with the cleaned name.
 """
 import bisect
+import datetime
 import re
 import time
 import unicodedata
 
 from django.db import transaction
+from django.utils import timezone
 
 from tracker.models import Customer, Supplier
 
@@ -149,8 +151,12 @@ def link_some(entries=None, create_missing=True, seconds=None):
         by_party = {}
         for pk, pid in targets:
             by_party.setdefault(new_parties[-pid - 1].pk if pid < 0 else pid, []).append(pk)
+        recent = timezone.localdate() - datetime.timedelta(days=365)
         for party_id, ids in by_party.items():
             linked += Entry.objects.filter(pk__in=ids).update(**{f'{field}_id': party_id})
+            # a hidden (old) card that gets a new document is in use again: show it again
+            if Entry.objects.filter(pk__in=ids, date__gte=recent).exists():
+                matcher.model.objects.filter(pk=party_id, archived=True).update(archived=False)
             if seconds is not None and time.monotonic() - started > seconds:
                 return linked, created, False
     return linked, created, True

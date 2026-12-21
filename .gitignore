@@ -9,3 +9,4 @@ backups/
 .env
 staticfiles/
 media/
+*.env

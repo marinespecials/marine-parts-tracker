@@ -3255,3 +3255,78 @@ msgstr "Διαγραφή αυτής της σημείωσης;"
 
 msgid "Note deleted."
 msgstr "Η σημείωση διαγράφηκε."
+
+msgid "Hidden"
+msgstr "Κρυμμένη"
+
+msgid "Show again"
+msgstr "Εμφάνιση ξανά"
+
+msgid "This card has history, so it will be hidden, not deleted: it leaves the lists and pickers, and its book entries and documents stay. Continue?"
+msgstr "Η καρτέλα έχει ιστορικό, οπότε θα κρυφτεί αντί να διαγραφεί: φεύγει από τις λίστες και τις επιλογές, ενώ οι εγγραφές βιβλίων και τα παραστατικά της μένουν. Συνέχεια;"
+
+msgid "Nothing is attached to this card. Delete it for good?"
+msgstr "Δεν υπάρχει τίποτα συνδεδεμένο με αυτή την καρτέλα. Οριστική διαγραφή;"
+
+msgid "This card is hidden: it is not in lists or pickers. Its book entries and documents are kept below."
+msgstr "Η καρτέλα είναι κρυμμένη: δεν εμφανίζεται σε λίστες και επιλογές. Οι εγγραφές βιβλίων και τα παραστατικά της παραμένουν παρακάτω."
+
+msgid "No activity since"
+msgstr "Χωρίς κίνηση από"
+
+msgid "Any last activity"
+msgstr "Οποιαδήποτε τελευταία κίνηση"
+
+msgid "Back to the list"
+msgstr "Πίσω στη λίστα"
+
+msgid "Hidden cards: not in lists or pickers, but their book entries and documents stay. Tick and press “Show again” to bring one back."
+msgstr "Κρυμμένες καρτέλες: δεν εμφανίζονται σε λίστες και επιλογές, αλλά οι εγγραφές βιβλίων και τα παραστατικά τους μένουν. Τσεκάρετε και πατήστε «Εμφάνιση ξανά» για να επανέλθουν."
+
+msgid "All on this page"
+msgstr "Όλες σε αυτή τη σελίδα"
+
+msgid "Remove the ticked cards? Cards with no history are deleted; cards with book entries, invoices or orders are hidden and keep their history."
+msgstr "Αφαίρεση των τσεκαρισμένων καρτελών; Όσες δεν έχουν ιστορικό διαγράφονται· όσες έχουν εγγραφές βιβλίων, τιμολόγια ή παραγγελίες κρύβονται και κρατούν το ιστορικό τους."
+
+msgid "Remove ticked"
+msgstr "Αφαίρεση τσεκαρισμένων"
+
+msgid "Nothing since %(y)s"
+msgstr "Τίποτα από το %(y)s"
+
+msgid "Show hidden (%(n)s)"
+msgstr "Κρυμμένες (%(n)s)"
+
+msgid "%(n)s cards deleted."
+msgstr "%(n)s καρτέλες διαγράφηκαν."
+
+msgid "%(n)s cards had history (book entries, invoices or orders), so they were hidden instead: the books keep them, and “Show hidden” brings them back."
+msgstr "%(n)s καρτέλες είχαν ιστορικό (εγγραφές βιβλίων, τιμολόγια ή παραγγελίες), οπότε κρύφτηκαν: τα βιβλία τις κρατούν και από τις «Κρυμμένες» επανέρχονται."
+
+msgid "%(n)s cards are shown again."
+msgstr "%(n)s καρτέλες εμφανίζονται ξανά."
+
+msgid "Tick the cards first."
+msgstr "Τσεκάρετε πρώτα τις καρτέλες."
+
+msgid "%(name)s is shown again."
+msgstr "Η καρτέλα %(name)s εμφανίζεται ξανά."
+
+msgid "%(name)s deleted."
+msgstr "Η καρτέλα %(name)s διαγράφηκε."
+
+msgid "%(name)s has history, so it was hidden instead of deleted. The books keep it."
+msgstr "Η καρτέλα %(name)s έχει ιστορικό, οπότε κρύφτηκε αντί να διαγραφεί. Τα βιβλία την κρατούν."
+
+msgid "Removed client/supplier cards"
+msgstr "Αφαίρεσε καρτέλες πελατών/προμηθευτών"
+
+msgid "Find clients with no recent activity and remove them"
+msgstr "Βρείτε πελάτες χωρίς πρόσφατη κίνηση και αφαιρέστε τους"
+
+msgid "Remove old…"
+msgstr "Αφαίρεση παλιών…"
+
+msgid "Find suppliers with no recent activity and remove them"
+msgstr "Βρείτε προμηθευτές χωρίς πρόσφατη κίνηση και αφαιρέστε τους"

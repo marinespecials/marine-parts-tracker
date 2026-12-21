@@ -1,5 +1,6 @@
 """Client and supplier cards (καρτέλες): everything the books and the tracker know about one company,
 on one printable page."""
+import datetime
 import io
 from urllib.parse import quote
 from decimal import Decimal
@@ -13,6 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from tracker import parties as party_rules
 from tracker.models import Customer, Supplier
 from tracker.stock import log_activity
 
@@ -40,13 +42,37 @@ def _int(value):
         return None
 
 
+def _remove_message(request, deleted, hidden):
+    if deleted:
+        messages.success(request, _('%(n)s cards deleted.') % {'n': deleted})
+    if hidden:
+        messages.success(request, _('%(n)s cards had history (book entries, invoices or orders), so they were hidden '
+                                    'instead: the books keep them, and “Show hidden” brings them back.') % {'n': hidden})
+
+
 def party_list(request, which):
     p = _which(which)
     model = p['model']
+    if request.method == 'POST':
+        ids = [i for i in (_int(v) for v in request.POST.getlist('ids')) if i]
+        if request.POST.get('action') == 'restore':
+            for party in model.objects.filter(pk__in=ids):
+                party_rules.restore(party)
+            messages.success(request, _('%(n)s cards are shown again.') % {'n': len(ids)})
+        elif ids:
+            names = ', '.join(model.objects.filter(pk__in=ids).order_by('name').values_list('name', flat=True)[:5])
+            deleted, hidden = party_rules.remove_many(model, ids)
+            log_activity(request, 'party_removed', f'{len(ids)}: {names}', reverse('books:parties', args=[which]))
+            _remove_message(request, deleted, hidden)
+        else:
+            messages.error(request, _('Tick the cards first.'))
+        return redirect(request.get_full_path())
     books = list(Book.objects.all())
     book = next((b for b in books if str(b.id) == request.GET.get('book', '')), None)
     year = _int(request.GET.get('year'))
+    before = _int(request.GET.get('before'))
     query = request.GET.get('q', '').strip()
+    show_hidden = bool(request.GET.get('hidden'))
 
     cond = Q()
     if book:
@@ -60,9 +86,12 @@ def party_list(request, which):
         ids = model.objects.filter(Q(name__icontains=query) | Q(tax_id__icontains=query) |
                                    Q(book_aliases__name__icontains=query)).values('id')
         parties = parties.filter(id__in=ids)
-    if not request.GET.get('all'):
+    if not request.GET.get('all') and not show_hidden:
         parties = parties.filter(n__gt=0)
-    parties = parties.order_by('-net', 'name')
+    parties = parties.filter(archived=show_hidden)
+    if before:  # nothing in the books since that year
+        parties = parties.filter(Q(last__lt=datetime.date(before, 1, 1)) | Q(last__isnull=True))
+    parties = parties.order_by('last' if before else '-net', 'name')
     shown = Entry.objects.filter(**{f"{p['field']}__in": parties.values('id')})
     if book:
         shown = shown.filter(book=book)
@@ -71,11 +100,14 @@ def party_list(request, which):
     totals = shown.aggregate(net=Sum('net_amount'), vat=Sum('vat_amount'), n=Count('id'))
     years = _years(p['kind'])
     page = Paginator(parties, 100).get_page(request.GET.get('page'))
-    keep = '&'.join(f'{k}={v}' for k, v in (('book', book.id if book else ''), ('year', year or ''), ('q', query))
+    keep = '&'.join(f'{k}={v}' for k, v in (('book', book.id if book else ''), ('year', year or ''), ('q', query),
+                                            ('before', before or ''), ('hidden', '1' if show_hidden else ''))
                     if v)
     return render(request, 'books/party_list.html', {
         'which': which, 'kind': p['kind'], 'page': page, 'totals': totals, 'books': books, 'book': book,
         'year': year, 'years': years, 'query': query, 'keep': keep, 'show_all': bool(request.GET.get('all')),
+        'before': before, 'show_hidden': show_hidden,
+        'n_hidden': model.objects.filter(archived=True).count(),
         'unlinked': Entry.objects.filter(kind=p['kind'], **{f"{p['field']}__isnull": True}).count(),
         'tab': which,
     })
@@ -88,6 +120,21 @@ def _years(kind):
 def party_card(request, which, party_id):
     p = _which(which)
     party = get_object_or_404(p['model'], pk=int(party_id))
+
+    if request.method == 'POST' and request.POST.get('action') in ('remove', 'restore'):
+        if request.POST['action'] == 'restore':
+            party_rules.restore(party)
+            messages.success(request, _('%(name)s is shown again.') % {'name': party.name})
+            return redirect('books:party', which=which, party_id=party.pk)
+        name = party.name
+        result = party_rules.remove(party)
+        log_activity(request, 'party_removed', name, reverse('books:parties', args=[which]))
+        if result == 'deleted':
+            messages.success(request, _('%(name)s deleted.') % {'name': name})
+            return redirect('books:parties', which=which)
+        messages.success(request, _('%(name)s has history, so it was hidden instead of deleted. The books keep it.')
+                         % {'name': name})
+        return redirect('books:party', which=which, party_id=party.pk)
 
     if request.method == 'POST' and request.POST.get('merge_from'):
         other = p['model'].objects.filter(pk=_int(request.POST.get('merge_from'))).first()
@@ -144,7 +191,8 @@ def party_card(request, which, party_id):
         'span': all_entries.aggregate(first=Min('date'), last=Max('date'), n=Count('id')),
         'aliases': party.book_aliases.order_by('name'),
         'similar': similar_parties(party),
-        'others': p['model'].objects.exclude(pk=party.pk).order_by('name').only('id', 'name'),
+        'others': p['model'].objects.exclude(pk=party.pk).filter(archived=False).order_by('name').only('id', 'name'),
+        'usage': party_rules.usage(party),
         'printed': timezone.localtime(), 'tab': which,
         'keep': '&'.join(f'{k}={v}' for k, v in (('book', book.id if book else ''), ('year', year or '')) if v),
     })

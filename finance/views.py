@@ -197,7 +197,7 @@ def create_invoice(request):
     today = timezone.localdate()
     return render(request, 'finance/invoice_form.html', {
         'parts': parts_json(),
-        'customers': Customer.objects.order_by('name').values_list('name', flat=True),
+        'customers': Customer.objects.filter(archived=False).order_by('name').values_list('name', flat=True),
         'today': today,
         'default_due': today + timedelta(days=30),
         'preset_client': request.GET.get('client', ''),
@@ -445,7 +445,7 @@ def price_history(request):
         'party_count': records.values('supplier_or_client_name').distinct().count(),
         'chart': chart,
         'today': timezone.localdate(),
-        'customers': Customer.objects.order_by('name').values_list('name', flat=True),
+        'customers': Customer.objects.filter(archived=False).order_by('name').values_list('name', flat=True),
     })
 
 

@@ -71,6 +71,8 @@ class Customer(models.Model):
     email = models.CharField(max_length=254, blank=True, default='')
     address = models.CharField(max_length=255, blank=True, default='')
     city = models.CharField(max_length=100, blank=True, default='')
+    archived = models.BooleanField(default=False, db_index=True,
+                                   help_text='Hidden from lists and pickers; its history stays in the books')
 
     def __str__(self):
         return self.name
@@ -141,6 +143,8 @@ class Supplier(models.Model):
     tax_office = models.CharField(max_length=100, blank=True, default='', help_text="ΔΟΥ")
     address = models.CharField(max_length=255, blank=True, default='')
     city = models.CharField(max_length=100, blank=True, default='')
+    archived = models.BooleanField(default=False, db_index=True,
+                                   help_text='Hidden from lists and pickers; its history stays in the books')
 
     def __str__(self):
         return self.name
@@ -222,6 +226,7 @@ class ActivityLog(models.Model):
         'job_updated': _('Updated job'),
         'job_deleted': _('Deleted job'),
         'bill_saved': _('Saved payment reminder'),
+        'party_removed': _('Removed client/supplier cards'),
     }
     user = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
     action = models.CharField(max_length=40)

@@ -62,7 +62,7 @@
     // ---- Whole table rows clickable: <tr data-href="..."> ----
     document.addEventListener('click', function (e) {
         var row = e.target.closest('tr[data-href]');
-        if (!row || e.target.closest('a, button, input, select, textarea, form, summary, details')) return;
+        if (!row || e.target.closest('a, button, input, select, textarea, label, form, summary, details')) return;
         if (e.metaKey || e.ctrlKey) window.open(row.dataset.href, '_blank');
         else window.location = row.dataset.href;
     });

@@ -7,7 +7,7 @@
         <h1>{% trans "Clients &amp; vessels" %}</h1>
         <p class="lede">{% trans "Open a client to see their orders, invoices, balance and what they buy." %}</p>
     </div>
-    <div class="actions"><a href="{% url 'create_order' %}" class="btn btn-primary">{% icon "plus" %}{% trans "New order" %}</a></div>
+    <div class="actions"><a href="{% url 'books:parties' 'clients' %}?all=1" class="btn" title="{% trans 'Find clients with no recent activity and remove them' %}">{% icon "trash" %}{% trans "Remove old…" %}</a><a href="{% url 'create_order' %}" class="btn btn-primary">{% icon "plus" %}{% trans "New order" %}</a></div>
 </div>
 
 <div class="card">

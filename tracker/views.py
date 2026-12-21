@@ -289,7 +289,7 @@ def create_order(request):
 
     return render(request, 'tracker/order_form.html', {
         'parts': parts_json(),
-        'customers': Customer.objects.order_by('name').values_list('name', flat=True),
+        'customers': Customer.objects.filter(archived=False).order_by('name').values_list('name', flat=True),
         'today': timezone.localdate(),
         'preset_client': request.GET.get('client', ''),
     })
@@ -623,7 +623,7 @@ def part_detail(request, item_id):
         'categories': PART_CATEGORIES,
         'movements': item.movements.select_related('user')[:30],
         'supplier_prices': item.supplier_prices.select_related('supplier'),
-        'all_suppliers': Supplier.objects.order_by('name'),
+        'all_suppliers': Supplier.objects.filter(archived=False).order_by('name'),
         'last_count': item.movements.filter(reason='COUNT').select_related('user').first(),
     })
 
@@ -703,7 +703,7 @@ def delete_inventory_item(request, item_id):
 
 def client_list(request):
     query = request.GET.get('q', '').strip()
-    clients = Customer.objects.annotate(
+    clients = Customer.objects.filter(archived=False).annotate(
         invoice_count=Count('invoice', filter=Q(invoice__status__in=INVOICE_STATUSES)),
         order_count=Count('invoice', filter=Q(invoice__status__in=ORDER_STATUSES)),
         paid_total=Sum('invoice__total_amount', filter=Q(invoice__status='PAID')),
@@ -731,9 +731,9 @@ def global_search(request):
             Q(part_name__icontains=query) | Q(part_code__icontains=query) | Q(location__icontains=query)
         ).order_by('part_name')
 
-        clients = Customer.objects.filter(name__icontains=query).order_by('name')
+        clients = Customer.objects.filter(name__icontains=query, archived=False).order_by('name')
         suppliers = Supplier.objects.filter(
-            Q(name__icontains=query) | Q(contact_person__icontains=query) | Q(email__icontains=query)
+            Q(name__icontains=query) | Q(contact_person__icontains=query) | Q(email__icontains=query), archived=False
         ).order_by('name')
         pos = PurchaseOrder.objects.filter(
             Q(po_number__icontains=query) | Q(supplier__name__icontains=query)
@@ -788,9 +788,9 @@ def research_hub(request):
         'parts': all_parts[:100],
         'parts_total': all_parts.count(),
         'total_catalog_items': InventoryItem.objects.count(),
-        'total_clients': Customer.objects.count(),
+        'total_clients': Customer.objects.filter(archived=False).count(),
         'total_orders_logged': Invoice.objects.exclude(status='DRAFT').count(),
-        'total_suppliers': Supplier.objects.count(),
+        'total_suppliers': Supplier.objects.filter(archived=False).count(),
         'chart_data': {
             'parts': {'labels': [p['inventory_item__part_name'] for p in top_parts_qs],
                       'values': [p['total_qty'] for p in top_parts_qs]},
@@ -822,7 +822,7 @@ def supplier_list(request):
             return redirect('supplier_detail', supplier_id=s.id)
         return redirect('supplier_list')
 
-    suppliers = Supplier.objects.annotate(
+    suppliers = Supplier.objects.filter(archived=False).annotate(
         po_count=Count('purchaseorder'),
         po_total=Sum('purchaseorder__total_amount'),
         last_po=Max('purchaseorder__issue_date'),
@@ -888,7 +888,7 @@ def po_list(request):
     counts = PurchaseOrder.objects.aggregate(
         ALL=Count('id'), OPEN=Count('id', filter=~Q(status='RECEIVED')), RECEIVED=Count('id', filter=Q(status='RECEIVED')),
     )
-    suppliers = Supplier.objects.all().order_by('name')
+    suppliers = Supplier.objects.filter(archived=False).order_by('name')
     return render(request, 'tracker/po_list.html', {
         'pos': pos, 'suppliers': suppliers, 'status_filter': status, 'counts': counts,
         'preset_supplier': request.GET.get('supplier', ''),

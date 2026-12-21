@@ -664,3 +664,11 @@ a.job-main:hover strong { color: var(--accent-text); }
 @media (max-width: 560px) { .cal-nav-label { display: none; } .recorder .rec-btn { width: 64px; height: 64px; } }
 .job-meta > span + span::before { content: " · "; }
 .job-meta:empty { display: none; }
+
+/* ---- Removing old client / supplier cards ---- */
+.toolbar-spacer { flex: 1; }
+.bulk-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.bulk-bar .bulk-all { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.table .check-col { width: 34px; padding-right: 0; }
+.table .check-col label { display: flex; align-items: center; justify-content: center; min-height: 24px; cursor: pointer; }
+.hidden-badge { margin-left: 8px; }

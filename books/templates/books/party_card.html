@@ -7,7 +7,7 @@
 <div class="page-header">
     <div>
         <div class="eyebrow">{% if kind == 'IN' %}{% trans "Client card" %}{% else %}{% trans "Supplier card" %}{% endif %}{% if year %} · {{ year }}{% endif %}{% if book %} · {{ book.short_name }}{% endif %}</div>
-        <h1>{{ party.name }}</h1>
+        <h1>{{ party.name }}{% if party.archived %}<span class="badge badge-neutral hidden-badge">{% trans "Hidden" %}</span>{% endif %}</h1>
         <div class="meta-line">
             {% if party.tax_id %}<span>{% trans "ΑΦΜ" %} <strong class="mono">{{ party.tax_id }}</strong></span>{% endif %}
             {% if party.tax_office %}<span>{% trans "ΔΟΥ" %} {{ party.tax_office }}</span>{% endif %}
@@ -21,8 +21,18 @@
         <a href="{{ tracker.url }}" class="btn">{% icon "edit" %}{% trans "Details" %}</a>
         <a href="?export=xlsx{% if keep %}&{{ keep }}{% endif %}" class="btn">{% icon "download" %}{% trans "Excel" %}</a>
         <button type="button" class="btn btn-primary" onclick="window.print()">{% icon "printer" %}{% trans "Print" %}</button>
+        <form method="POST">{% csrf_token %}
+        {% if party.archived %}
+            <button class="btn" name="action" value="restore">{% icon "refresh" %}{% trans "Show again" %}</button>
+        {% elif usage %}
+            <button class="btn btn-danger" name="action" value="remove" data-confirm="{% trans 'This card has history, so it will be hidden, not deleted: it leaves the lists and pickers, and its book entries and documents stay. Continue?' %}">{% icon "trash" %}{% trans "Remove" %}</button>
+        {% else %}
+            <button class="btn btn-danger" name="action" value="remove" data-confirm="{% trans 'Nothing is attached to this card. Delete it for good?' %}">{% icon "trash" %}{% trans "Delete" %}</button>
+        {% endif %}
+        </form>
     </div>
 </div>
+{% if party.archived %}<div class="callout no-print" style="margin-bottom:16px">{% icon "info" %}<div>{% trans "This card is hidden: it is not in lists or pickers. Its book entries and documents are kept below." %}</div></div>{% endif %}
 
 <form method="GET" class="toolbar no-print" style="padding:0;margin-bottom:16px;flex-wrap:wrap;gap:10px">
     <div class="segmented" role="group" aria-label="{% trans 'Book' %}">
