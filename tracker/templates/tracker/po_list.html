@@ -24,7 +24,7 @@
             {% for po in pos %}
                 <tr data-href="{% url 'po_detail' po.id %}" class="row-link">
                     <td><a class="entity" href="{% url 'po_detail' po.id %}">{{ po.po_number }}</a></td>
-                    <td><a class="entity" href="{% url 'supplier_detail' po.supplier.id %}">{{ po.supplier.name }}</a></td>
+                    <td><a class="entity" href="{% url 'books:party' 'suppliers' po.supplier.id %}">{{ po.supplier.name }}</a></td>
                     <td class="nowrap">{{ po.issue_date|date:"d M Y" }}</td>
                     <td>{% status_badge po.status %}</td>
                     <td class="num">{{ po.line_count }}</td>
@@ -57,7 +57,7 @@
             <button type="submit" class="btn btn-primary">{% trans "Create &amp; add parts" %}{% icon "arrow-right" %}</button>
         </div>
         {% else %}
-        <div class="callout">{% icon "info" %}<div>{% trans "Add a supplier first." %} <a href="{% url 'supplier_list' %}#new-supplier">{% trans "Add supplier →" %}</a></div></div>
+        <div class="callout">{% icon "info" %}<div>{% trans "Add a supplier first." %} <a href="{% url 'books:parties' 'suppliers' %}#new-supplier">{% trans "Add supplier →" %}</a></div></div>
         {% endif %}
     </div>
 </form>

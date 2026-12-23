@@ -27,6 +27,7 @@ from .importer import apply_file, plan_files
 from .parser import norm
 from .linking import link_entries, link_some
 from .models import (CATEGORY_CHOICES, CATEGORY_KIND, EXPENSE, EXPENSE_CATEGORIES, INCOME, INCOME_CATEGORIES,
+                     RETIRED_CATEGORIES,
                      VAT_RATES, Book, Entry, EntryLine)
 
 ZERO = Decimal('0.00')
@@ -192,10 +193,13 @@ def export_entries(request):
 # ------------------------------------------------------------------ add / edit / delete
 def _form_context(request, entry):
     line = entry.lines.first() if entry.pk else None
+
+    def offered(categories):  # an old entry still shows the category it has
+        return [(c, l) for c, l in categories if c not in RETIRED_CATEGORIES or (line and line.category == c)]
     return {
         'entry': entry, 'line': line, 'books': Book.objects.all(), 'vat_rates': VAT_RATES,
         'multi_line': entry.pk and entry.lines.count() > 1,
-        'income_categories': INCOME_CATEGORIES, 'expense_categories': EXPENSE_CATEGORIES,
+        'income_categories': offered(INCOME_CATEGORIES), 'expense_categories': offered(EXPENSE_CATEGORIES),
         'names': list(Customer.objects.filter(archived=False).values_list('name', flat=True)) +
                  list(Supplier.objects.filter(archived=False).values_list('name', flat=True)),
     }

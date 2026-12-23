@@ -129,11 +129,12 @@ class PagesAndLinksTests(TestCase):
             reverse('order_detail', args=[self.order.id]), reverse('mobile_packing_list', args=[self.order.id]),
             reverse('inventory_list'), reverse('inventory_list') + '?filter=LOW_STOCK&category=Filters',
             reverse('part_detail', args=[self.part.id]), reverse('edit_inventory_item', args=[self.part.id]),
-            reverse('client_pricelist'), reverse('client_list'), reverse('research_hub'),
-            reverse('global_search') + '?q=oil', reverse('supplier_list'), reverse('supplier_detail', args=[self.supplier.id]),
+            reverse('client_pricelist'), reverse('books:parties', args=['clients']), reverse('research_hub'),
+            reverse('global_search') + '?q=oil', reverse('books:parties', args=['suppliers']),
+            reverse('books:party', args=['suppliers', self.supplier.id]),
             reverse('po_list'), reverse('po_detail', args=[self.po.id]),
             reverse('finance:dashboard'), reverse('finance:create_invoice'),
-            reverse('finance:invoice_detail', args=[self.invoice.id]), reverse('finance:client_ledger', args=[self.customer.id]),
+            reverse('finance:invoice_detail', args=[self.invoice.id]), reverse('books:party', args=['clients', self.customer.id]),
             reverse('finance:bulk_import'), reverse('finance:pricelist_dashboard'), reverse('finance:price_history'),
         ]
         for url in pages:

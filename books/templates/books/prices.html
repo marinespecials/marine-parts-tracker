@@ -15,9 +15,9 @@
 <form method="GET" class="toolbar" style="flex-wrap:wrap">
     <div class="search-box" style="flex:1 1 280px">{% icon "search" %}<input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Item or code, e.g. VRLA 12V' %}" aria-label="{% trans 'Search items' %}" autofocus></div>
     <div class="segmented" role="group" aria-label="{% trans 'Side' %}">
-        <a href="?q={{ q|urlencode }}" class="btn btn-sm btn-ghost {% if not side %}on{% endif %}" style="height:28px">{% trans "All" %}</a>
-        <a href="?q={{ q|urlencode }}&side=buy" class="btn btn-sm btn-ghost {% if side == 'buy' %}on{% endif %}" style="height:28px">{% trans "Bought" %}</a>
-        <a href="?q={{ q|urlencode }}&side=sell" class="btn btn-sm btn-ghost {% if side == 'sell' %}on{% endif %}" style="height:28px">{% trans "Sold" %}</a>
+        <a href="?q={{ q|urlencode }}" class="btn btn-sm btn-ghost {% if not side %}on{% endif %}">{% trans "All" %}</a>
+        <a href="?q={{ q|urlencode }}&side=buy" class="btn btn-sm btn-ghost {% if side == 'buy' %}on{% endif %}">{% trans "Bought" %}</a>
+        <a href="?q={{ q|urlencode }}&side=sell" class="btn btn-sm btn-ghost {% if side == 'sell' %}on{% endif %}">{% trans "Sold" %}</a>
     </div>
     {% if side %}<input type="hidden" name="side" value="{{ side }}">{% endif %}
 </form>

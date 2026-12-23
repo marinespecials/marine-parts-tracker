@@ -17,9 +17,41 @@
 
     // ---- Mobile navigation ----
     document.addEventListener('click', function (e) {
-        if (e.target.closest('[data-nav-toggle]')) document.body.classList.toggle('nav-open');
+        if (e.target.closest('[data-nav-toggle]')) {
+            if (window.matchMedia('(max-width: 900px)').matches) document.body.classList.toggle('nav-open');
+            else {
+                var rail = root.getAttribute('data-nav') !== 'rail';
+                if (rail) root.setAttribute('data-nav', 'rail'); else root.removeAttribute('data-nav');
+                try { localStorage.setItem('ms-nav', rail ? 'rail' : ''); } catch (err) { /* private mode */ }
+                window.dispatchEvent(new Event('resize'));
+            }
+        }
         if (e.target.closest('.backdrop')) document.body.classList.remove('nav-open');
     });
+
+    // names as tooltips, for when the menu is folded to icons
+    document.querySelectorAll('.nav a').forEach(function (a) {
+        if (a.title) return;
+        a.title = Array.prototype.filter.call(a.childNodes, function (n) { return n.nodeType === 3; })
+            .map(function (n) { return n.textContent.trim(); }).join(' ').trim();
+    });
+
+    // ---- Section links on a card: <nav data-spy> marks the section on screen ----
+    var spy = document.querySelector('[data-spy]');
+    if (spy) {
+        var links = Array.prototype.slice.call(spy.querySelectorAll('a[href^="#"]'));
+        var mark = function () {
+            var current = links[0], line = spy.getBoundingClientRect().bottom + 40;
+            links.forEach(function (l) {
+                var sec = document.querySelector(l.getAttribute('href'));
+                if (sec && sec.getBoundingClientRect().top <= line) current = l;
+            });
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 && window.scrollY > 0) current = links[links.length - 1];
+            links.forEach(function (l) { l.classList.toggle('active', l === current); });
+        };
+        window.addEventListener('scroll', mark, { passive: true });
+        mark();
+    }
 
     // ---- Close open dropdowns when clicking elsewhere ----
     document.addEventListener('click', function (e) {

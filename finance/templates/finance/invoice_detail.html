@@ -4,7 +4,7 @@
 {% block content %}
 <div class="crumbs no-print">
     <a href="{% url 'finance:dashboard' %}">{% trans "Invoices" %}</a>{% icon "chevron-right" %}
-    {% if invoice.customer %}<a href="{% url 'finance:client_ledger' invoice.customer.id %}">{{ invoice.customer.name }}</a>{% icon "chevron-right" %}{% endif %}
+    {% if invoice.customer %}<a href="{% url 'books:party' 'clients' invoice.customer.id %}">{{ invoice.customer.name }}</a>{% icon "chevron-right" %}{% endif %}
     <span>{{ invoice.invoice_number }}</span>
 </div>
 
@@ -15,8 +15,8 @@
         <div>
             <div class="eyebrow">{{ invoice.get_invoice_type_display }} · {{ invoice.invoice_number }}</div>
             <h1 style="font-size:22px;margin-top:2px">
-                {% if invoice.customer %}<a class="entity" href="{% url 'finance:client_ledger' invoice.customer.id %}">{{ invoice.customer.name }}</a>
-                {% elif invoice.supplier %}<a class="entity" href="{% url 'supplier_detail' invoice.supplier.id %}">{{ invoice.supplier.name }}</a>
+                {% if invoice.customer %}<a class="entity" href="{% url 'books:party' 'clients' invoice.customer.id %}">{{ invoice.customer.name }}</a>
+                {% elif invoice.supplier %}<a class="entity" href="{% url 'books:party' 'suppliers' invoice.supplier.id %}">{{ invoice.supplier.name }}</a>
                 {% else %}{% trans "No client" %}{% endif %}
             </h1>
             <div class="meta-line">

@@ -4,14 +4,14 @@
 {% block content %}
 <div class="crumbs">
     <a href="{% url 'po_list' %}">{% trans "Purchase orders" %}</a>{% icon "chevron-right" %}
-    <a href="{% url 'supplier_detail' po.supplier.id %}">{{ po.supplier.name }}</a>{% icon "chevron-right" %}<span>{{ po.po_number }}</span>
+    <a href="{% url 'books:party' 'suppliers' po.supplier.id %}">{{ po.supplier.name }}</a>{% icon "chevron-right" %}<span>{{ po.po_number }}</span>
 </div>
 
 <section class="card">
     <div class="summary">
         <div>
             <div class="eyebrow">{% trans "Purchase order" %} {{ po.po_number }}</div>
-            <h1 style="font-size:22px;margin-top:2px"><a class="entity" href="{% url 'supplier_detail' po.supplier.id %}">{{ po.supplier.name }}</a></h1>
+            <h1 style="font-size:22px;margin-top:2px"><a class="entity" href="{% url 'books:party' 'suppliers' po.supplier.id %}">{{ po.supplier.name }}</a></h1>
             <div class="meta-line">
                 <span>{% icon "calendar" %}{{ po.issue_date|date:"d M Y" }}</span>
                 <span>{% icon "list" %}{{ items|length }} {% if items|length == 1 %}{% trans "line" %}{% else %}{% trans "lines" %}{% endif %}</span>

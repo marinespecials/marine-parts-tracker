@@ -1,0 +1,79 @@
+{% load ui i18n %}<div class="grid grid-main-side" id="sec-tracker" data-section>
+    <div class="stack">
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "orders" %}{% trans "Orders" %}</div></div>
+            {% if orders %}
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th>{% trans "Order" %}</th><th>{% trans "Date" %}</th><th>{% trans "Status" %}</th><th class="num">{% trans "Value" %}</th></tr></thead>
+                <tbody>{% for o in orders %}
+                    <tr data-href="{% url 'order_detail' o.id %}" class="row-link">
+                        <td><a class="entity" href="{% url 'order_detail' o.id %}">{{ o.invoice_number }}</a></td>
+                        <td class="nowrap">{{ o.issue_date|date:"d M Y" }}</td>
+                        <td>{% status_badge o.status %}</td>
+                        <td class="num">{{ o.total_amount|money }}</td>
+                    </tr>{% endfor %}</tbody>
+            </table></div>
+            {% else %}
+                {% include 'partials/empty.html' with icon='orders' title=_("No orders yet") %}
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "receipt" %}{% trans "Invoices" %}</div></div>
+            {% if invoices %}
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th>{% trans "Invoice" %}</th><th>{% trans "Issued" %}</th><th>{% trans "Due" %}</th><th>{% trans "Status" %}</th><th class="num">{% trans "Amount" %}</th><th></th></tr></thead>
+                <tbody>{% for inv in invoices %}
+                    <tr data-href="{% url 'finance:invoice_detail' inv.id %}" class="row-link">
+                        <td><a class="entity" href="{% url 'finance:invoice_detail' inv.id %}">{{ inv.invoice_number }}</a></td>
+                        <td class="nowrap">{{ inv.issue_date|date:"d M Y" }}</td>
+                        <td class="nowrap">{{ inv.due_date|date:"d M Y"|default:"—" }}</td>
+                        <td>{% status_badge inv.status %}</td>
+                        <td class="num">{{ inv.total_amount|money }}</td>
+                        <td class="actions">{% if inv.google_drive_url %}<a href="{{ inv.google_drive_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-icon btn-sm" title="{% trans "PDF in Drive" %}">{% icon "folder" %}</a>{% endif %}</td>
+                    </tr>{% endfor %}</tbody>
+            </table></div>
+            {% else %}
+                {% include 'partials/empty.html' with icon='receipt' title=_("No invoices yet") text=_("Invoices for this client will be listed here.") %}
+            {% endif %}
+        </section>
+    </div>
+    <div class="stack">
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "box" %}{% trans "What they buy" %}</div></div>
+            {% if top_parts %}
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th>{% trans "Part / item" %}</th><th class="num">{% trans "Qty" %}</th><th class="num">{% trans "Lines" %}</th><th class="num">{% trans "Avg price" %}</th></tr></thead>
+                <tbody>{% for part in top_parts %}
+                    <tr>
+                        <td>{% if part.inventory_item_id %}<a class="entity" href="{% url 'part_detail' part.inventory_item_id %}">{{ part.description }}</a>{% else %}<span class="primary">{{ part.description }}</span>{% endif %}</td>
+                        <td class="num">{{ part.qty }}</td><td class="num">{{ part.lines }}</td><td class="num">{{ part.avg_price|money }}</td>
+                    </tr>{% endfor %}</tbody>
+            </table></div>
+            {% else %}
+                {% include 'partials/empty.html' with icon='box' title=_("No parts ordered yet") %}
+            {% endif %}
+        </section>
+
+        {% if yearly_data %}
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "chart" %}{% trans "By year" %}</div></div>
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th>{% trans "Year" %}</th><th class="num">{% trans "Invoices" %}</th><th class="num">{% trans "Billed" %}</th><th class="num">{% trans "Paid" %}</th></tr></thead>
+                <tbody>{% for y in yearly_data %}
+                    <tr><td><strong>{{ y.issue_date__year }}</strong></td><td class="num">{{ y.count }}</td><td class="num">{{ y.total|money }}</td><td class="num">{{ y.paid|money }}</td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+        </section>
+        {% endif %}
+
+        {% if price_history %}
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "trending" %}{% trans "Logged prices" %}</div><a href="{% url 'finance:price_history' %}?q={{ client.name|urlencode }}" class="btn btn-ghost btn-sm">{% trans "All" %}{% icon "arrow-right" %}</a></div>
+            <div class="table-wrap"><table class="table"><tbody>{% for r in price_history %}
+                <tr><td><span class="primary">{{ r.part_name }}</span><span class="secondary">{{ r.date_recorded|date:"d M Y" }}{% if r.notes %} · {{ r.notes|truncatechars:40 }}{% endif %}</span></td><td class="num">{{ r.unit_price }} {{ r.currency }}</td></tr>
+            {% endfor %}</tbody></table></div>
+        </section>
+        {% endif %}
+    </div>
+</div>

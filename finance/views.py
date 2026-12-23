@@ -59,21 +59,22 @@ def finance_dashboard(request):
 
 
 def client_ledger(request, client_id):
-    """One client: money, orders, invoices, what they buy, prices and account settings."""
+    """Saves a client's details and settings. The page itself is the client's card (books:party)."""
     client = get_object_or_404(Customer, id=client_id)
+    card = reverse('books:party', args=['clients', client.id])
     profile, _created = ClientFinancialProfile.objects.get_or_create(customer=client)
 
     if request.method == 'POST' and 'update_details' in request.POST:
         new_name = request.POST.get('name', '').strip()
         if new_name and new_name != client.name and Customer.objects.filter(name__iexact=new_name).exclude(id=client.id).exists():
             messages.error(request, _("Another client already has the name %(n)s.") % {'n': new_name})
-            return redirect('finance:client_ledger', client_id=client.id)
+            return redirect(card + '#sec-details')
         client.name = new_name or client.name
         for field in ('tax_id', 'tax_office', 'phone', 'email', 'address', 'city', 'code'):
             setattr(client, field, request.POST.get(field, '').strip())
         client.save()
         messages.success(request, _("Client details saved."))
-        return redirect('finance:client_ledger', client_id=client.id)
+        return redirect(card + '#sec-details')
 
     if request.method == 'POST' and 'update_profile' in request.POST:
         rating = request.POST.get('internal_rating', profile.internal_rating)
@@ -83,8 +84,14 @@ def client_ledger(request, client_id):
         profile.negotiation_notes = request.POST.get('negotiation_notes', '')
         profile.save()
         messages.success(request, _("Client settings saved."))
-        return redirect('finance:client_ledger', client_id=client.id)
+        return redirect(card + '#sec-details')
 
+    return redirect(card)
+
+
+def client_activity(client):
+    """For the client's card: money, orders, invoices, what they buy, prices and account settings."""
+    profile = ClientFinancialProfile.objects.filter(customer=client).first() or ClientFinancialProfile(customer=client)
     docs = Invoice.objects.filter(customer=client).order_by('-issue_date', '-id')
     invoices = docs.filter(status__in=INVOICE_STATUSES + ['DRAFT', 'VOID'])
     orders = docs.filter(status__in=ORDER_STATUSES)
@@ -95,8 +102,6 @@ def client_ledger(request, client_id):
         overdue=Sum('total_amount', filter=Q(status='OVERDUE')),
         last=Max('issue_date'),
     )
-    profile.lifetime_revenue = money['paid'] or 0
-    profile.save(update_fields=['lifetime_revenue'])
 
     yearly_data = (
         invoices.values('issue_date__year')
@@ -115,19 +120,17 @@ def client_ledger(request, client_id):
         Q(customer=client) | Q(supplier_or_client_name__iexact=client.name)
     ).order_by('-date_recorded')[:10]
 
-    return render(request, 'finance/client_ledger.html', {
-        'client': client,
+    return {
         'profile': profile,
         'rating_label': ClientFinancialProfile.RATING_LABELS.get(profile.internal_rating, profile.internal_rating),
         'rating_choices': ClientFinancialProfile.RATING_LABELS.items(),
         'invoices': invoices,
         'orders': orders,
         'money': money,
-        'doc_count': docs.count(),
         'yearly_data': yearly_data,
         'top_parts': top_parts,
         'price_history': price_history,
-    })
+    }
 
 
 def create_invoice(request):
@@ -268,7 +271,7 @@ def delete_invoice(request, invoice_id):
         log_activity(request, 'invoice_deleted', number)
         messages.success(request, _("%(n)s deleted.") % {'n': number})
         if client_id and request.POST.get('next') == 'client':
-            return redirect('finance:client_ledger', client_id=client_id)
+            return redirect('books:party', which='clients', party_id=client_id)
     return redirect('finance:dashboard')
 
 

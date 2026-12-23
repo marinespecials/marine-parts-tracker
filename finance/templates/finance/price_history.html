@@ -38,7 +38,7 @@
             <tbody>{% for r in records %}
                 <tr>
                     <td>{% if r.part_id %}<a class="entity" href="{% url 'part_detail' r.part_id %}">{{ r.part_name }}</a>{% else %}<span class="primary">{{ r.part_name }}</span>{% endif %}{% if r.part_code %}<span class="secondary mono">{{ r.part_code }}</span>{% endif %}</td>
-                    <td>{% if r.customer %}<a class="entity" href="{% url 'finance:client_ledger' r.customer.id %}">{{ r.supplier_or_client_name }}</a>{% else %}<a href="?q={{ r.supplier_or_client_name|urlencode }}">{{ r.supplier_or_client_name }}</a>{% endif %}</td>
+                    <td>{% if r.customer %}<a class="entity" href="{% url 'books:party' 'clients' r.customer.id %}">{{ r.supplier_or_client_name }}</a>{% else %}<a href="?q={{ r.supplier_or_client_name|urlencode }}">{{ r.supplier_or_client_name }}</a>{% endif %}</td>
                     <td class="num"><strong>{{ r.unit_price }} {{ r.currency }}</strong></td>
                     <td class="nowrap">{{ r.date_recorded|date:"d M Y" }}</td>
                     <td class="muted" style="max-width:220px">{{ r.notes|default:"—"|truncatechars:60 }}</td>

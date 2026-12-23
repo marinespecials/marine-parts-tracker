@@ -2,6 +2,8 @@
 {% block title %}{% trans "Drive links" %}{% endblock %}
 
 {% block content %}
+<div class="crumbs no-print"><a href="{% url 'finance:dashboard' %}">{% trans "Invoices" %}</a>{% icon "chevron-right" %}<span>{% trans "Drive links" %}</span></div>
+
 <div class="page-header">
     <div>
         <h1>{% trans "Attach Google Drive PDFs" %}</h1>

@@ -3554,3 +3554,54 @@ msgstr "Δεν έχει γίνει λήψη ακόμα"
 
 msgid "name"
 msgstr "όνομα"
+
+msgid "Open or close the menu"
+msgstr "Άνοιγμα ή κλείσιμο μενού"
+
+msgid "My account"
+msgstr "Ο λογαριασμός μου"
+
+msgid "net, without VAT"
+msgstr "καθαρό, χωρίς ΦΠΑ"
+
+msgid "To do"
+msgstr "Εκκρεμότητες"
+
+msgid "Overdue invoices"
+msgstr "Ληξιπρόθεσμα τιμολόγια"
+
+msgid "Jobs and bills due"
+msgstr "Εργασίες και λογαριασμοί προς τακτοποίηση"
+
+msgid "last 12 months, net €"
+msgstr "τελευταίοι 12 μήνες, καθαρά €"
+
+msgid "Income and expenses per month"
+msgstr "Έσοδα και έξοδα ανά μήνα"
+
+msgid "See the figures"
+msgstr "Δείτε τα ποσά αναλυτικά"
+
+msgid "Last document"
+msgstr "Τελευταίο παραστατικό"
+
+msgid "first"
+msgstr "πρώτο"
+
+msgid "Unpaid in the tracker"
+msgstr "Ανεξόφλητα στην εφαρμογή"
+
+msgid "Sections of this card"
+msgstr "Ενότητες της καρτέλας"
+
+msgid "Orders and invoices"
+msgstr "Παραγγελίες και τιμολόγια"
+
+msgid "Also with no activity"
+msgstr "Και χωρίς κίνηση"
+
+msgid "%(n)s more cards have no book entries, orders or invoices."
+msgstr "Άλλες %(n)s καρτέλες δεν έχουν εγγραφές, παραγγελίες ή τιμολόγια."
+
+msgid "Show them too"
+msgstr "Εμφάνιση και αυτών"

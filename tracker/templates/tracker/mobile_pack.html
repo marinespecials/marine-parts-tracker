@@ -9,7 +9,7 @@
         <div class="pack-head">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
                 <div>
-                    <div class="eyebrow subtle" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">{% trans "Packing ·" %} {{ order.invoice_number }}</div>
+                    <div class="eyebrow subtle" style="font-size:12px;font-weight:600">{% trans "Packing ·" %} {{ order.invoice_number }}</div>
                     <h1 style="font-size:20px;margin-top:2px">{{ order.customer.name|default:_("No client") }}</h1>
                 </div>
                 <div style="text-align:right">

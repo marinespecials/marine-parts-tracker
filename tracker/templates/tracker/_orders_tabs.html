@@ -1,0 +1,6 @@
+{% load i18n %}<div class="page-tabs no-print">
+    <nav class="tabs">
+        <a href="{% url 'orders_dashboard' %}" class="tab {% if tab == 'list' %}active{% endif %}">{% trans "Orders list" %}</a>
+        <a href="{% url 'active_board' %}" class="tab {% if tab == 'board' %}active{% endif %}">{% trans "Live board" %}</a>
+    </nav>
+</div>

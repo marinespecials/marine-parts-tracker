@@ -33,6 +33,15 @@ class DashboardTests(TestCase):
         self.assertEqual((month['income'], month['expenses'], month['result']),
                          (Decimal('1250.50'), Decimal('300'), Decimal('950.50')))
 
+    def test_chart_covers_the_last_twelve_months(self):
+        last_year = self.today.replace(year=self.today.year - 1, day=1)
+        self.entry('IN', '100')
+        self.entry('OUT', '40')
+        self.entry('IN', '9999', last_year)  # same month last year: just outside the twelve
+        months = self.client.get(reverse('app_hub')).context['books_months']
+        self.assertEqual(len(months['labels']), 12)
+        self.assertEqual((sum(months['income']), months['income'][-1], months['expenses'][-1]), (100, 100, 40))
+
     def test_mydata_tile_counts_only_documents_to_check(self):
         for mark, status in (('1', 'OUTSIDE'), ('2', 'OUTSIDE'), ('3', 'LINKED'), ('4', 'SKIPPED')):
             MyDataDoc.objects.create(book=self.book, direction='PURCHASES', mark=mark, invoice_type='1.1',
@@ -48,12 +57,14 @@ class DashboardTests(TestCase):
         response = self.client.get(reverse('app_hub'))
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('books_month', response.context)
+        self.assertNotIn('books_months', response.context)
+        self.assertNotContains(response, reverse('books:overview'))
         self.assertNotContains(response, reverse('books:mydata'))
 
-    def test_admin_sets_a_name_and_it_is_greeted(self):
+    def test_admin_sets_a_name_and_it_shows_in_the_top_bar(self):
         self.client.post(reverse('team'), {'action': 'update', 'user_id': self.user.id, 'role': ADMIN,
                                            'is_active': '1', 'first_name': 'Γιώργος'})
-        self.assertContains(self.client.get(reverse('app_hub')), ', Γιώργος</h1>')
+        self.assertContains(self.client.get(reverse('app_hub')), '<span class="user-name">Γιώργος</span>', html=True)
 
     def test_update_without_a_name_keeps_it(self):
         self.user.first_name = 'Γιώργος'

@@ -12,8 +12,8 @@
 
 <div class="stats">
     <a class="stat" href="{% url 'inventory_list' %}"><div class="stat-label">{% icon "box" %}{% trans "Parts" %}</div><div class="stat-value">{{ total_catalog_items }}</div></a>
-    <a class="stat" href="{% url 'client_list' %}"><div class="stat-label">{% icon "users" %}{% trans "Clients" %}</div><div class="stat-value">{{ total_clients }}</div></a>
-    <a class="stat" href="{% url 'supplier_list' %}"><div class="stat-label">{% icon "building" %}{% trans "Suppliers" %}</div><div class="stat-value">{{ total_suppliers }}</div></a>
+    <a class="stat" href="{% url 'books:parties' 'clients' %}"><div class="stat-label">{% icon "users" %}{% trans "Clients" %}</div><div class="stat-value">{{ total_clients }}</div></a>
+    <a class="stat" href="{% url 'books:parties' 'suppliers' %}"><div class="stat-label">{% icon "building" %}{% trans "Suppliers" %}</div><div class="stat-value">{{ total_suppliers }}</div></a>
     <a class="stat" href="{% url 'orders_dashboard' %}?status=ALL"><div class="stat-label">{% icon "orders" %}{% trans "Orders &amp; invoices" %}</div><div class="stat-value">{{ total_orders_logged }}</div></a>
 </div>
 

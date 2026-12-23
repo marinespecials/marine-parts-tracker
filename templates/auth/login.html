@@ -12,28 +12,21 @@
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27><rect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230B2A6F%27/><g fill=%27none%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27><circle cx=%2716%27 cy=%279%27 r=%273%27/><path d=%27M16 27V12M10 17H7a9 9 0 0 0 18 0h-3%27/></g></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27><rect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230A6ED1%27/><g fill=%27none%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27><circle cx=%2716%27 cy=%279%27 r=%273%27/><path d=%27M16 27V12M10 17H7a9 9 0 0 0 18 0h-3%27/></g></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
 {% include 'partials/icons.html' %}
 <div class="auth">
     <div class="auth-art">
-        <div class="brand" style="padding:0;color:#fff">
-            <span class="brand-mark" style="background:rgba(255,255,255,.12)">{% icon "anchor" %}</span>
-            <span class="brand-name" style="color:#fff">MARINE SPECIALS<small style="color:#A5B0C2">{% trans "Operations Platform" %}</small></span>
-        </div>
+        <div class="brand"><span class="brand-mark">{% icon "anchor" %}</span><span class="brand-name">Marine Specials</span></div>
         <div>
             <h2>{% trans "Orders, stock, invoices and suppliers in one place." %}</h2>
             <p>{% trans "Track every spare part from supplier to vessel, from the Piraeus warehouse to the final invoice." %}</p>
         </div>
-        <svg class="waves" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 60 Q 75 20 150 60 T 300 60 T 450 60 T 600 60 V120 H0Z" fill="#4C7DFF"/>
-            <path d="M0 80 Q 75 45 150 80 T 300 80 T 450 80 T 600 80 V120 H0Z" fill="#1F4FD1"/>
-        </svg>
     </div>
 
     <div class="auth-panel" style="position:relative">

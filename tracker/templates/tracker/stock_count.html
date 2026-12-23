@@ -2,6 +2,8 @@
 {% block title %}{% trans "Stock count" %}{% endblock %}
 
 {% block content %}
+<div class="crumbs no-print"><a href="{% url 'inventory_list' %}">{% trans "Warehouse" %}</a>{% icon "chevron-right" %}<span>{% trans "Stock count" %}</span></div>
+
 <div class="page-header">
     <div>
         <h1>{% trans "Stock count" %}</h1>

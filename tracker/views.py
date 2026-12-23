@@ -1,10 +1,12 @@
 import json
 import random
+from urllib.parse import urlencode
 from decimal import Decimal
 from datetime import date, timedelta
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Count, Q, F, Sum, Max, DecimalField, ExpressionWrapper
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.urls import reverse
 from django.db import transaction
 from django.contrib import messages
@@ -162,6 +164,21 @@ def _books_month(today):
     return {'date': today, 'income': income, 'expenses': expenses, 'result': income - expenses}
 
 
+def _books_months(today, count=12):
+    """Net income and expenses for each of the last `count` months, for the dashboard chart."""
+    from books.models import EntryLine
+    first = today.year * 12 + today.month - count  # months counted from year 0, January = 0
+    months = [(m // 12, m % 12 + 1) for m in range(first, first + count)]
+    rows = (EntryLine.objects.filter(entry__date__gte=date(*months[0], 1), entry__date__lte=today)
+            .values_list('entry__date__year', 'entry__date__month', 'entry__kind').annotate(t=Sum('net')))
+    sums = {(y, m, kind): float(t or 0) for y, m, kind, t in rows}
+    if not sums:
+        return None
+    return {'labels': [date_format(date(y, m, 1), 'M y') for y, m in months],
+            'income': [sums.get((y, m, 'IN'), 0) for y, m in months],
+            'expenses': [sums.get((y, m, 'OUT'), 0) for y, m in months]}
+
+
 def _mydata_status():
     """How many myDATA documents wait for a decision, and when myDATA was last read."""
     from books.models import MyDataDoc, MyDataSync
@@ -170,13 +187,13 @@ def _mydata_status():
 
 
 def hub_view(request):
+    today = timezone.localdate()
     active = Invoice.objects.filter(status__in=['PENDING', 'PROCESSING'])
     unpaid = Invoice.objects.filter(status__in=['UNPAID', 'OVERDUE'])
     low_stock = InventoryItem.objects.filter(quantity__lte=F('reorder_level'))
 
     context = {
         'total_orders': active.count(),
-        'total_deliveries': Invoice.objects.filter(status='DELIVERED').count(),
         'total_inventory_items': InventoryItem.objects.count(),
         'warehouse_value': InventoryItem.objects.aggregate(v=Sum(STOCK_VALUE))['v'] or 0,
         'active_orders': active.select_related('customer').annotate(
@@ -188,11 +205,14 @@ def hub_view(request):
         'overdue_count': Invoice.objects.filter(status='OVERDUE').count(),
         'recent_invoices': Invoice.objects.filter(status__in=INVOICE_STATUSES).select_related('customer')
                                           .order_by('-issue_date', '-id')[:5],
+        'today': today,
+        'open_po_count': PurchaseOrder.objects.exclude(status='RECEIVED').count(),
         'open_pos': PurchaseOrder.objects.exclude(status='RECEIVED').select_related('supplier').order_by('-issue_date')[:4],
     }
     if can_see_money(request.user):
         context['books_year'] = _books_year()
-        context['books_month'] = _books_month(timezone.localdate())
+        context['books_month'] = _books_month(today)
+        context['books_months'] = _books_months(today)
         context['mydata'] = _mydata_status()
     return render(request, 'tracker/hub.html', context)
 
@@ -716,17 +736,9 @@ def delete_inventory_item(request, item_id):
 # ==========================================
 
 def client_list(request):
+    """The client list lives with the books: one list, one card per client."""
     query = request.GET.get('q', '').strip()
-    clients = Customer.objects.filter(archived=False).annotate(
-        invoice_count=Count('invoice', filter=Q(invoice__status__in=INVOICE_STATUSES)),
-        order_count=Count('invoice', filter=Q(invoice__status__in=ORDER_STATUSES)),
-        paid_total=Sum('invoice__total_amount', filter=Q(invoice__status='PAID')),
-        open_total=Sum('invoice__total_amount', filter=Q(invoice__status__in=['UNPAID', 'OVERDUE'])),
-        last_activity=Max('invoice__issue_date'),
-    ).order_by('name')
-    if query:
-        clients = clients.filter(name__icontains=query)
-    return render(request, 'tracker/client_list.html', {'clients': clients, 'query': query})
+    return redirect(reverse('books:parties', args=['clients']) + (f'?{urlencode({"q": query})}' if query else ''))
 
 
 def global_search(request):
@@ -831,20 +843,14 @@ def supplier_list(request):
                 email=request.POST.get('email', '').strip(),
                 phone=request.POST.get('phone', '').strip(),
             )
-            log_activity(request, 'supplier_created', s.name, reverse('supplier_detail', args=[s.id]))
+            log_activity(request, 'supplier_created', s.name, reverse('books:party', args=['suppliers', s.id]))
             messages.success(request, _("Supplier %(name)s added.") % {'name': s.name})
-            return redirect('supplier_detail', supplier_id=s.id)
-        return redirect('supplier_list')
-
-    suppliers = Supplier.objects.filter(archived=False).annotate(
-        po_count=Count('purchaseorder'),
-        po_total=Sum('purchaseorder__total_amount'),
-        last_po=Max('purchaseorder__issue_date'),
-    ).order_by('name')
-    return render(request, 'tracker/supplier_list.html', {'suppliers': suppliers})
+            return redirect('books:party', which='suppliers', party_id=s.id)
+    return redirect('books:parties', which='suppliers')
 
 
 def supplier_detail(request, supplier_id):
+    """Saves a supplier's details. The page itself is the supplier's card (books:party)."""
     supplier = get_object_or_404(Supplier, id=supplier_id)
     if request.method == 'POST':
         supplier.name = request.POST.get('name', '').strip() or supplier.name
@@ -855,8 +861,12 @@ def supplier_detail(request, supplier_id):
             setattr(supplier, field, request.POST.get(field, '').strip())
         supplier.save()
         messages.success(request, _("Supplier details saved."))
-        return redirect('supplier_detail', supplier_id=supplier.id)
+        return redirect(reverse('books:party', args=['suppliers', supplier.id]) + '#sec-details')
+    return redirect('books:party', which='suppliers', party_id=supplier.id)
 
+
+def supplier_activity(supplier):
+    """For the supplier's card: purchase orders, parts and prices."""
     pos = supplier.purchaseorder_set.annotate(line_count=Count('items')).order_by('-issue_date', '-id')
     parts = (PurchaseOrderItem.objects.filter(purchase_order__supplier=supplier, inventory_item__isnull=False)
              .values('inventory_item__id', 'inventory_item__part_name', 'inventory_item__part_code', 'inventory_item__quantity')
@@ -869,15 +879,14 @@ def supplier_detail(request, supplier_id):
         best.setdefault(sp.item_id, sp.price)
     for sp in price_list:
         sp.is_best = best.get(sp.item_id) == sp.price
-    return render(request, 'tracker/supplier_detail.html', {
+    return {
         'price_list': price_list,
-        'supplier': supplier,
         'pos': pos,
         'parts': parts,
         'prices': prices,
         'po_total': pos.aggregate(t=Sum('total_amount'))['t'] or 0,
         'open_count': pos.exclude(status='RECEIVED').count(),
-    })
+    }
 
 
 def po_list(request):

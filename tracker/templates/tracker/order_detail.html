@@ -4,7 +4,7 @@
 {% block content %}
 <div class="crumbs no-print">
     <a href="{% url 'orders_dashboard' %}">{% trans "Orders" %}</a>{% icon "chevron-right" %}
-    {% if order.customer %}<a href="{% url 'finance:client_ledger' order.customer.id %}">{{ order.customer.name }}</a>{% icon "chevron-right" %}{% endif %}
+    {% if order.customer %}<a href="{% url 'books:party' 'clients' order.customer.id %}">{{ order.customer.name }}</a>{% icon "chevron-right" %}{% endif %}
     <span>{{ order.invoice_number }}</span>
 </div>
 
@@ -18,7 +18,7 @@
         <div>
             <div class="eyebrow">{% trans "Order" %} {{ order.invoice_number }}</div>
             <h1 style="font-size:22px;margin-top:2px">
-                {% if order.customer %}<a class="entity" href="{% url 'finance:client_ledger' order.customer.id %}">{{ order.customer.name }}</a>{% else %}{% trans "No client" %}{% endif %}
+                {% if order.customer %}<a class="entity" href="{% url 'books:party' 'clients' order.customer.id %}">{{ order.customer.name }}</a>{% else %}{% trans "No client" %}{% endif %}
             </h1>
             <div class="meta-line">
                 <span>{% icon "calendar" %}{% trans "Ordered" %} {{ order.issue_date|date:"d M Y" }}</span>

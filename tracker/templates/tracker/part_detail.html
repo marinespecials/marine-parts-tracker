@@ -48,7 +48,7 @@
 </section>
 
 {% if item.is_low_stock %}
-<div class="callout warning">{% icon "alert" %}<div><strong>{% trans "Low stock." %}</strong> {{ item.quantity }} {% trans "left, reorder level is" %} {{ item.reorder_level }}.{% if suppliers %} {% trans "Last bought from" %} {% for s in suppliers %}{% if forloop.first %}<a href="{% url 'supplier_detail' s.supplier.id %}">{{ s.supplier.name }}</a>{% endif %}{% endfor %}.{% endif %}</div></div>
+<div class="callout warning">{% icon "alert" %}<div><strong>{% trans "Low stock." %}</strong> {{ item.quantity }} {% trans "left, reorder level is" %} {{ item.reorder_level }}.{% if suppliers %} {% trans "Last bought from" %} {% for s in suppliers %}{% if forloop.first %}<a href="{% url 'books:party' 'suppliers' s.supplier.id %}">{{ s.supplier.name }}</a>{% endif %}{% endfor %}.{% endif %}</div></div>
 {% endif %}
 
 <div class="stats">
@@ -71,7 +71,7 @@
                 <thead><tr><th>{% trans "Supplier" %}</th><th>{% trans "Their code" %}</th><th>{% trans "Delivery" %}</th><th>{% trans "Updated" %}</th><th class="num">{% trans "Price" %}</th><th></th></tr></thead>
                 <tbody>{% for sp in supplier_prices %}
                     <tr>
-                        <td><a class="entity" href="{% url 'supplier_detail' sp.supplier.id %}">{{ sp.supplier.name }}</a>{% if forloop.first and supplier_prices|length > 1 %} <span class="badge badge-success">{% trans "Best price" %}</span>{% endif %}{% if sp.notes %}<span class="secondary">{{ sp.notes }}</span>{% endif %}</td>
+                        <td><a class="entity" href="{% url 'books:party' 'suppliers' sp.supplier.id %}">{{ sp.supplier.name }}</a>{% if forloop.first and supplier_prices|length > 1 %} <span class="badge badge-success">{% trans "Best price" %}</span>{% endif %}{% if sp.notes %}<span class="secondary">{{ sp.notes }}</span>{% endif %}</td>
                         <td class="mono muted">{{ sp.supplier_code|default:"—" }}</td>
                         <td class="muted nowrap">{% if sp.lead_time_days is not None %}{{ sp.lead_time_days }} {% trans "days" %}{% else %}—{% endif %}</td>
                         <td class="muted nowrap">{{ sp.updated_at|date:"d M Y" }}</td>
@@ -127,7 +127,7 @@
                     {% if line.order.status in 'PENDING PROCESSING DELIVERED' %}{% url 'order_detail' line.order.id as doc_url %}{% else %}{% url 'finance:invoice_detail' line.order.id as doc_url %}{% endif %}
                     <tr data-href="{{ doc_url }}" class="row-link">
                         <td><a class="entity" href="{{ doc_url }}">{{ line.order.invoice_number }}</a></td>
-                        <td>{% if line.order.customer %}<a class="entity" href="{% url 'finance:client_ledger' line.order.customer.id %}">{{ line.order.customer.name }}</a>{% else %}—{% endif %}</td>
+                        <td>{% if line.order.customer %}<a class="entity" href="{% url 'books:party' 'clients' line.order.customer.id %}">{{ line.order.customer.name }}</a>{% else %}—{% endif %}</td>
                         <td class="nowrap">{{ line.order.issue_date|date:"d M Y" }}</td>
                         <td>{% status_badge line.order.status %}</td>
                         <td class="num">{{ line.quantity }}</td>
@@ -150,7 +150,7 @@
                 {% for line in po_lines %}
                     <tr data-href="{% url 'po_detail' line.purchase_order.id %}" class="row-link">
                         <td><a class="entity" href="{% url 'po_detail' line.purchase_order.id %}">{{ line.purchase_order.po_number }}</a></td>
-                        <td><a class="entity" href="{% url 'supplier_detail' line.purchase_order.supplier.id %}">{{ line.purchase_order.supplier.name }}</a></td>
+                        <td><a class="entity" href="{% url 'books:party' 'suppliers' line.purchase_order.supplier.id %}">{{ line.purchase_order.supplier.name }}</a></td>
                         <td class="nowrap">{{ line.purchase_order.issue_date|date:"d M Y" }}</td>
                         <td>{% status_badge line.purchase_order.status %}</td>
                         <td class="num">{{ line.quantity }}</td>
@@ -194,7 +194,7 @@
             {% if clients %}
             <div class="table-wrap"><table class="table"><tbody>
                 {% for c in clients %}
-                <tr><td><a class="entity" href="{% url 'finance:client_ledger' c.order__customer__id %}">{{ c.order__customer__name }}</a><span class="secondary">{{ c.orders }} {% if c.orders == 1 %}{% trans "order" %}{% else %}{% trans "orders" %}{% endif %}</span></td><td class="num">{{ c.qty }} {% trans "pcs" %}</td></tr>
+                <tr><td><a class="entity" href="{% url 'books:party' 'clients' c.order__customer__id %}">{{ c.order__customer__name }}</a><span class="secondary">{{ c.orders }} {% if c.orders == 1 %}{% trans "order" %}{% else %}{% trans "orders" %}{% endif %}</span></td><td class="num">{{ c.qty }} {% trans "pcs" %}</td></tr>
                 {% endfor %}
             </tbody></table></div>
             {% else %}
@@ -207,7 +207,7 @@
             {% if suppliers %}
             <div class="table-wrap"><table class="table"><tbody>
                 {% for s in suppliers %}
-                <tr><td><a class="entity" href="{% url 'supplier_detail' s.supplier.id %}">{{ s.supplier.name }}</a><span class="secondary">{% trans "Last" %} {{ s.last_date|date:"d M Y" }} {% trans "at" %} {{ s.last_cost|money }}</span></td><td class="num">{{ s.qty }} {% trans "pcs" %}</td></tr>
+                <tr><td><a class="entity" href="{% url 'books:party' 'suppliers' s.supplier.id %}">{{ s.supplier.name }}</a><span class="secondary">{% trans "Last" %} {{ s.last_date|date:"d M Y" }} {% trans "at" %} {{ s.last_cost|money }}</span></td><td class="num">{{ s.qty }} {% trans "pcs" %}</td></tr>
                 {% endfor %}
             </tbody></table></div>
             {% else %}

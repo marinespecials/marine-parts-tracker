@@ -17,6 +17,8 @@
     </div>
 </div>
 
+{% include 'tracker/_orders_tabs.html' with tab='list' %}
+
 <div class="card">
     <nav class="tabs" aria-label="{% trans "Filter by status" %}">
         <a href="?status=PENDING" class="tab {% if status_filter == 'PENDING' %}active{% endif %}">{% icon "clock" "icon-sm" %}{% trans "Pending" %} <span class="count">{{ counts.PENDING }}</span></a>
@@ -43,7 +45,7 @@
                 {% if record.status in order_statuses %}{% url 'order_detail' record.id as doc_url %}{% else %}{% url 'finance:invoice_detail' record.id as doc_url %}{% endif %}
                 <tr data-href="{{ doc_url }}" class="row-link">
                     <td><a class="entity" href="{{ doc_url }}">{{ record.invoice_number }}</a></td>
-                    <td>{% if record.customer %}<a class="entity" href="{% url 'finance:client_ledger' record.customer.id %}">{{ record.customer.name }}</a>{% else %}<span class="subtle">{% trans "No client" %}</span>{% endif %}</td>
+                    <td>{% if record.customer %}<a class="entity" href="{% url 'books:party' 'clients' record.customer.id %}">{{ record.customer.name }}</a>{% else %}<span class="subtle">{% trans "No client" %}</span>{% endif %}</td>
                     <td>
                         {% if record.status in order_statuses %}
                             {% include 'partials/order_status_menu.html' with doc=record statuses=order_statuses %}

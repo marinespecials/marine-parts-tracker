@@ -29,6 +29,8 @@ EXPENSE_CATEGORIES = [
     ('DEPRECIATION', _('Depreciation')),
     ('OTHER_EXPENSE', _('Other expense')),
 ]
+# Not used since 2021: old entries keep them, but new entries don't offer them.
+RETIRED_CATEGORIES = {'SALES_RETAIL', 'SERVICES_RECEIVED', 'RENT', 'EFKA', 'DEPRECIATION'}
 CATEGORY_CHOICES = INCOME_CATEGORIES + EXPENSE_CATEGORIES
 CATEGORY_KIND = {**{c: INCOME for c, _l in INCOME_CATEGORIES}, **{c: EXPENSE for c, _l in EXPENSE_CATEGORIES}}
 VAT_RATES = [24, 13, 6, 0]

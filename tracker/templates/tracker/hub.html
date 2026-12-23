@@ -1,10 +1,13 @@
 {% extends 'base.html' %}{% load ui i18n %}
 {% block title %}{% trans "Dashboard" %}{% endblock %}
 
+{% block extra_head %}{% if books_months %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>{% endif %}{% endblock %}
+
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>{% trans "Good to see you" %}{% if user.get_username %}, {% firstof user.first_name user.get_username|capfirst %}{% endif %}</h1>
+        <h1>{% trans "Dashboard" %}</h1>
+        <p class="lede">{{ today|date:"l j E Y" }}</p>
     </div>
     <div class="actions">
         <a href="{% url 'active_board' %}" class="btn">{% icon "board" %}{% trans "Live board" %}</a>
@@ -12,40 +15,62 @@
     </div>
 </div>
 
+{% if can_money %}
 <div class="stats">
-    <a class="stat" href="{% url 'orders_dashboard' %}?status=PENDING">
-        <div class="stat-label">{% icon "orders" %}{% trans "Active orders" %}</div>
-        <div class="stat-value">{{ total_orders }}</div>
-        <div class="stat-meta">{{ total_deliveries }} {% trans "delivered so far" %}</div>
+    <a class="stat {% if books_month.result < 0 %}tone-danger{% endif %}" href="{% url 'books:overview' %}?year={{ books_month.date|date:'Y' }}">
+        <div class="stat-label">{% trans "Result" %}, {{ books_month.date|date:"F" }}</div>
+        <div class="stat-value">{{ books_month.result|money }}</div>
+        <div class="stat-meta">{% trans "net, without VAT" %}</div>
     </a>
-    {% if can_money %}
-    <a class="stat {% if overdue_count %}tone-danger{% endif %}" href="{% url 'finance:dashboard' %}?status={% if overdue_count %}OVERDUE{% else %}UNPAID{% endif %}">
-        <div class="stat-label">{% icon "receipt" %}{% trans "Outstanding" %}</div>
-        <div class="stat-value">{{ unpaid_total|money }}</div>
-        <div class="stat-meta">{{ unpaid_count }} {% trans "unpaid" %}{% if overdue_count %} · {{ overdue_count }} {% trans "overdue" %}{% endif %}</div>
-    </a>
-    <a class="stat tone-success" href="{% url 'books:entries' %}?year={{ books_month.date|date:'Y' }}&month={{ books_month.date|date:'n' }}">
-        <div class="stat-label">{% icon "euro" %}{% trans "Income" %} · {{ books_month.date|date:"F" }}</div>
+    <a class="stat" href="{% url 'books:entries' %}?year={{ books_month.date|date:'Y' }}&month={{ books_month.date|date:'n' }}&kind=IN">
+        <div class="stat-label">{% trans "Income" %}, {{ books_month.date|date:"F" }}</div>
         <div class="stat-value">{{ books_month.income|money }}</div>
-        <div class="stat-meta">{% trans "Expenses" %} <span class="nowrap">{{ books_month.expenses|money }}</span><br>{% trans "Result" %} <span class="nowrap">{{ books_month.result|money }}</span></div>
+        <div class="stat-meta">{% if books_year %}{{ books_year.year }}: {{ books_year.income|money }}{% endif %}</div>
     </a>
-    {% endif %}
+    <a class="stat" href="{% url 'books:entries' %}?year={{ books_month.date|date:'Y' }}&month={{ books_month.date|date:'n' }}&kind=OUT">
+        <div class="stat-label">{% trans "Expenses" %}, {{ books_month.date|date:"F" }}</div>
+        <div class="stat-value">{{ books_month.expenses|money }}</div>
+        <div class="stat-meta">{% if books_year %}{{ books_year.year }}: {{ books_year.expenses|money }}{% endif %}</div>
+    </a>
+    <a class="stat" href="{% url 'finance:dashboard' %}?status=UNPAID">
+        <div class="stat-label">{% trans "Clients owe" %}</div>
+        <div class="stat-value">{{ unpaid_total|money }}</div>
+        <div class="stat-meta">{{ unpaid_count }} {% trans "unpaid" %}</div>
+    </a>
     <a class="stat" href="{% url 'inventory_list' %}">
-        <div class="stat-label">{% icon "box" %}{% trans "Warehouse value" %}</div>
+        <div class="stat-label">{% trans "Warehouse value" %}</div>
         <div class="stat-value">{{ warehouse_value|money }}</div>
         <div class="stat-meta">{{ total_inventory_items }} {% trans "parts on record" %}</div>
     </a>
+</div>
+{% endif %}
+
+<h2 class="panel-title">{% trans "To do" %}</h2>
+<div class="todo">
+    <a href="{% url 'orders_dashboard' %}?status=PENDING" class="{% if not total_orders %}is-clear{% endif %}"><span class="n">{{ total_orders }}</span><span>{% trans "Active orders" %}</span></a>
     {% if can_money %}
-    <a class="stat {% if mydata.to_check %}tone-warning{% endif %}" href="{% url 'books:mydata' %}{% if mydata.to_check %}#outside{% endif %}">
-        <div class="stat-label">{% icon "alert" %}{% trans "myDATA to check" %}</div>
-        <div class="stat-value">{{ mydata.to_check }}</div>
-        <div class="stat-meta">{% if mydata.last_run %}{% trans "Last fetched" %} {{ mydata.last_run|date:"d/m/Y" }}{% else %}{% trans "Not fetched yet" %}{% endif %}</div>
-    </a>
+    <a href="{% url 'finance:dashboard' %}?status=OVERDUE" class="{% if overdue_count %}is-danger{% else %}is-clear{% endif %}"><span class="n">{{ overdue_count }}</span><span>{% trans "Overdue invoices" %}</span></a>
+    <a href="{% url 'books:mydata' %}{% if mydata.to_check %}#outside{% endif %}" class="{% if mydata.to_check %}is-warning{% else %}is-clear{% endif %}"><span class="n">{{ mydata.to_check }}</span><span>{% trans "myDATA to check" %}</span><span class="hint">{% if mydata.last_run %}{% trans "Last fetched" %} {{ mydata.last_run|date:"d/m/Y" }}{% else %}{% trans "Not fetched yet" %}{% endif %}</span></a>
+    {% endif %}
+    <a href="{% url 'jobs:month' %}" class="{% if nav_counts.jobs_urgent %}is-danger{% else %}is-clear{% endif %}"><span class="n">{{ nav_counts.jobs_urgent }}</span><span>{% trans "Jobs and bills due" %}</span></a>
+    {% if can_money %}
+    <a href="{% url 'po_list' %}?status=OPEN" class="{% if not open_po_count %}is-clear{% endif %}"><span class="n">{{ open_po_count }}</span><span>{% trans "Open purchase orders" %}</span></a>
     {% endif %}
 </div>
 
 <div class="grid grid-main-side">
     <div class="stack">
+        {% if books_months %}
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">{% trans "Income & expenses" %}</div>
+                <span class="card-sub">{% trans "last 12 months, net €" %}</span>
+            </div>
+            <div class="card-body"><div class="chart-box" style="height:230px"><canvas id="monthsChart" role="img" aria-label="{% trans 'Income and expenses per month' %}"></canvas></div>
+                <a href="{% url 'books:overview' %}">{% trans "See the figures" %}</a></div>
+        </section>
+        {{ books_months|json_script:"months-data" }}
+        {% endif %}
         <section class="card">
             <div class="card-header">
                 <div class="card-title">{% icon "orders" %}{% trans "Active orders" %}</div>
@@ -59,7 +84,7 @@
                     {% for order in active_orders %}
                         <tr data-href="{% url 'order_detail' order.id %}" class="row-link">
                             <td><a class="entity" href="{% url 'order_detail' order.id %}">{{ order.invoice_number }}</a><span class="secondary">{{ order.issue_date|date:"d M Y" }}</span></td>
-                            <td>{% if order.customer %}<a class="entity" href="{% url 'finance:client_ledger' order.customer.id %}">{{ order.customer.name }}</a>{% else %}<span class="subtle">{% trans "No client" %}</span>{% endif %}</td>
+                            <td>{% if order.customer %}<a class="entity" href="{% url 'books:party' 'clients' order.customer.id %}">{{ order.customer.name }}</a>{% else %}<span class="subtle">{% trans "No client" %}</span>{% endif %}</td>
                             <td style="min-width:120px">
                                 {% with pct=order.packed_count|percent_of:order.line_count %}
                                 <div class="progress {% if pct == 100 %}done{% endif %}"><span style="width:{{ pct }}%"></span></div>
@@ -93,7 +118,7 @@
                     {% for inv in recent_invoices %}
                         <tr data-href="{% url 'finance:invoice_detail' inv.id %}" class="row-link">
                             <td><a class="entity" href="{% url 'finance:invoice_detail' inv.id %}">{{ inv.invoice_number }}</a></td>
-                            <td>{% if inv.customer %}<a class="entity" href="{% url 'finance:client_ledger' inv.customer.id %}">{{ inv.customer.name }}</a>{% else %}<span class="subtle">—</span>{% endif %}</td>
+                            <td>{% if inv.customer %}<a class="entity" href="{% url 'books:party' 'clients' inv.customer.id %}">{{ inv.customer.name }}</a>{% else %}<span class="subtle">—</span>{% endif %}</td>
                             <td class="nowrap">{{ inv.due_date|date:"d M Y"|default:"—" }}</td>
                             <td>{% status_badge inv.status %}</td>
                             <td class="num">{{ inv.total_amount|money }}</td>
@@ -111,19 +136,6 @@
     </div>
 
     <div class="stack">
-        {% if books_year %}
-        <section class="card">
-            <div class="card-header">
-                <div class="card-title">{% icon "euro" %}{% trans "Income & expenses" %} {{ books_year.year }}</div>
-                <a href="{% url 'books:overview' %}" class="btn btn-ghost btn-sm">{% trans "All" %}{% icon "arrow-right" %}</a>
-            </div>
-            <div class="table-wrap"><table class="table"><tbody>
-                <tr data-href="{% url 'books:entries' %}?year={{ books_year.year }}&kind=IN" class="row-link"><td>{% trans "Income" %}</td><td class="num">{{ books_year.income|money }}</td></tr>
-                <tr data-href="{% url 'books:entries' %}?year={{ books_year.year }}&kind=OUT" class="row-link"><td>{% trans "Expenses" %}</td><td class="num">{{ books_year.expenses|money }}</td></tr>
-                <tr><td><strong>{% trans "Income − expenses" %}</strong></td><td class="num"><strong {% if books_year.result < 0 %}style="color:var(--danger)"{% else %}style="color:var(--success)"{% endif %}>{{ books_year.result|money }}</strong></td></tr>
-            </tbody></table></div>
-        </section>
-        {% endif %}
         <section class="card">
             <div class="card-header">
                 <div class="card-title">{% icon "alert" %}{% trans "Needs reordering" %}</div>
@@ -160,7 +172,7 @@
                     <tbody>
                     {% for po in open_pos %}
                         <tr data-href="{% url 'po_detail' po.id %}" class="row-link">
-                            <td><a class="entity" href="{% url 'po_detail' po.id %}">{{ po.po_number }}</a><span class="secondary"><a href="{% url 'supplier_detail' po.supplier.id %}">{{ po.supplier.name }}</a></span></td>
+                            <td><a class="entity" href="{% url 'po_detail' po.id %}">{{ po.po_number }}</a><span class="secondary"><a href="{% url 'books:party' 'suppliers' po.supplier.id %}">{{ po.supplier.name }}</a></span></td>
                             <td class="num">{{ po.total_amount|money }}</td>
                         </tr>
                     {% endfor %}
@@ -174,4 +186,25 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('load', function () {
+    var el = document.getElementById('months-data');
+    if (!el) return;
+    var d = JSON.parse(el.textContent);
+    var euro = function (v) { return Number(v).toLocaleString('el-GR', { maximumFractionDigits: 0 }) + ' €'; };
+    MS.chart('monthsChart', function (c) {
+        return { type: 'bar',
+            data: { labels: d.labels, datasets: [
+                { label: '{{ _("Income")|escapejs }}', data: d.income, backgroundColor: c[0], borderRadius: 3, maxBarThickness: 18 },
+                { label: '{{ _("Expenses")|escapejs }}', data: d.expenses, backgroundColor: c[2], borderRadius: 3, maxBarThickness: 18 }] },
+            options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, boxHeight: 10 } },
+                           tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + ': ' + euro(ctx.parsed.y); } } } },
+                scales: { y: { beginAtZero: true, border: { display: false }, ticks: { callback: euro, maxTicksLimit: 5 } }, x: { grid: { display: false } } } } };
+    });
+});
+</script>
 {% endblock %}

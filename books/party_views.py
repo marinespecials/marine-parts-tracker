@@ -7,7 +7,8 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Count, Max, Min, Q, Sum
+from django.db.models import Count, F, Max, Min, OuterRef, Q, Subquery, Sum
+from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,7 +16,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from tracker import parties as party_rules
-from tracker.models import Customer, Supplier
+from tracker.models import Customer, PurchaseOrder, Supplier
 from tracker.stock import log_activity
 
 from .linking import link_entries, merge, similar_parties
@@ -87,17 +88,25 @@ def party_list(request, which):
         cond &= Q(book_entries__date__year=year)
     parties = model.objects.annotate(
         n=Count('book_entries', filter=cond), net=Sum('book_entries__net_amount', filter=cond),
-        vat=Sum('book_entries__vat_amount', filter=cond), last=Max('book_entries__date', filter=cond))
+        vat=Sum('book_entries__vat_amount', filter=cond), last=Max('book_entries__date', filter=cond),
+        **_tracker_columns(which))
     if query:
         ids = model.objects.filter(Q(name__icontains=query) | Q(tax_id__icontains=query) |
                                    Q(book_aliases__name__icontains=query)).values('id')
         parties = parties.filter(id__in=ids)
-    if not request.GET.get('all') and not show_hidden:
-        parties = parties.filter(n__gt=0)
+    # without filters: everyone with book entries, orders or invoices; a search looks through every card
+    n_idle = 0
+    if not request.GET.get('all') and not show_hidden and not query:
+        active = Q(n__gt=0)
+        if not book and not year:
+            active |= Q(n_docs__gt=0)
+        n_idle = parties.filter(archived=False).exclude(active).count() if not (book or year or before) else 0
+        parties = parties.filter(active)
     parties = parties.filter(archived=show_hidden)
     if before:  # nothing in the books since that year
-        parties = parties.filter(Q(last__lt=datetime.date(before, 1, 1)) | Q(last__isnull=True))
-    parties = parties.order_by('last' if before else '-net', 'name')
+        since = datetime.date(before, 1, 1)
+        parties = parties.filter(Q(last__lt=since) | Q(last__isnull=True), Q(last_doc__lt=since) | Q(last_doc__isnull=True))
+    parties = parties.order_by('last' if before else F('net').desc(nulls_last=True), 'name')
     shown = Entry.objects.filter(**{f"{p['field']}__in": parties.values('id')})
     if book:
         shown = shown.filter(book=book)
@@ -106,17 +115,36 @@ def party_list(request, which):
     totals = shown.aggregate(net=Sum('net_amount'), vat=Sum('vat_amount'), n=Count('id'))
     years = _years(p['kind'])
     page = Paginator(parties, 100).get_page(request.GET.get('page'))
+    for party in page.object_list:
+        dates = [party.last] if book or year else [party.last, party.last_doc]
+        party.last_seen = max((d for d in dates if d), default=None)
     filters = {'year': year, 'q': query, 'before': before, 'hidden': '1' if show_hidden else ''}
     return render(request, 'books/party_list.html', {
         'which': which, 'kind': p['kind'], 'page': page, 'totals': totals, 'books': books, 'book': book,
         'year': year, 'years': years, 'query': query,
         'keep': _query(**filters, all='1' if request.GET.get('all') else ''),
         'keep_book': _query(book=book.id if book else '', **filters), 'show_all': bool(request.GET.get('all')),
-        'before': before, 'show_hidden': show_hidden,
+        'n_idle': n_idle, 'before': before, 'show_hidden': show_hidden,
         'n_hidden': model.objects.filter(archived=True).count(),
         'unlinked': Entry.objects.filter(kind=p['kind'], **{f"{p['field']}__isnull": True}).count(),
         'tab': which,
     })
+
+
+def _tracker_columns(which):
+    """Number of orders and invoices, amount and last date per card. Subqueries, because joining them would multiply the book sums."""
+    from finance.models import Invoice
+    if which == 'clients':
+        docs, link = Invoice.objects.exclude(status__in=['DRAFT', 'VOID']), 'customer'
+        amount = docs.filter(status__in=['UNPAID', 'OVERDUE'])
+    else:
+        docs, link = PurchaseOrder.objects.all(), 'supplier'
+        amount = docs
+
+    def per_card(rows, total):
+        return Subquery(rows.filter(**{link: OuterRef('pk')}).order_by().values(link).annotate(t=total).values('t'))
+    return {'n_docs': Coalesce(per_card(docs, Count('id')), 0), 'amount': per_card(amount, Sum('total_amount')),
+            'last_doc': per_card(docs, Max('issue_date'))}
 
 
 def _years(kind):
@@ -191,6 +219,7 @@ def party_card(request, which, party_id):
 
     tracker = _tracker_links(party, which)
     return render(request, 'books/party_card.html', {
+        **_activity(party, which),
         'which': which, 'kind': p['kind'], 'party': party, 'entries': entries, 'sums': sums,
         'per_year': per_year, 'by_category': by_category, 'books': books, 'book': book,
         'year': year, 'years': years, 'tracker': tracker,
@@ -205,28 +234,29 @@ def party_card(request, which, party_id):
     })
 
 
+def _activity(party, which):
+    """Orders, invoices, prices and settings from the rest of the app, shown under the book figures."""
+    if which == 'clients':
+        from finance.views import client_activity
+        return client_activity(party)
+    from tracker.views import supplier_activity
+    return supplier_activity(party)
+
+
 def _tracker_links(party, which):
-    """What the tracker has for this company: orders and invoices (clients), purchase orders and bills
-    (suppliers)."""
+    """The app's own totals for this company, for the top of the card."""
     from finance.models import Invoice
     if which == 'clients':
         docs = Invoice.objects.filter(customer=party)
         invoices = docs.filter(status__in=['UNPAID', 'OVERDUE', 'PAID'])
-        orders = docs.filter(status__in=['PENDING', 'PROCESSING', 'DELIVERED'])
         return {
-            'url': reverse('finance:client_ledger', args=[party.pk]),
-            'invoices': invoices.order_by('-issue_date')[:10], 'n_invoices': invoices.count(),
-            'orders': orders.order_by('-issue_date')[:10], 'n_orders': orders.count(),
+            'n_invoices': invoices.count(),
+            'n_orders': docs.filter(status__in=['PENDING', 'PROCESSING', 'DELIVERED']).count(),
             'open': invoices.filter(status__in=['UNPAID', 'OVERDUE']).aggregate(t=Sum('total_amount'))['t'] or ZERO,
         }
-    pos = party.purchaseorder_set.order_by('-issue_date')
-    bills = Invoice.objects.filter(supplier=party)
-    return {
-        'url': reverse('supplier_detail', args=[party.pk]),
-        'pos': pos[:10], 'n_pos': pos.count(), 'po_total': pos.aggregate(t=Sum('total_amount'))['t'] or ZERO,
-        'invoices': bills.order_by('-issue_date')[:10], 'n_invoices': bills.count(),
-        'n_prices': party.prices.count(),
-    }
+    pos = party.purchaseorder_set.all()
+    return {'n_pos': pos.count(), 'po_total': pos.aggregate(t=Sum('total_amount'))['t'] or ZERO,
+            'n_prices': party.prices.count()}
 
 
 def _export(party, entries, which, year):

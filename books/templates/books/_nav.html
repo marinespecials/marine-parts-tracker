@@ -1,18 +1,20 @@
-{% load i18n %}<div class="toolbar no-print" style="padding:0;margin-bottom:16px;gap:10px;flex-wrap:wrap">
-    <nav class="tabs" style="border:0;padding:0">
+{% load i18n %}<div class="page-tabs no-print">
+    <nav class="tabs">
+        {% if tab == 'clients' or tab == 'suppliers' %}
+        <a href="{% url 'books:parties' 'clients' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'clients' %}active{% endif %}">{% trans "Clients" %}</a>
+        <a href="{% url 'books:parties' 'suppliers' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'suppliers' %}active{% endif %}">{% trans "Suppliers" %}</a>
+        {% else %}
         <a href="{% url 'books:overview' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'overview' %}active{% endif %}">{% trans "Overview" %}</a>
         <a href="{% url 'books:entries' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'entries' %}active{% endif %}">{% trans "Entries" %}</a>
-        <a href="{% url 'books:parties' 'clients' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'clients' %}active{% endif %}">{% trans "Client cards" %}</a>
-        <a href="{% url 'books:parties' 'suppliers' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'suppliers' %}active{% endif %}">{% trans "Supplier cards" %}</a>
         <a href="{% url 'books:prices' %}" class="tab {% if tab == 'prices' %}active{% endif %}">{% trans "Prices" %}</a>
         <a href="{% url 'books:mydata' %}" class="tab {% if tab == 'mydata' %}active{% endif %}">myDATA</a>
         <a href="{% url 'books:import' %}" class="tab {% if tab == 'import' %}active{% endif %}">{% trans "Import" %}</a>
+        {% endif %}
     </nav>
     {% if books and tab != 'import' and tab != 'mydata' and tab != 'prices' %}
-    <span class="topbar-spacer"></span>
     <div class="segmented" role="group" aria-label="{% trans 'Book' %}">
-        <a href="?{{ keep }}" class="btn btn-sm btn-ghost {% if not book %}on{% endif %}" style="height:28px">{% trans "Both books" %}</a>
-        {% for b in books %}<a href="?book={{ b.id }}{% if keep %}&{{ keep }}{% endif %}" class="btn btn-sm btn-ghost {% if book.id == b.id %}on{% endif %}" style="height:28px">{{ b.short_name }}</a>{% endfor %}
+        <a href="?{{ keep }}" class="btn btn-sm btn-ghost {% if not book %}on{% endif %}">{% trans "Both books" %}</a>
+        {% for b in books %}<a href="?book={{ b.id }}{% if keep %}&{{ keep }}{% endif %}" class="btn btn-sm btn-ghost {% if book.id == b.id %}on{% endif %}">{{ b.short_name }}</a>{% endfor %}
     </div>
     {% endif %}
 </div>

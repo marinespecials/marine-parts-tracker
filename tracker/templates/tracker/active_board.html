@@ -8,8 +8,9 @@
         <h1>{% trans "Live operations board" %}</h1>
         <p class="lede">{% trans "Scan a QR code to open an order. Refreshes every 2 minutes." %}</p>
     </div>
-    <div class="actions"><a href="{% url 'orders_dashboard' %}" class="btn">{% icon "orders" %}{% trans "Orders list" %}</a></div>
 </div>
+
+{% include 'tracker/_orders_tabs.html' with tab='board' %}
 
 {% if orders %}
 <div class="board">
@@ -19,7 +20,7 @@
             <div>
                 {% status_badge order.status %}
                 <h3><a class="entity" href="{% url 'order_detail' order.id %}">{{ order.invoice_number }}</a></h3>
-                <div class="muted">{% if order.customer %}<a href="{% url 'finance:client_ledger' order.customer.id %}">{{ order.customer.name }}</a>{% else %}{% trans "No client" %}{% endif %}</div>
+                <div class="muted">{% if order.customer %}<a href="{% url 'books:party' 'clients' order.customer.id %}">{{ order.customer.name }}</a>{% else %}{% trans "No client" %}{% endif %}</div>
                 <div class="subtle" style="font-size:12.5px;margin-top:2px">{{ order.issue_date|date:"d M Y" }} · {{ order.line_count }} {% if order.line_count == 1 %}{% trans "line" %}{% else %}{% trans "lines" %}{% endif %}</div>
             </div>
             <img class="qr" src="{{ order.qr_code_url }}" alt="{% trans 'QR code' %} {{ order.invoice_number }}" loading="lazy" width="84" height="84">

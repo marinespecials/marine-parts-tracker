@@ -2,6 +2,8 @@
 {% block title %}{% trans "QR labels" %}{% endblock %}
 
 {% block content %}
+<div class="crumbs no-print"><a href="{% url 'inventory_list' %}">{% trans "Warehouse" %}</a>{% icon "chevron-right" %}<span>{% trans "QR labels" %}</span></div>
+
 <div class="page-header no-print">
     <div>
         <h1>{% trans "QR labels" %}</h1>

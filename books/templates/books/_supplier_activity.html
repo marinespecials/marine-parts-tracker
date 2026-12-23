@@ -1,0 +1,75 @@
+{% load ui i18n %}<div class="grid grid-main-side" id="sec-tracker" data-section>
+    <div class="stack">
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "cart" %}{% trans "Purchase orders" %}</div></div>
+            {% if pos %}
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th>{% trans "PO" %}</th><th>{% trans "Date" %}</th><th>{% trans "Status" %}</th><th class="num">{% trans "Lines" %}</th><th class="num">{% trans "Total" %}</th></tr></thead>
+                <tbody>
+                {% for po in pos %}
+                <tr data-href="{% url 'po_detail' po.id %}" class="row-link">
+                    <td><a class="entity" href="{% url 'po_detail' po.id %}">{{ po.po_number }}</a></td>
+                    <td class="nowrap">{{ po.issue_date|date:"d M Y" }}</td>
+                    <td>{% status_badge po.status %}</td>
+                    <td class="num">{{ po.line_count }}</td>
+                    <td class="num">{{ po.total_amount|money }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table></div>
+            {% else %}
+                {% include 'partials/empty.html' with icon='cart' title=_("No purchase orders yet") text=_("Raise a PO to order parts from this supplier.") %}
+            {% endif %}
+        </section>
+
+        {% if parts %}
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "box" %}{% trans "Parts supplied" %}</div></div>
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th>{% trans "Part" %}</th><th class="num">{% trans "Ordered" %}</th><th class="num">{% trans "In stock now" %}</th><th class="num">{% trans "Highest unit cost" %}</th><th>{% trans "Last ordered" %}</th></tr></thead>
+                <tbody>
+                {% for p in parts %}
+                <tr data-href="{% url 'part_detail' p.inventory_item__id %}" class="row-link">
+                    <td><a class="entity" href="{% url 'part_detail' p.inventory_item__id %}">{{ p.inventory_item__part_name }}</a>{% if p.inventory_item__part_code %}<span class="secondary mono">{{ p.inventory_item__part_code }}</span>{% endif %}</td>
+                    <td class="num">{{ p.qty }}</td>
+                    <td class="num">{{ p.inventory_item__quantity }}</td>
+                    <td class="num">{{ p.last_cost|money }}</td>
+                    <td class="nowrap muted">{{ p.last_date|date:"d M Y" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table></div>
+        </section>
+        {% endif %}
+    </div>
+    <div class="stack">
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "tag" %}{% trans "Their price list" %}</div><span class="card-sub">{% trans "What this supplier charges per item" %}</span></div>
+            {% if price_list %}
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th>{% trans "Part" %}</th><th>{% trans "Their code" %}</th><th>{% trans "Updated" %}</th><th class="num">{% trans "Price" %}</th></tr></thead>
+                <tbody>{% for sp in price_list %}
+                    <tr data-href="{% url 'part_detail' sp.item.id %}#supplier-prices" class="row-link">
+                        <td><a class="entity" href="{% url 'part_detail' sp.item.id %}#supplier-prices">{{ sp.item.part_name }}</a>{% if sp.item.part_code %}<span class="secondary mono">{{ sp.item.part_code }}</span>{% endif %}</td>
+                        <td class="mono muted">{{ sp.supplier_code|default:"—" }}</td>
+                        <td class="muted nowrap">{{ sp.updated_at|date:"d M Y" }}</td>
+                        <td class="num"><strong>{% if sp.currency == 'EUR' %}{{ sp.price|money }}{% else %}{{ sp.price }} {{ sp.currency }}{% endif %}</strong>{% if sp.is_best %} <span class="badge badge-success plain">{% trans "Best price" %}</span>{% endif %}</td>
+                    </tr>{% endfor %}</tbody>
+            </table></div>
+            {% else %}
+                {% include 'partials/empty.html' with icon='tag' title=_("No prices from this supplier yet") text=_("Add supplier prices from each part's page.") %}
+            {% endif %}
+        </section>
+
+        {% if prices %}
+        <section class="card">
+            <div class="card-header"><div class="card-title">{% icon "trending" %}{% trans "Logged prices" %}</div><a href="{% url 'finance:price_history' %}?q={{ supplier.name|urlencode }}" class="btn btn-ghost btn-sm">{% trans "All" %}{% icon "arrow-right" %}</a></div>
+            <div class="table-wrap"><table class="table"><tbody>
+                {% for r in prices %}
+                <tr><td><span class="primary">{{ r.part_name }}</span><span class="secondary">{{ r.date_recorded|date:"d M Y" }}</span></td><td class="num">{{ r.unit_price }} {{ r.currency }}</td></tr>
+                {% endfor %}
+            </tbody></table></div>
+        </section>
+        {% endif %}
+    </div>
+</div>
