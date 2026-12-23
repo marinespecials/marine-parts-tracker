@@ -37,7 +37,7 @@
     </form>
     {% if show_hidden %}<div class="callout" style="margin:0 16px 12px">{% icon "info" %}<div>{% trans "Hidden cards: not in lists or pickers, but their book entries and documents stay. Tick and press “Show again” to bring one back." %}</div></div>{% endif %}
     {% if page.object_list %}
-    <form method="POST" id="bulk">{% csrf_token %}
+    <form method="POST" data-tick>{% csrf_token %}
     <div class="bulk-bar no-print">
         <label class="subtle bulk-all"><input type="checkbox" data-check-all> {% trans "All on this page" %}</label>
         <span class="subtle" data-checked-count></span>
@@ -48,7 +48,7 @@
         {% endif %}
     </div>
     <div class="table-wrap"><table class="table">
-        <thead><tr><th class="no-print check-col"></th><th>{% trans "Company name" %}</th><th>{% trans "ΑΦΜ" %}</th><th class="num">{% trans "Documents" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th class="num">{% if kind == 'IN' %}{% trans "Orders and invoices" %}{% else %}{% trans "Purchase orders" %}{% endif %}</th><th class="num">{% if kind == 'IN' %}{% trans "Unpaid" %}{% else %}{% trans "Total ordered" %}{% endif %}</th><th>{% trans "Last" %}</th><th class="no-print"></th></tr></thead>
+        <thead><tr><th class="no-print check-col"></th><th>{% trans "Company name" %}</th><th>{% trans "ΑΦΜ" %}</th><th class="num">{% trans "Documents" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th class="num">{% if kind == 'IN' %}{% trans "Orders and invoices" %}{% else %}{% trans "Purchase orders" %}{% endif %}</th><th class="num">{% if kind == 'IN' %}{% trans "They owe us" %}{% else %}{% trans "We owe them" %}{% endif %}</th><th>{% trans "Last" %}</th><th class="no-print"></th></tr></thead>
         <tbody>{% for p in page.object_list %}
             <tr data-href="{% url 'books:party' which p.id %}{% if keep_book %}?{{ keep_book }}{% endif %}" class="row-link">
                 <td class="no-print check-col"><label><input type="checkbox" name="ids" value="{{ p.id }}" aria-label="{{ p.name }}"></label></td>
@@ -57,8 +57,8 @@
                 <td class="num">{{ p.n }}</td>
                 <td class="num"><strong>{{ p.net|money }}</strong></td>
                 <td class="num subtle">{{ p.vat|money }}</td>
-                <td class="num">{% if p.n_docs %}{{ p.n_docs }}{% else %}<span class="subtle">—</span>{% endif %}</td>
-                <td class="num">{% if p.amount %}{% if kind == 'IN' %}<strong style="color:var(--warning)">{{ p.amount|money }}</strong>{% else %}{{ p.amount|money }}{% endif %}{% else %}<span class="subtle">—</span>{% endif %}</td>
+                <td class="num">{% if p.n_docs %}{{ p.n_docs }}{% if kind != 'IN' and p.amount %}<span class="secondary">{{ p.amount|money }}</span>{% endif %}{% else %}<span class="subtle">—</span>{% endif %}</td>
+                <td class="num">{% if p.owed %}<strong style="color:var(--warning)">{{ p.owed|money }}</strong>{% elif kind != 'IN' or not p.amount %}<span class="subtle">—</span>{% endif %}{% if kind == 'IN' and p.amount %}<span class="secondary">{% trans "in the app" %} {{ p.amount|money }}</span>{% endif %}</td>
                 <td class="nowrap subtle">{{ p.last_seen|date:"d/m/Y"|default:"—" }}</td>
                 <td class="actions no-print"><a href="{% url 'books:party' which p.id %}" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Open' %}">{% icon "chevron-right" %}</a></td>
             </tr>{% endfor %}</tbody>
@@ -102,20 +102,4 @@
     <form method="POST" action="{% url 'books:relink' which %}" style="display:inline">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% trans "Check again" %}</button></form>
 </div></div>
 {% endif %}
-<script>
-(function () {
-    var form = document.getElementById('bulk');
-    if (!form) return;
-    var all = form.querySelector('[data-check-all]'), count = form.querySelector('[data-checked-count]');
-    function update() {
-        var n = form.querySelectorAll('input[name=ids]:checked').length;
-        count.textContent = n ? n + ' ✓' : '';
-    }
-    all.addEventListener('change', function () {
-        form.querySelectorAll('input[name=ids]').forEach(function (b) { b.checked = all.checked; });
-        update();
-    });
-    form.addEventListener('change', function (e) { if (e.target.name === 'ids') update(); });
-})();
-</script>
 {% endblock %}

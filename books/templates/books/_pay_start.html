@@ -1,0 +1,4 @@
+{% load ui i18n %}<form method="POST" action="{% url 'books:payments' %}" class="inline-form" style="display:flex;gap:10px;align-items:center;margin-top:12px">{% csrf_token %}
+    <input type="date" name="payments_from" value="{{ suggested|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required aria-label="{% trans 'Start date' %}" style="width:auto">
+    <button class="btn btn-primary">{% if start %}{% trans "Save" %}{% else %}{% trans "Start" %}{% endif %}</button>
+</form>

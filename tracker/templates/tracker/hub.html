@@ -32,11 +32,19 @@
         <div class="stat-value">{{ books_month.expenses|money }}</div>
         <div class="stat-meta">{% if books_year %}{{ books_year.year }}: {{ books_year.expenses|money }}{% endif %}</div>
     </a>
+    {% if owed %}
+    <a class="stat" href="{% url 'books:payments' %}">
+        <div class="stat-label">{% trans "Clients owe" %}</div>
+        <div class="stat-value">{{ owed.clients.total|money }}</div>
+        <div class="stat-meta">{% trans "we owe suppliers" %} {{ owed.suppliers.total|money }}</div>
+    </a>
+    {% else %}
     <a class="stat" href="{% url 'finance:dashboard' %}?status=UNPAID">
         <div class="stat-label">{% trans "Clients owe" %}</div>
         <div class="stat-value">{{ unpaid_total|money }}</div>
         <div class="stat-meta">{{ unpaid_count }} {% trans "unpaid" %}</div>
     </a>
+    {% endif %}
     <a class="stat" href="{% url 'inventory_list' %}">
         <div class="stat-label">{% trans "Warehouse value" %}</div>
         <div class="stat-value">{{ warehouse_value|money }}</div>

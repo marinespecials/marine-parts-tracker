@@ -1,0 +1,10 @@
+{% load ui i18n %}<div class="bulk-bar pay-bar no-print">
+    <label class="subtle bulk-all"><input type="checkbox" data-check-all> {% trans "All on this page" %}</label>
+    <span class="toolbar-spacer"></span>
+    <strong data-checked-count aria-live="polite"></strong>
+    {% if show != 'PAID' %}
+    <label class="subtle bulk-all">{% trans "Paid on" %} <input type="date" name="paid_on" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" style="width:auto"></label>
+    <button class="btn btn-sm btn-primary" name="action" value="paid">{% icon "check" %}{% trans "Mark as paid" %}</button>
+    {% endif %}
+    {% if show == 'PAID' or both %}<button class="btn btn-sm" name="action" value="unpaid">{% icon "refresh" %}{% trans "Mark as unpaid" %}</button>{% endif %}
+</div>

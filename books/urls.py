@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from . import mydata_views, party_views, price_views, views
+from . import mydata_views, party_views, payment_views, price_views, views
 
 app_name = 'books'
 
@@ -12,6 +12,8 @@ urlpatterns = [
     path('entries/<int:entry_id>/', views.entry_edit, name='entry_edit'),
     path('entries/<int:entry_id>/delete/', views.entry_delete, name='entry_delete'),
     path('import/', views.import_books, name='import'),
+    path('payments/', payment_views.payments, name='payments'),
+    path('payments/mark/', payment_views.mark, name='mark_paid'),
     path('prices/', price_views.prices, name='prices'),
     path('mydata/', mydata_views.mydata_page, name='mydata'),
     path('mydata/run/', mydata_views.mydata_run, name='mydata_run'),

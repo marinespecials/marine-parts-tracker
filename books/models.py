@@ -2,7 +2,7 @@
 from decimal import Decimal
 
 from django.db import models
-from django.db.models import Sum
+from django.db.models import Count, F, Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -50,12 +50,30 @@ class Book(models.Model):
                                   help_text=_('Shown in menus, e.g. "Θανάσης"'))
     tax_office = models.CharField(_('ΔΟΥ'), max_length=100, blank=True, default='')
     address = models.CharField(_('Address'), max_length=255, blank=True, default='')
+    payments_from = models.DateField(null=True, blank=True, help_text='Documents from this day on count as unpaid until '
+                                     'marked as paid; older ones count as settled. Empty: payments are not followed yet.')
 
     class Meta:
         ordering = ['short_name']
 
+    def save(self, *args, **kwargs):
+        if self._state.adding and not self.payments_from:  # a new book follows payments like the others
+            self.payments_from = Book.objects.exclude(payments_from=None).values_list('payments_from', flat=True).first()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.short_name
+
+
+class EntryQuerySet(models.QuerySet):
+    def unpaid(self):
+        """Documents of a client or supplier, not marked as paid, since the day payments are followed."""
+        return (self.filter(paid_on__isnull=True, date__gte=F('book__payments_from'))
+                .exclude(customer__isnull=True, supplier__isnull=True))
+
+    def owed(self):
+        sums = self.aggregate(n=Count('id'), net=Sum('net_amount'), vat=Sum('vat_amount'))
+        return {'n': sums['n'], 'total': (sums['net'] or Decimal('0.00')) + (sums['vat'] or Decimal('0.00'))}
 
 
 class Entry(models.Model):
@@ -83,6 +101,8 @@ class Entry(models.Model):
     created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
+    objects = EntryQuerySet.as_manager()
+
     class Meta:
         ordering = ['-date', '-id']
         verbose_name_plural = 'entries'
@@ -91,6 +111,12 @@ class Entry(models.Model):
     @property
     def total(self):
         return self.net_amount + self.vat_amount
+
+    @property
+    def is_unpaid(self):
+        """The same rule as EntryQuerySet.unpaid(), for one loaded entry."""
+        start = self.book.payments_from
+        return bool(not self.paid_on and start and self.date >= start and (self.customer_id or self.supplier_id))
 
     @property
     def is_income(self):

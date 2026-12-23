@@ -226,6 +226,9 @@ class ActivityLog(models.Model):
         'job_updated': _('Updated job'),
         'job_deleted': _('Deleted job'),
         'bill_saved': _('Saved payment reminder'),
+        'payments_start': _('Set the start date for payments'),
+        'payment_marked': _('Marked documents as paid'),
+        'payment_unmarked': _('Marked documents as unpaid'),
         'party_removed': _('Removed client/supplier cards'),
         'mydata_fetch': _('Fetched documents from myDATA'),
     }

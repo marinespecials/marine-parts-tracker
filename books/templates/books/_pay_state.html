@@ -1,0 +1,1 @@
+{% load i18n %}{% if e.paid_on %}<span class="secondary" style="color:var(--success)">{% trans "Paid" %} {{ e.paid_on|date:"d/m/Y" }}</span>{% elif e.is_unpaid %}<span class="secondary" style="color:var(--warning)">{% trans "Unpaid" %}</span>{% endif %}

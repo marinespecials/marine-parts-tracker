@@ -37,7 +37,12 @@
             <optgroup label="{% trans 'Income' %}">{% for c, l in income_categories %}<option value="{{ c }}" {% if c == f.category %}selected{% endif %}>{{ l }}</option>{% endfor %}</optgroup>
             <optgroup label="{% trans 'Expenses' %}">{% for c, l in expense_categories %}<option value="{{ c }}" {% if c == f.category %}selected{% endif %}>{{ l }}</option>{% endfor %}</optgroup>
         </select>
-        {% if f.q or f.year or f.month or f.kind or f.category %}<a href="?{% if book %}book={{ book.id }}{% endif %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>{% endif %}
+        <select name="pay" aria-label="{% trans 'Payment' %}">
+            <option value="">{% trans "Paid and unpaid" %}</option>
+            <option value="unpaid" {% if f.pay == 'unpaid' %}selected{% endif %}>{% trans "Unpaid only" %}</option>
+            <option value="paid" {% if f.pay == 'paid' %}selected{% endif %}>{% trans "Paid only" %}</option>
+        </select>
+        {% if f.q or f.year or f.month or f.kind or f.category or f.pay %}<a href="?{% if book %}book={{ book.id }}{% endif %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>{% endif %}
     </form>
     {% if page.object_list %}
     <div class="table-wrap">
@@ -53,7 +58,7 @@
                     <td class="subtle">{% regroup e.lines.all by get_category_display as cats %}{% for c in cats %}{{ c.grouper }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
                     <td class="num" {% if not e.is_income %}style="color:var(--text-2)"{% endif %}>{% if not e.is_income %}−{% endif %}{{ e.net_amount|money }}</td>
                     <td class="num subtle">{{ e.vat_amount|money }}</td>
-                    <td class="num">{{ e.total|money }}</td>
+                    <td class="num">{{ e.total|money }}{% include 'books/_pay_state.html' %}</td>
                     <td class="actions">{% if e.drive_url %}<a href="{{ e.drive_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'PDF' %}">{% icon "folder" %}</a>{% endif %}<a href="{% url 'books:entry_edit' e.id %}" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Open' %}">{% icon "chevron-right" %}</a></td>
                 </tr>
             {% endfor %}

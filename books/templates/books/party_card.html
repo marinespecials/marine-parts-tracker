@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% load ui i18n %}
+{% extends 'base.html' %}{% load ui i18n l10n %}
 {% block title %}{{ party.name }}{% endblock %}
 
 {% block content %}
@@ -45,6 +45,7 @@
     <div><div class="fact-label">{% if kind == 'IN' %}{% trans "Sales (net)" %}{% else %}{% trans "Purchases (net)" %}{% endif %}</div><div class="fact-value">{{ sums.net|money }}</div><div class="fact-note">{{ entries|length }} {% trans "documents" %}</div></div>
     <div><div class="fact-label">{% trans "Total with VAT" %}</div><div class="fact-value">{{ sums.total|money }}</div><div class="fact-note">{% trans "VAT" %} {{ sums.vat|money }}</div></div>
     {% if span.last %}<div><div class="fact-label">{% trans "Last document" %}</div><div class="fact-value">{{ span.last|date:"d/m/Y" }}</div><div class="fact-note">{% trans "first" %} {{ span.first|date:"d/m/Y" }}</div></div>{% endif %}
+    {% if follows_payments %}<div><div class="fact-label">{% if kind == 'IN' %}{% trans "They owe us" %}{% else %}{% trans "We owe them" %}{% endif %}</div><div class="fact-value" {% if owed.total > 0 %}style="color:var(--warning)"{% endif %}>{{ owed.total|money }}</div><div class="fact-note">{% if owed.n %}<a href="{% url 'books:payments' %}?show={{ kind }}&q={{ party.name|urlencode }}{% if book %}&book={{ book.id }}{% endif %}">{{ owed.n }} {% trans "documents" %}</a>, {% trans "oldest" %} {{ owed.oldest|date:"d/m/Y" }}{% else %}{% trans "Nothing unpaid" %}{% endif %}</div></div>{% endif %}
     {% if kind == 'IN' %}
     <div><div class="fact-label">{% trans "Unpaid in the tracker" %}</div><div class="fact-value" {% if tracker.open %}style="color:var(--warning)"{% endif %}>{{ tracker.open|money }}</div><div class="fact-note">{% if money.overdue %}<span style="color:var(--danger)">{{ money.overdue|money }} {% trans "overdue" %}</span>{% else %}{{ tracker.n_orders }} {% trans "orders" %}, {{ tracker.n_invoices }} {% trans "invoices" %}{% endif %}</div></div>
     {% else %}
@@ -96,22 +97,26 @@
 <section class="card" id="sec-docs" data-section>
     <div class="card-header"><div class="card-title">{% trans "Documents" %}{% if year %} {{ year }}{% endif %}</div><span class="card-sub">{% trans "oldest first, with running total" %}</span></div>
     {% if entries %}
+    <form method="POST" action="{% url 'books:mark_paid' %}" data-tick>{% csrf_token %}
+    {% if follows_payments %}{% include 'books/_pay_bar.html' with both=1 %}{% endif %}
     <div class="table-wrap"><table class="table">
-        <thead><tr><th>{% trans "Date" %}</th>{% if not book %}<th>{% trans "Book" %}</th>{% endif %}<th>{% trans "Document" %}</th><th>{% trans "Book line" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th class="num">{% trans "Total" %}</th><th class="num">{% trans "Running total" %}</th><th class="no-print"></th></tr></thead>
+        <thead><tr>{% if follows_payments %}<th class="no-print check-col"></th>{% endif %}<th>{% trans "Date" %}</th>{% if not book %}<th>{% trans "Book" %}</th>{% endif %}<th>{% trans "Document" %}</th><th>{% trans "Book line" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th class="num">{% trans "Total" %}</th><th class="num">{% trans "Running total" %}</th><th class="no-print"></th></tr></thead>
         <tbody>{% for e in entries %}
             <tr>
+                {% if follows_payments %}<td class="no-print check-col"><label><input type="checkbox" name="ids" value="{{ e.id }}" data-amount="{{ e.total|unlocalize }}" aria-label="{{ e.document }} {{ e.date|date:'d/m/Y' }}"></label></td>{% endif %}
                 <td class="nowrap">{{ e.date|date:"d/m/Y" }}</td>
                 {% if not book %}<td class="subtle">{{ e.book.short_name }}</td>{% endif %}
                 <td class="nowrap mono">{{ e.document|default:"—" }}</td>
-                <td><span class="clip" title="{{ e.counterparty }}">{{ e.counterparty }}</span>{% if e.mark %}<span class="secondary mono">ΜΑΡΚ {{ e.mark }}</span>{% endif %}{% if e.paid_on %}<span class="secondary">{% trans "Paid on" %} {{ e.paid_on|date:"d/m/Y" }}</span>{% endif %}</td>
+                <td><span class="clip" title="{{ e.counterparty }}">{{ e.counterparty }}</span>{% if e.mark %}<span class="secondary mono">ΜΑΡΚ {{ e.mark }}</span>{% endif %}</td>
                 <td class="num">{{ e.net_amount|money }}</td>
                 <td class="num subtle">{{ e.vat_amount|money }}</td>
-                <td class="num">{{ e.total|money }}</td>
+                <td class="num">{{ e.total|money }}{% include 'books/_pay_state.html' %}</td>
                 <td class="num"><strong>{{ e.running|money }}</strong></td>
                 <td class="actions no-print">{% if e.drive_url %}<a href="{{ e.drive_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'PDF' %}">{% icon "folder" %}</a>{% endif %}<a href="{% url 'books:entry_edit' e.id %}" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Open' %}">{% icon "chevron-right" %}</a></td>
             </tr>{% endfor %}</tbody>
-        <tfoot><tr><th colspan="{% if book %}3{% else %}4{% endif %}">{% trans "Total" %}</th><th class="num">{{ sums.net|money }}</th><th class="num">{{ sums.vat|money }}</th><th class="num">{{ sums.total|money }}</th><th></th><th class="no-print"></th></tr></tfoot>
+        <tfoot><tr>{% if follows_payments %}<th class="no-print"></th>{% endif %}<th colspan="{% if book %}3{% else %}4{% endif %}">{% trans "Total" %}</th><th class="num">{{ sums.net|money }}</th><th class="num">{{ sums.vat|money }}</th><th class="num">{{ sums.total|money }}</th><th></th><th class="no-print"></th></tr></tfoot>
     </table></div>
+    </form>
     {% else %}
     <div class="empty"><div class="empty-title">{% trans "No book entries yet" %}</div></div>
     {% endif %}

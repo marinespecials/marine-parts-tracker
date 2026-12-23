@@ -89,7 +89,7 @@ def party_list(request, which):
     parties = model.objects.annotate(
         n=Count('book_entries', filter=cond), net=Sum('book_entries__net_amount', filter=cond),
         vat=Sum('book_entries__vat_amount', filter=cond), last=Max('book_entries__date', filter=cond),
-        **_tracker_columns(which))
+        **_tracker_columns(which), owed=_owed(p['field'], book, year))
     if query:
         ids = model.objects.filter(Q(name__icontains=query) | Q(tax_id__icontains=query) |
                                    Q(book_aliases__name__icontains=query)).values('id')
@@ -129,6 +129,16 @@ def party_list(request, which):
         'unlinked': Entry.objects.filter(kind=p['kind'], **{f"{p['field']}__isnull": True}).count(),
         'tab': which,
     })
+
+
+def _owed(field, book, year):
+    """What is unpaid in the books, per card."""
+    rows = Entry.objects.unpaid().filter(**{field: OuterRef('pk')})
+    if book:
+        rows = rows.filter(book=book)
+    if year:
+        rows = rows.filter(date__year=year)
+    return Subquery(rows.order_by().values(field).annotate(t=Sum(F('net_amount') + F('vat_amount'))).values('t'))
 
 
 def _tracker_columns(which):
@@ -218,11 +228,14 @@ def party_card(request, which, party_id):
         return _export(party, entries, which, year)
 
     tracker = _tracker_links(party, which)
+    unpaid = scoped.unpaid()
+    owed = {**unpaid.owed(), 'oldest': unpaid.aggregate(d=Min('date'))['d']}
     return render(request, 'books/party_card.html', {
         **_activity(party, which),
         'which': which, 'kind': p['kind'], 'party': party, 'entries': entries, 'sums': sums,
         'per_year': per_year, 'by_category': by_category, 'books': books, 'book': book,
         'year': year, 'years': years, 'tracker': tracker,
+        'owed': owed, 'follows_payments': any(b.payments_from for b in books), 'today': timezone.localdate(),
         'span': all_entries.aggregate(first=Min('date'), last=Max('date'), n=Count('id')),
         'aliases': party.book_aliases.order_by('name'),
         'similar': similar_parties(party),

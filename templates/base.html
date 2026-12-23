@@ -97,7 +97,7 @@
             {% if can_money %}
             <div class="nav-section">
                 <div class="nav-label">{% trans "Finance" %}</div>
-                <a href="{% url 'books:overview' %}" class="{% active 'books:overview' 'books:entries' 'books:entry_new' 'books:entry_edit' 'books:import' 'books:mydata' 'books:prices' 'finance:price_history' %}">{% icon "euro" %}{% trans "Income & expenses" %}</a>
+                <a href="{% url 'books:overview' %}" class="{% active 'books:overview' 'books:entries' 'books:entry_new' 'books:entry_edit' 'books:import' 'books:mydata' 'books:payments' 'books:prices' 'finance:price_history' %}">{% icon "euro" %}{% trans "Income & expenses" %}</a>
                 <a href="{% url 'finance:dashboard' %}" class="{% active 'finance:dashboard' 'finance:invoice_detail' 'finance:create_invoice' 'finance:bulk_import' %}">
                     {% icon "receipt" %}{% trans "Invoices" %}{% if nav_counts.overdue %}<span class="count alert" title="{% trans 'Overdue' %}">{{ nav_counts.overdue }}</span>{% endif %}
                 </a>

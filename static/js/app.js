@@ -312,6 +312,24 @@
         if (b) b.parentElement.remove();
     });
 
+    // ---- Lists with tick boxes: tick all, and how many (and how much) is ticked ----
+    document.querySelectorAll('form[data-tick]').forEach(function (form) {
+        var all = form.querySelector('[data-check-all]'), out = form.querySelector('[data-checked-count]');
+        if (!all || !out) return;
+        function update() {
+            var ticked = form.querySelectorAll('input[name=ids]:checked'), sum = 0, money = false;
+            ticked.forEach(function (b) { if (b.dataset.amount) { money = true; sum += Number(b.dataset.amount); } });
+            out.textContent = !ticked.length ? '' : ticked.length + ' ✓' +
+                (money ? '  ' + sum.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €' : '');
+        }
+        all.addEventListener('change', function () {
+            form.querySelectorAll('input[name=ids]').forEach(function (b) { b.checked = all.checked; });
+            update();
+        });
+        form.addEventListener('change', update);
+        update();
+    });
+
     // ---- Chart.js helpers that follow the theme ----
     window.MS = window.MS || {};
     window.MS.css = function (name) { return getComputedStyle(root).getPropertyValue(name).trim(); };

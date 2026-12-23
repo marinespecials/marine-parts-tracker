@@ -3605,3 +3605,103 @@ msgstr "Άλλες %(n)s καρτέλες δεν έχουν εγγραφές, π
 
 msgid "Show them too"
 msgstr "Εμφάνιση και αυτών"
+
+msgid "Payments"
+msgstr "Πληρωμές"
+
+msgid "Start"
+msgstr "Έναρξη"
+
+msgid "Start date"
+msgstr "Ημερομηνία έναρξης"
+
+msgid "Change start date"
+msgstr "Αλλαγή ημερομηνίας έναρξης"
+
+msgid "Mark as paid"
+msgstr "Σήμανση ως πληρωμένα"
+
+msgid "Mark as unpaid"
+msgstr "Σήμανση ως απλήρωτα"
+
+msgid "Marked as paid"
+msgstr "Πληρωμένα"
+
+msgid "Paid and unpaid"
+msgstr "Πληρωμένα και απλήρωτα"
+
+msgid "Unpaid only"
+msgstr "Μόνο απλήρωτα"
+
+msgid "Paid only"
+msgstr "Μόνο πληρωμένα"
+
+msgid "They owe us"
+msgstr "Μας οφείλουν"
+
+msgid "We owe them"
+msgstr "Τους οφείλουμε"
+
+msgid "We owe suppliers"
+msgstr "Οφείλουμε σε προμηθευτές"
+
+msgid "we owe suppliers"
+msgstr "οφείλουμε σε προμηθευτές"
+
+msgid "Past their payment terms"
+msgstr "Εκτός όρων πληρωμής"
+
+msgid "Nothing unpaid"
+msgstr "Τίποτα απλήρωτο"
+
+msgid "Nothing marked as paid yet"
+msgstr "Τίποτα πληρωμένο ακόμη"
+
+msgid "No documents match"
+msgstr "Κανένα παραστατικό δεν ταιριάζει"
+
+msgid "oldest"
+msgstr "παλαιότερο"
+
+msgid "in the app"
+msgstr "στην εφαρμογή"
+
+msgid "Who owes us, and whom we owe."
+msgstr "Ποιοι μας οφείλουν και σε ποιους οφείλουμε."
+
+#, python-format
+msgid "Documents from %(d)s on. Older ones count as settled."
+msgstr "Παραστατικά από %(d)s και μετά. Τα παλαιότερα θεωρούνται τακτοποιημένα."
+
+msgid "From which day should payments be followed?"
+msgstr "Από ποια ημέρα να παρακολουθούνται οι πληρωμές;"
+
+msgid "The books don't say what has been paid. Documents before this day count as settled; from this day on, each one counts as unpaid until you mark it as paid. You can change the day later without losing any marks."
+msgstr "Τα βιβλία δεν γράφουν τι έχει πληρωθεί. Τα παραστατικά πριν από αυτή την ημέρα θεωρούνται τακτοποιημένα· από αυτή και μετά, καθένα μετράει ως απλήρωτο μέχρι να το σημειώσετε ως πληρωμένο. Μπορείτε να αλλάξετε την ημέρα αργότερα χωρίς να χαθεί καμία σήμανση."
+
+msgid "Enter a valid date, up to today."
+msgstr "Βάλτε έγκυρη ημερομηνία, έως σήμερα."
+
+#, python-format
+msgid "Documents from %(d)s on count as unpaid until you mark them as paid."
+msgstr "Τα παραστατικά από %(d)s και μετά μετράνε ως απλήρωτα μέχρι να τα σημειώσετε ως πληρωμένα."
+
+msgid "Tick the documents first."
+msgstr "Τσεκάρετε πρώτα τα παραστατικά."
+
+#, python-format
+msgid "%(n)s documents marked as paid."
+msgstr "%(n)s παραστατικά σημειώθηκαν ως πληρωμένα."
+
+#, python-format
+msgid "%(n)s documents are unpaid again."
+msgstr "%(n)s παραστατικά είναι πάλι απλήρωτα."
+
+msgid "Set the start date for payments"
+msgstr "Όρισε την έναρξη παρακολούθησης πληρωμών"
+
+msgid "Marked documents as paid"
+msgstr "Σημείωσε παραστατικά ως πληρωμένα"
+
+msgid "Marked documents as unpaid"
+msgstr "Σημείωσε παραστατικά ως απλήρωτα"

@@ -120,6 +120,7 @@ def _filtered_entries(request):
         'year': _int(request.GET.get('year')), 'month': _int(request.GET.get('month')),
         'kind': request.GET.get('kind', '') if request.GET.get('kind') in (INCOME, EXPENSE) else '',
         'category': request.GET.get('category', '') if request.GET.get('category') in CATEGORY_LABELS else '',
+        'pay': request.GET.get('pay', '') if request.GET.get('pay') in ('unpaid', 'paid') else '',
         'q': request.GET.get('q', '').strip(),
     }
     if f['year']:
@@ -130,6 +131,10 @@ def _filtered_entries(request):
         entries = entries.filter(kind=f['kind'])
     if f['category']:
         entries = entries.filter(lines__category=f['category']).distinct()
+    if f['pay'] == 'unpaid':
+        entries = entries.unpaid()
+    elif f['pay'] == 'paid':
+        entries = entries.filter(paid_on__isnull=False)
     if f['q']:
         entries = entries.filter(Q(counterparty__icontains=f['q']) | Q(document__icontains=f['q']) |
                                  Q(mark__icontains=f['q']) | Q(notes__icontains=f['q']))

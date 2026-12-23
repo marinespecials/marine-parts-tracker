@@ -186,6 +186,15 @@ def _mydata_status():
             'last_run': MyDataSync.objects.aggregate(t=Max('last_run'))['t']}
 
 
+def _books_owed():
+    """Unpaid in the books, or None while payments are not followed."""
+    from books.models import EXPENSE, INCOME, Book, Entry
+    if not Book.objects.filter(payments_from__isnull=False).exists():
+        return None
+    return {'clients': Entry.objects.filter(kind=INCOME).unpaid().owed(),
+            'suppliers': Entry.objects.filter(kind=EXPENSE).unpaid().owed()}
+
+
 def hub_view(request):
     today = timezone.localdate()
     active = Invoice.objects.filter(status__in=['PENDING', 'PROCESSING'])
@@ -214,6 +223,7 @@ def hub_view(request):
         context['books_month'] = _books_month(today)
         context['books_months'] = _books_months(today)
         context['mydata'] = _mydata_status()
+        context['owed'] = _books_owed()
     return render(request, 'tracker/hub.html', context)
 
 app_hub = hub_view

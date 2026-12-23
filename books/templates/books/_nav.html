@@ -6,12 +6,13 @@
         {% else %}
         <a href="{% url 'books:overview' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'overview' %}active{% endif %}">{% trans "Overview" %}</a>
         <a href="{% url 'books:entries' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'entries' %}active{% endif %}">{% trans "Entries" %}</a>
+        <a href="{% url 'books:payments' %}{% if book %}?book={{ book.id }}{% endif %}" class="tab {% if tab == 'payments' %}active{% endif %}">{% trans "Payments" %}</a>
         <a href="{% url 'books:prices' %}" class="tab {% if tab == 'prices' %}active{% endif %}">{% trans "Prices" %}</a>
         <a href="{% url 'books:mydata' %}" class="tab {% if tab == 'mydata' %}active{% endif %}">myDATA</a>
         <a href="{% url 'books:import' %}" class="tab {% if tab == 'import' %}active{% endif %}">{% trans "Import" %}</a>
         {% endif %}
     </nav>
-    {% if books and tab != 'import' and tab != 'mydata' and tab != 'prices' %}
+    {% if books and not hide_books and tab != 'import' and tab != 'mydata' and tab != 'prices' %}
     <div class="segmented" role="group" aria-label="{% trans 'Book' %}">
         <a href="?{{ keep }}" class="btn btn-sm btn-ghost {% if not book %}on{% endif %}">{% trans "Both books" %}</a>
         {% for b in books %}<a href="?book={{ b.id }}{% if keep %}&{{ keep }}{% endif %}" class="btn btn-sm btn-ghost {% if book.id == b.id %}on{% endif %}">{{ b.short_name }}</a>{% endfor %}
