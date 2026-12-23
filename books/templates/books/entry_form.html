@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1>{% if entry.pk %}{% trans "Edit entry" %}{% else %}{% trans "New entry" %}{% endif %}</h1>
-        <p class="lede">{% trans "One document: an invoice you issued, a supplier invoice, a receipt, ΕΦΚΑ, rent…" %}{% if entry.source == 'IMPORT' %} <span class="badge">{% trans "Imported from the book file" %}</span>{% endif %}</p>
+        <p class="lede">{% trans "An invoice, receipt, ΕΦΚΑ, rent…" %}{% if entry.source == 'IMPORT' %} <span class="badge">{% trans "Imported from the book file" %}</span>{% endif %}</p>
     </div>
 </div>
 

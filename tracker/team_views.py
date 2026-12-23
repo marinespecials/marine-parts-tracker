@@ -60,6 +60,11 @@ def team(request):
                 messages.error(request, _("You can't remove your own admin access."))
                 return redirect('team')
             changes = []
+            first_name = request.POST.get('first_name', member.first_name).strip()[:150]
+            if first_name != member.first_name:
+                member.first_name = first_name
+                member.save(update_fields=['first_name'])
+                changes.append(_('name'))
             if role in ROLE_CODES and not member.is_superuser and role != user_role(member):
                 set_role(member, role)
                 changes.append(str(dict(ROLE_CHOICES)[role]))

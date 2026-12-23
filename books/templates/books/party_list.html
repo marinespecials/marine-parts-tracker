@@ -5,7 +5,7 @@
 <div class="page-header">
     <div>
         <h1>{% if kind == 'IN' %}{% trans "Client cards" %}{% else %}{% trans "Supplier cards" %}{% endif %}{% if year %} {{ year }}{% endif %}</h1>
-        <p class="lede">{% if kind == 'IN' %}{% trans "Every client with what they bought from the books: open one for its full card, ready to print." %}{% else %}{% trans "Every supplier with what was paid to them from the books: open one for its full card, ready to print." %}{% endif %}</p>
+        <p class="lede">{% if kind == 'IN' %}{% trans "Open a client for the full card." %}{% else %}{% trans "Open a supplier for the full card." %}{% endif %}</p>
     </div>
     <div class="actions no-print">
         <button type="button" class="btn" onclick="window.print()">{% icon "printer" %}{% trans "Print" %}</button>
@@ -48,9 +48,9 @@
     <div class="table-wrap"><table class="table">
         <thead><tr><th class="no-print check-col"></th><th>{% trans "Company name" %}</th><th>{% trans "ΑΦΜ" %}</th><th class="num">{% trans "Documents" %}</th><th class="num">{% trans "Net amount" %}</th><th class="num">{% trans "VAT" %}</th><th>{% trans "Last" %}</th><th class="no-print"></th></tr></thead>
         <tbody>{% for p in page.object_list %}
-            <tr data-href="{% url 'books:party' which p.id %}{% if keep %}?{{ keep }}{% endif %}" class="row-link">
+            <tr data-href="{% url 'books:party' which p.id %}{% if keep_book %}?{{ keep_book }}{% endif %}" class="row-link">
                 <td class="no-print check-col"><label><input type="checkbox" name="ids" value="{{ p.id }}" aria-label="{{ p.name }}"></label></td>
-                <td><a href="{% url 'books:party' which p.id %}{% if keep %}?{{ keep }}{% endif %}">{{ p.name }}</a>{% if p.city %}<span class="secondary">{{ p.city }}</span>{% endif %}</td>
+                <td><a href="{% url 'books:party' which p.id %}{% if keep_book %}?{{ keep_book }}{% endif %}">{{ p.name }}</a>{% if p.city %}<span class="secondary">{{ p.city }}</span>{% endif %}</td>
                 <td class="mono subtle">{{ p.tax_id|default:"—" }}</td>
                 <td class="num">{{ p.n }}</td>
                 <td class="num"><strong>{{ p.net|money }}</strong></td>
@@ -62,9 +62,9 @@
     </form>
     {% if page.has_other_pages %}
     <div class="card-footer no-print">
-        {% if page.has_previous %}<a class="btn btn-sm" href="?page={{ page.previous_page_number }}{% if keep %}&{{ keep }}{% endif %}{% if show_all %}&all=1{% endif %}">{% trans "Previous" %}</a>{% endif %}
+        {% if page.has_previous %}<a class="btn btn-sm" href="?page={{ page.previous_page_number }}{% if keep_book %}&{{ keep_book }}{% endif %}{% if show_all %}&all=1{% endif %}">{% trans "Previous" %}</a>{% endif %}
         <span class="subtle">{% blocktrans with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktrans %}</span>
-        {% if page.has_next %}<a class="btn btn-sm" href="?page={{ page.next_page_number }}{% if keep %}&{{ keep }}{% endif %}{% if show_all %}&all=1{% endif %}">{% trans "Next" %}</a>{% endif %}
+        {% if page.has_next %}<a class="btn btn-sm" href="?page={{ page.next_page_number }}{% if keep_book %}&{{ keep_book }}{% endif %}{% if show_all %}&all=1{% endif %}">{% trans "Next" %}</a>{% endif %}
     </div>
     {% endif %}
     {% else %}

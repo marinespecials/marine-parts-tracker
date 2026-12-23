@@ -282,7 +282,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-main-side { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
 .grid > .card { margin-bottom: 0; }
-.stack { display: grid; gap: 20px; align-content: start; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
 .stack > .card { margin-bottom: 0; }
 .mb-20 { margin-bottom: 20px; }
 
@@ -687,3 +687,30 @@ a.job-main:hover strong { color: var(--accent-text); }
 .change-up { color: var(--danger); }
 .change-down { color: var(--success); }
 .price-table td:first-child { min-width: 240px; }
+
+/* ---- Phones: tabs wrap, and tables that don't fit become one block per row (app.js adds .table-stack) ---- */
+@media screen and (max-width: 700px) {
+    .tabs { flex-wrap: wrap; overflow: visible; padding: 0 6px; }
+    .tab { padding: 9px 8px; }
+    .table-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .table-stack, .table-stack tbody, .table-stack tfoot { display: block; }
+    .table-stack tr { display: block; position: relative; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    .table-stack tbody:last-child tr:last-child { border-bottom: 0; }
+    .table.table-stack td, .table.table-stack tfoot th {
+        display: block; position: relative; width: auto; min-width: 0 !important; min-height: 26px; padding: 3px 0 3px 42%;
+        border: 0; text-align: right; white-space: normal; overflow-wrap: anywhere;
+    }
+    .table-stack [data-label]::before {
+        content: attr(data-label); position: absolute; left: 0; top: 3px; width: 40%; text-align: left;
+        font-family: Inter, system-ui, sans-serif; font-weight: 400; font-size: 13px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .table.table-stack .cell-title { padding-left: 0; text-align: left; font-weight: 600; font-size: 14.5px; }
+    .table-stack .cell-title::before { content: none; }
+    .table-stack .dropdown-menu { text-align: left; font-weight: 400; }
+    .table:not(.table-stack) td { padding-left: 8px; padding-right: 8px; }
+    .table:not(.table-stack) td:first-child { padding-left: 14px; }
+    .table.table-stack .cell-plain { padding-left: 0; }
+    .table.table-stack .cell-empty { display: none; }
+    .table-stack tr.has-check { padding-left: 46px; }
+    .table.table-stack td.check-col { position: absolute; left: 10px; top: 10px; width: 30px; padding: 0; }
+}

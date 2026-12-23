@@ -19,7 +19,7 @@
     </div>
     <div class="actions no-print">
         <a href="{{ tracker.url }}" class="btn">{% icon "edit" %}{% trans "Details" %}</a>
-        <a href="?export=xlsx{% if keep %}&{{ keep }}{% endif %}" class="btn">{% icon "download" %}{% trans "Excel" %}</a>
+        <a href="?export=xlsx{% if keep_book %}&{{ keep_book }}{% endif %}" class="btn">{% icon "download" %}{% trans "Excel" %}</a>
         <button type="button" class="btn btn-primary" onclick="window.print()">{% icon "printer" %}{% trans "Print" %}</button>
         <form method="POST">{% csrf_token %}
         {% if party.archived %}

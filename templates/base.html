@@ -94,8 +94,8 @@
             {% include 'partials/language_switch.html' %}
             {% if user.is_authenticated %}
             <div class="user-row">
-                <span class="avatar">{{ user.get_username|initials }}</span>
-                <span class="who">{{ user.get_username }}</span>
+                <span class="avatar">{% firstof user.first_name user.get_username as shown_name %}{{ shown_name|initials }}</span>
+                <span class="who">{{ shown_name }}</span>
                 <a href="{% url 'password_change' %}" class="btn btn-ghost btn-icon btn-sm" title="{% trans 'Change my password' %}" aria-label="{% trans 'Change my password' %}">{% icon "key" %}</a>
                 <button type="button" class="btn btn-ghost btn-icon btn-sm" data-theme-toggle title="{% trans 'Switch light / dark' %}" aria-label="{% trans 'Switch light / dark' %}">
                     {% icon "moon" "when-light" %}{% icon "sun" "when-dark" %}

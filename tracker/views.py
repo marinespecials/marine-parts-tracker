@@ -153,18 +153,32 @@ def _books_year():
     return {'year': last, 'income': income, 'expenses': expenses, 'result': income - expenses}
 
 
+def _books_month(today):
+    """This month's net income, expenses and result from the Έσοδα-Έξοδα books, for the dashboard."""
+    from books.models import EntryLine
+    sums = {k: t for k, t in EntryLine.objects.filter(entry__date__year=today.year, entry__date__month=today.month)
+            .values_list('entry__kind').annotate(t=Sum('net'))}
+    income, expenses = sums.get('IN') or 0, sums.get('OUT') or 0
+    return {'date': today, 'income': income, 'expenses': expenses, 'result': income - expenses}
+
+
+def _mydata_status():
+    """How many myDATA documents wait for a decision, and when myDATA was last read."""
+    from books.models import MyDataDoc, MyDataSync
+    return {'to_check': MyDataDoc.objects.filter(status='OUTSIDE').count(),
+            'last_run': MyDataSync.objects.aggregate(t=Max('last_run'))['t']}
+
+
 def hub_view(request):
     active = Invoice.objects.filter(status__in=['PENDING', 'PROCESSING'])
     unpaid = Invoice.objects.filter(status__in=['UNPAID', 'OVERDUE'])
     low_stock = InventoryItem.objects.filter(quantity__lte=F('reorder_level'))
-    month_start = timezone.localdate().replace(day=1)
 
     context = {
         'total_orders': active.count(),
         'total_deliveries': Invoice.objects.filter(status='DELIVERED').count(),
         'total_inventory_items': InventoryItem.objects.count(),
         'warehouse_value': InventoryItem.objects.aggregate(v=Sum(STOCK_VALUE))['v'] or 0,
-        'low_stock_count': low_stock.count(),
         'active_orders': active.select_related('customer').annotate(
             line_count=Count('order_items'), packed_count=Count('order_items', filter=Q(order_items__is_packed=True)),
         ).order_by('-issue_date', '-id')[:6],
@@ -172,14 +186,14 @@ def hub_view(request):
         'unpaid_count': unpaid.count(),
         'unpaid_total': unpaid.aggregate(t=Sum('total_amount'))['t'] or 0,
         'overdue_count': Invoice.objects.filter(status='OVERDUE').count(),
-        'paid_this_month': Invoice.objects.filter(status='PAID', issue_date__gte=month_start)
-                                          .aggregate(t=Sum('total_amount'))['t'] or 0,
         'recent_invoices': Invoice.objects.filter(status__in=INVOICE_STATUSES).select_related('customer')
                                           .order_by('-issue_date', '-id')[:5],
         'open_pos': PurchaseOrder.objects.exclude(status='RECEIVED').select_related('supplier').order_by('-issue_date')[:4],
     }
     if can_see_money(request.user):
         context['books_year'] = _books_year()
+        context['books_month'] = _books_month(timezone.localdate())
+        context['mydata'] = _mydata_status()
     return render(request, 'tracker/hub.html', context)
 
 app_hub = hub_view

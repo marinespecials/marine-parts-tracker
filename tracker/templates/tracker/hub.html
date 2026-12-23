@@ -4,8 +4,7 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>{% trans "Good to see you" %}{% if user.get_username %}, {{ user.get_username|capfirst }}{% endif %}</h1>
-        <p class="lede">{% trans "Here's where operations, stock and money stand today." %}</p>
+        <h1>{% trans "Good to see you" %}{% if user.get_username %}, {% firstof user.first_name user.get_username|capfirst %}{% endif %}</h1>
     </div>
     <div class="actions">
         <a href="{% url 'active_board' %}" class="btn">{% icon "board" %}{% trans "Live board" %}</a>
@@ -25,10 +24,10 @@
         <div class="stat-value">{{ unpaid_total|money }}</div>
         <div class="stat-meta">{{ unpaid_count }} {% trans "unpaid" %}{% if overdue_count %} · {{ overdue_count }} {% trans "overdue" %}{% endif %}</div>
     </a>
-    <a class="stat tone-success" href="{% url 'finance:dashboard' %}?status=PAID">
-        <div class="stat-label">{% icon "euro" %}{% trans "Paid this month" %}</div>
-        <div class="stat-value">{{ paid_this_month|money }}</div>
-        <div class="stat-meta">{% trans "Invoices issued this month" %}</div>
+    <a class="stat tone-success" href="{% url 'books:entries' %}?year={{ books_month.date|date:'Y' }}&month={{ books_month.date|date:'n' }}">
+        <div class="stat-label">{% icon "euro" %}{% trans "Income" %} · {{ books_month.date|date:"F" }}</div>
+        <div class="stat-value">{{ books_month.income|money }}</div>
+        <div class="stat-meta">{% trans "Expenses" %} <span class="nowrap">{{ books_month.expenses|money }}</span><br>{% trans "Result" %} <span class="nowrap">{{ books_month.result|money }}</span></div>
     </a>
     {% endif %}
     <a class="stat" href="{% url 'inventory_list' %}">
@@ -36,11 +35,13 @@
         <div class="stat-value">{{ warehouse_value|money }}</div>
         <div class="stat-meta">{{ total_inventory_items }} {% trans "parts on record" %}</div>
     </a>
-    <a class="stat {% if low_stock_count %}tone-warning{% endif %}" href="{% url 'inventory_list' %}?filter=LOW_STOCK">
-        <div class="stat-label">{% icon "alert" %}{% trans "Low stock" %}</div>
-        <div class="stat-value">{{ low_stock_count }}</div>
-        <div class="stat-meta">{% trans "At or below reorder level" %}</div>
+    {% if can_money %}
+    <a class="stat {% if mydata.to_check %}tone-warning{% endif %}" href="{% url 'books:mydata' %}{% if mydata.to_check %}#outside{% endif %}">
+        <div class="stat-label">{% icon "alert" %}{% trans "myDATA to check" %}</div>
+        <div class="stat-value">{{ mydata.to_check }}</div>
+        <div class="stat-meta">{% if mydata.last_run %}{% trans "Last fetched" %} {{ mydata.last_run|date:"d/m/Y" }}{% else %}{% trans "Not fetched yet" %}{% endif %}</div>
     </a>
+    {% endif %}
 </div>
 
 <div class="grid grid-main-side">

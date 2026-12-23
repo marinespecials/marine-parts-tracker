@@ -5,7 +5,7 @@
 <div class="page-header">
     <div>
         <h1>{% trans "Suppliers" %}</h1>
-        <p class="lede">{% trans "Vendors you buy from. Open one to see its purchase orders, the parts it supplies and logged prices." %}</p>
+        <p class="lede">{% trans "Open a supplier for orders, parts and prices." %}</p>
     </div>
     <div class="actions"><a href="{% url 'books:parties' 'suppliers' %}?all=1" class="btn" title="{% trans 'Find suppliers with no recent activity and remove them' %}">{% icon "trash" %}{% trans "Remove old…" %}</a><a href="{% url 'import_data' %}" class="btn">{% icon "upload" %}{% trans "Import from Excel" %}</a><a href="#new-supplier" class="btn btn-primary" onclick="document.getElementById('s-name').focus()">{% icon "plus" %}{% trans "Add supplier" %}</a></div>
 </div>

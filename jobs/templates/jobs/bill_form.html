@@ -5,7 +5,7 @@
 <div class="crumbs"><a href="{% url 'jobs:month' %}?month={{ bill.due_date|date:'Y-m' }}">{% trans "Jobs" %}</a>{% icon "chevron-right" %}<a href="{% url 'jobs:day' bill.due_date|date:'Y-m-d' %}">{{ bill.due_date|date:"l d/m" }}</a>{% icon "chevron-right" %}<span>{% trans "Payment to make" %}</span></div>
 <div class="page-header"><div>
     <h1>{% if is_new %}{% trans "Payment to make" %}{% else %}{{ bill.title }}{% endif %}</h1>
-    <p class="lede">{% trans "A bill or payment you must not forget. It shows on the calendar and in the reminders from a week before." %}</p>
+    <p class="lede">{% trans "You get a reminder from a week before." %}</p>
 </div></div>
 
 <form method="POST" class="card">

@@ -5,7 +5,7 @@
 <div class="page-header">
     <div>
         <h1>{% trans "Book entries" %}</h1>
-        <p class="lede">{% trans "Every document in the Βιβλίο εσόδων/εξόδων. Amounts are net; VAT is shown separately." %}</p>
+        <p class="lede">{% trans "Net amounts; VAT is shown separately." %}</p>
     </div>
     <div class="actions">
         <a href="{% url 'books:export' %}?{{ query }}" class="btn">{% icon "download" %}{% trans "Excel" %}</a>

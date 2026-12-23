@@ -10,3 +10,6 @@ backups/
 staticfiles/
 media/
 *.env
+
+# Superdesign design context (local only)
+.superdesign/

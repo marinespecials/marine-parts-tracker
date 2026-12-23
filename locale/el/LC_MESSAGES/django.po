@@ -243,8 +243,8 @@ msgstr "Δεν έχουν καταγραφεί τιμές"
 msgid "Price records under this client’s exact name appear here."
 msgstr "Εδώ εμφανίζονται οι τιμές που έχουν καταγραφεί με το ακριβές όνομα αυτού του πελάτη."
 
-msgid "Billing records, payment status and Drive PDFs. Delivered orders can be converted into invoices."
-msgstr "Παραστατικά χρέωσης, κατάσταση πληρωμής και PDF στο Drive. Οι παραδομένες παραγγελίες μετατρέπονται σε τιμολόγια."
+msgid "Payment status and PDFs."
+msgstr "Κατάσταση πληρωμής και PDF."
 
 msgid "Export CSV"
 msgstr "Εξαγωγή CSV"
@@ -435,8 +435,8 @@ msgstr "Δημιουργία τιμολογίου"
 msgid "Price history"
 msgstr "Ιστορικό τιμών"
 
-msgid "Supplier quotes and client prices over time — compare before you buy or quote."
-msgstr "Προσφορές προμηθευτών και τιμές πελατών στον χρόνο — συγκρίνετε πριν αγοράσετε ή δώσετε προσφορά."
+msgid "Supplier quotes and client prices over time."
+msgstr "Προσφορές προμηθευτών και τιμές πελατών στον χρόνο."
 
 msgid "Log a price"
 msgstr "Καταγραφή τιμής"
@@ -759,8 +759,8 @@ msgstr "Γλώσσα"
 msgid "Live operations board"
 msgstr "Ζωντανός πίνακας λειτουργιών"
 
-msgid "Every open order with packing progress. Scan a QR code with a phone to open it. Refreshes every 2 minutes."
-msgstr "Κάθε ανοιχτή παραγγελία με την πρόοδο συσκευασίας. Σκανάρετε το QR με το κινητό για να την ανοίξετε. Ανανεώνεται κάθε 2 λεπτά."
+msgid "Scan a QR code to open an order. Refreshes every 2 minutes."
+msgstr "Σκανάρετε ένα QR για να ανοίξει η παραγγελία. Ανανεώνεται κάθε 2 λεπτά."
 
 msgid "Orders list"
 msgstr "Λίστα παραγγελιών"
@@ -789,8 +789,8 @@ msgstr "Όλες οι παραγγελίες έχουν παραδοθεί. Οι
 msgid "Create order"
 msgstr "Δημιουργία παραγγελίας"
 
-msgid "Who did what, newest first. Recording started with this update."
-msgstr "Ποιος έκανε τι, με τα πιο πρόσφατα πρώτα. Η καταγραφή ξεκίνησε με αυτή την ενημέρωση."
+msgid "Who did what, newest first."
+msgstr "Ποιος έκανε τι, με τα πιο πρόσφατα πρώτα."
 
 msgid "Actions"
 msgstr "Ενέργειες"
@@ -834,8 +834,8 @@ msgstr "Εδώ εμφανίζονται ενέργειες όπως νέες π�
 msgid "Clients &amp; vessels"
 msgstr "Πελάτες &amp; σκάφη"
 
-msgid "Open a client to see their orders, invoices, balance and what they buy."
-msgstr "Ανοίξτε έναν πελάτη για να δείτε παραγγελίες, τιμολόγια, υπόλοιπο και τι αγοράζει."
+msgid "Open a client for orders, invoices and balance."
+msgstr "Ανοίξτε έναν πελάτη για παραγγελίες, τιμολόγια και υπόλοιπο."
 
 msgid "Client or vessel name…"
 msgstr "Όνομα πελάτη ή σκάφους…"
@@ -1431,8 +1431,8 @@ msgstr "Όνομα ανταλλακτικού"
 msgid "Orders &amp; delivery notes"
 msgstr "Παραγγελίες &amp; δελτία αποστολής"
 
-msgid "Jobs and packing lists for vessels and clients. Stock is deducted as parts are added."
-msgstr "Εργασίες και λίστες συσκευασίας για σκάφη και πελάτες. Το απόθεμα αφαιρείται καθώς προστίθενται ανταλλακτικά."
+msgid "Stock is deducted as parts are added."
+msgstr "Το απόθεμα μειώνεται καθώς προσθέτετε ανταλλακτικά."
 
 msgid "Link every unlinked order line to a warehouse part (creating parts where none match) and deduct stock?"
 msgstr "Σύνδεση κάθε ασύνδετης γραμμής παραγγελίας με ανταλλακτικό αποθήκης (με δημιουργία όπου δεν υπάρχει) και αφαίρεση αποθέματος;"
@@ -1698,8 +1698,8 @@ msgstr "Διαγραφή της παραγγελίας αγοράς %(n)s;"
 msgid "Mark %(n)s received and add all its parts to warehouse stock?"
 msgstr "Παραλαβή της %(n)s και προσθήκη όλων των ειδών στο απόθεμα;"
 
-msgid "Parts you've ordered from suppliers. Receiving a PO adds its parts to warehouse stock."
-msgstr "Ανταλλακτικά που έχετε παραγγείλει από προμηθευτές. Με την παραλαβή προστίθενται στο απόθεμα."
+msgid "Receiving an order adds its parts to stock."
+msgstr "Με την παραλαβή, τα ανταλλακτικά μπαίνουν στο απόθεμα."
 
 msgid "New purchase order"
 msgstr "Νέα παραγγελία αγοράς"
@@ -1938,8 +1938,8 @@ msgstr "Τα ανταλλακτικά εμφανίζονται εδώ όταν �
 msgid "Price records with this supplier’s exact name show up here."
 msgstr "Εδώ εμφανίζονται οι τιμές που έχουν καταγραφεί με το ακριβές όνομα αυτού του προμηθευτή."
 
-msgid "Vendors you buy from. Open one to see its purchase orders, the parts it supplies and logged prices."
-msgstr "Οι προμηθευτές σας. Ανοίξτε έναν για να δείτε παραγγελίες αγοράς, ανταλλακτικά και τιμές."
+msgid "Open a supplier for orders, parts and prices."
+msgstr "Ανοίξτε έναν προμηθευτή για παραγγελίες, ανταλλακτικά και τιμές."
 
 msgid "Add supplier"
 msgstr "Προσθήκη προμηθευτή"
@@ -1968,8 +1968,8 @@ msgstr "Δεν υπάρχουν προμηθευτές ακόμα"
 msgid "Add the vendors you buy from below, then raise purchase orders against them."
 msgstr "Προσθέστε παρακάτω τους προμηθευτές σας και μετά κάντε παραγγελίες αγοράς."
 
-msgid "Give each person their own login. Their name is recorded on every stock change and in the activity log."
-msgstr "Δώστε σε κάθε άτομο δικό του λογαριασμό. Το όνομά του καταγράφεται σε κάθε κίνηση αποθέματος και στη δραστηριότητα."
+msgid "One login per person."
+msgstr "Ένας λογαριασμός για κάθε άτομο."
 
 msgid "Add person"
 msgstr "Προσθήκη ατόμου"
@@ -2425,8 +2425,8 @@ msgstr "όλα"
 msgid "Book entries"
 msgstr "Εγγραφές βιβλίου"
 
-msgid "Every document in the Βιβλίο εσόδων/εξόδων. Amounts are net; VAT is shown separately."
-msgstr "Κάθε παραστατικό του Βιβλίου εσόδων/εξόδων. Τα ποσά είναι καθαρά· ο ΦΠΑ φαίνεται χωριστά."
+msgid "Net amounts; VAT is shown separately."
+msgstr "Καθαρά ποσά, ο ΦΠΑ χωριστά."
 
 msgid "Excel"
 msgstr "Excel"
@@ -2512,8 +2512,8 @@ msgstr "Έσοδα-Έξοδα"
 msgid "Entries"
 msgstr "Εγγραφές"
 
-msgid "One document: an invoice you issued, a supplier invoice, a receipt, ΕΦΚΑ, rent…"
-msgstr "Ένα παραστατικό: τιμολόγιο που εκδώσατε, τιμολόγιο προμηθευτή, απόδειξη, ΕΦΚΑ, ενοίκιο…"
+msgid "An invoice, receipt, ΕΦΚΑ, rent…"
+msgstr "Τιμολόγιο, απόδειξη, ΕΦΚΑ, ενοίκιο…"
 
 msgid "Imported from the book file"
 msgstr "Από το αρχείο του βιβλίου"
@@ -2563,8 +2563,8 @@ msgstr "Εγγραφή"
 msgid "Import books"
 msgstr "Εισαγωγή βιβλίων"
 
-msgid "Upload Βιβλίο εσόδων/εξόδων Excel exports, one file per year and book. Each file is checked against its own “Γενικά σύνολα” row before anything is saved, and rows that are already in are skipped, so a file can be uploaded again safely."
-msgstr "Ανεβάστε εξαγωγές Excel του Βιβλίου εσόδων/εξόδων, ένα αρχείο ανά έτος και βιβλίο. Κάθε αρχείο ελέγχεται με τη δική του γραμμή «Γενικά σύνολα» πριν αποθηκευτεί οτιδήποτε, και όσες γραμμές υπάρχουν ήδη παραλείπονται, οπότε ένα αρχείο μπορεί να ανέβει ξανά με ασφάλεια."
+msgid "One Excel file per year and book. You can upload a file again: nothing is counted twice."
+msgstr "Ένα αρχείο Excel για κάθε έτος και βιβλίο. Μπορείτε να ανεβάσετε ξανά ένα αρχείο: τίποτα δεν μετράει δύο φορές."
 
 msgid "Check before importing"
 msgstr "Έλεγχος πριν την εισαγωγή"
@@ -2921,11 +2921,11 @@ msgstr "Καρτέλα για ένωση"
 msgid "Choose a card…"
 msgstr "Επιλέξτε καρτέλα…"
 
-msgid "Every client with what they bought from the books: open one for its full card, ready to print."
-msgstr "Κάθε πελάτης με τις αγορές του από τα βιβλία: ανοίξτε έναν για ολόκληρη την καρτέλα του, έτοιμη για εκτύπωση."
+msgid "Open a client for the full card."
+msgstr "Ανοίξτε έναν πελάτη για την πλήρη καρτέλα."
 
-msgid "Every supplier with what was paid to them from the books: open one for its full card, ready to print."
-msgstr "Κάθε προμηθευτής με τις αγορές από αυτόν στα βιβλία: ανοίξτε έναν για ολόκληρη την καρτέλα του, έτοιμη για εκτύπωση."
+msgid "Open a supplier for the full card."
+msgstr "Ανοίξτε έναν προμηθευτή για την πλήρη καρτέλα."
 
 msgid "Name or ΑΦΜ"
 msgstr "Όνομα ή ΑΦΜ"
@@ -2983,8 +2983,8 @@ msgstr "Πληρωμή προς εξόφληση"
 msgid "Jobs"
 msgstr "Εργασίες"
 
-msgid "A bill or payment you must not forget. It shows on the calendar and in the reminders from a week before."
-msgstr "Ένας λογαριασμός ή μια πληρωμή που δεν πρέπει να ξεχαστεί. Εμφανίζεται στο ημερολόγιο και στις υπενθυμίσεις μία εβδομάδα πριν."
+msgid "You get a reminder from a week before."
+msgstr "Θα εμφανιστεί υπενθύμιση από μία εβδομάδα πριν."
 
 msgid "What to pay"
 msgstr "Τι πληρώνεται"
@@ -3331,8 +3331,8 @@ msgstr "Αφαίρεση παλιών…"
 msgid "Find suppliers with no recent activity and remove them"
 msgstr "Βρείτε προμηθευτές χωρίς πρόσφατη κίνηση και αφαιρέστε τους"
 
-msgid "Invoices issued and received, straight from AADE: new ones go into the books, with their lines for the price history. Nothing is counted twice."
-msgstr "Παραστατικά που εκδόθηκαν και λήφθηκαν, απευθείας από την ΑΑΔΕ: τα νέα μπαίνουν στα βιβλία, με τις γραμμές τους για το ιστορικό τιμών. Τίποτα δεν μετριέται δύο φορές."
+msgid "New invoices from AADE go into the books. Nothing is counted twice."
+msgstr "Τα νέα παραστατικά από την ΑΑΔΕ μπαίνουν στα βιβλία. Τίποτα δεν μετράει δύο φορές."
 
 msgid "Fetch from myDATA"
 msgstr "Λήψη από το myDATA"
@@ -3421,8 +3421,8 @@ msgstr "Τελευταία φορά"
 msgid "Prices from invoices"
 msgstr "Τιμές από τιμολόγια"
 
-msgid "Every item on the invoices in myDATA: what we paid each supplier and what we charged, and how it changed. Open an item to see every invoice."
-msgstr "Κάθε είδος στα παραστατικά του myDATA: τι πληρώσαμε σε κάθε προμηθευτή, τι χρεώσαμε, και πώς άλλαξε. Ανοίξτε ένα είδος για να δείτε κάθε τιμολόγιο."
+msgid "Buying and selling prices from the myDATA invoices."
+msgstr "Τιμές αγοράς και πώλησης από τα τιμολόγια του myDATA."
 
 msgid "Prices typed in by hand"
 msgstr "Τιμές καταχωρημένες με το χέρι"
@@ -3542,3 +3542,15 @@ msgid "%(n)s document"
 msgid_plural "%(n)s documents"
 msgstr[0] "%(n)s παραστατικό"
 msgstr[1] "%(n)s παραστατικά"
+
+msgid "myDATA to check"
+msgstr "myDATA για έλεγχο"
+
+msgid "Last fetched"
+msgstr "Τελευταία λήψη"
+
+msgid "Not fetched yet"
+msgstr "Δεν έχει γίνει λήψη ακόμα"
+
+msgid "name"
+msgstr "όνομα"

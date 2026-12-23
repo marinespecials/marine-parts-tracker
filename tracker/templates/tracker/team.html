@@ -5,7 +5,7 @@
 <div class="page-header">
     <div>
         <h1>{% trans "Team members" %}</h1>
-        <p class="lede">{% trans "Give each person their own login. Their name is recorded on every stock change and in the activity log." %}</p>
+        <p class="lede">{% trans "One login per person." %}</p>
     </div>
     <div class="actions"><a href="#new-member" class="btn btn-primary" onclick="document.getElementById('m-username').focus()">{% icon "plus" %}{% trans "Add person" %}</a></div>
 </div>
@@ -32,6 +32,7 @@
                             {% csrf_token %}
                             <input type="hidden" name="action" value="update">
                             <input type="hidden" name="user_id" value="{{ m.id }}">
+                            <div class="field"><label for="name-{{ m.id }}">{% trans "Name" %}</label><input type="text" id="name-{{ m.id }}" name="first_name" value="{{ m.first_name }}" maxlength="150"></div>
                             <div class="field"><label>{% trans "Role" %}</label>
                                 <select name="role" {% if m.is_superuser %}disabled{% endif %}>
                                     {% for code, label in role_choices %}<option value="{{ code }}" {% if code == m.role %}selected{% endif %}>{{ label }}</option>{% endfor %}

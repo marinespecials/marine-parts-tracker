@@ -339,6 +339,20 @@ class CardPageTests(TestCase):
         self.assertEqual(blue.book_entries.count(), 2)                # BLUE STAR FERRIES lines found the list's card
         self.assertEqual(Customer.objects.get(name='ZIA YACHTING').book_entries.count(), 1)
 
+    def test_book_switch_replaces_the_book(self):
+        self.client.post(reverse('books:import'), {'step': 'confirm'})
+        first = Book.objects.first()
+        other = Book.objects.create(short_name='Σπύρος', tax_id='000000002')
+        blue = Customer.objects.get(tax_id='094385614')
+        for url in (reverse('books:parties', args=['clients']), reverse('books:party', args=['clients', blue.id])):
+            page = self.client.get(url, {'book': other.id, 'year': 2025})
+            self.assertContains(page, f'href="?book={first.id}&year=2025"')   # not ?book=1&…&book=2
+            self.assertContains(page, 'href="?year=2025"')                    # both books
+        # a search with & in it survives in the links, and paging / cards keep the chosen book
+        page = self.client.get(reverse('books:parties', args=['clients']), {'book': first.id, 'q': 'A&B'})
+        self.assertEqual(page.context['keep'], 'q=A%26B')
+        self.assertEqual(page.context['keep_book'], f'book={first.id}&q=A%26B')
+
     def test_lists_cards_and_printable_card(self):
         self.client.post(reverse('books:import'), {'step': 'confirm'})
         blue = Customer.objects.get(tax_id='094385614')

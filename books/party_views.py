@@ -2,7 +2,7 @@
 on one printable page."""
 import datetime
 import io
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from decimal import Decimal
 
 from django.contrib import messages
@@ -49,6 +49,11 @@ def _remove_message(request, deleted, hidden):
     if hidden:
         messages.success(request, _('%(n)s cards had history (book entries, invoices or orders), so they were hidden '
                                     'instead: the books keep them, and “Show hidden” brings them back.') % {'n': hidden})
+
+
+def _query(**params):
+    """Query string of the filters in use. `keep` never has the book: the book switch adds its own."""
+    return urlencode({k: v for k, v in params.items() if v})
 
 
 def party_list(request, which):
@@ -101,12 +106,12 @@ def party_list(request, which):
     totals = shown.aggregate(net=Sum('net_amount'), vat=Sum('vat_amount'), n=Count('id'))
     years = _years(p['kind'])
     page = Paginator(parties, 100).get_page(request.GET.get('page'))
-    keep = '&'.join(f'{k}={v}' for k, v in (('book', book.id if book else ''), ('year', year or ''), ('q', query),
-                                            ('before', before or ''), ('hidden', '1' if show_hidden else ''))
-                    if v)
+    filters = {'year': year, 'q': query, 'before': before, 'hidden': '1' if show_hidden else ''}
     return render(request, 'books/party_list.html', {
         'which': which, 'kind': p['kind'], 'page': page, 'totals': totals, 'books': books, 'book': book,
-        'year': year, 'years': years, 'query': query, 'keep': keep, 'show_all': bool(request.GET.get('all')),
+        'year': year, 'years': years, 'query': query,
+        'keep': _query(**filters, all='1' if request.GET.get('all') else ''),
+        'keep_book': _query(book=book.id if book else '', **filters), 'show_all': bool(request.GET.get('all')),
         'before': before, 'show_hidden': show_hidden,
         'n_hidden': model.objects.filter(archived=True).count(),
         'unlinked': Entry.objects.filter(kind=p['kind'], **{f"{p['field']}__isnull": True}).count(),
@@ -196,7 +201,7 @@ def party_card(request, which, party_id):
         'usage': party_rules.usage(party),
         'item_prices': last_prices_for(party, which),
         'printed': timezone.localtime(), 'tab': which,
-        'keep': '&'.join(f'{k}={v}' for k, v in (('book', book.id if book else ''), ('year', year or '')) if v),
+        'keep': _query(year=year), 'keep_book': _query(book=book.id if book else '', year=year),
     })
 
 

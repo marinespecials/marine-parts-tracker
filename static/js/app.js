@@ -67,6 +67,49 @@
         else window.location = row.dataset.href;
     });
 
+    // ---- Phones: a table too wide for the screen shows each row as a block with its column names ----
+    var phone = window.matchMedia('(max-width: 700px)');
+    function nameCells(table) {
+        var heads = [];
+        Array.prototype.forEach.call(table.tHead.rows[0].cells, function (th) {
+            for (var i = 0; i < th.colSpan; i++) heads.push(th.textContent.trim());
+        });
+        Array.prototype.forEach.call(table.rows, function (row) {
+            if (row.parentNode === table.tHead) return;
+            var col = 0, titled = false;
+            Array.prototype.forEach.call(row.cells, function (cell) {
+                var label = heads[col] || '';
+                col += cell.colSpan;
+                if (cell.classList.contains('check-col')) { row.classList.add('has-check'); return; }
+                var link = cell.querySelector('a');
+                var onlyArrow = !cell.querySelector('input, select, button, img') && (!link || link.getAttribute('href') === row.getAttribute('data-href'));
+                if (!cell.textContent.trim() && onlyArrow) { cell.classList.add('cell-empty'); return; }
+                if (!titled) { cell.classList.add('cell-title'); titled = !!cell.textContent.trim(); }
+                else if (label) cell.setAttribute('data-label', label);
+                else cell.classList.add('cell-plain');
+            });
+        });
+    }
+    function fitTables() {
+        document.querySelectorAll('.table-wrap > .table').forEach(function (table) {
+            if (!table.tHead || table.tHead.rows.length !== 1) return;
+            table.classList.remove('table-stack');
+            var wrap = table.parentNode;
+            if (!phone.matches || !wrap.clientWidth || wrap.scrollWidth <= wrap.clientWidth + 1) return;
+            nameCells(table);
+            table.classList.add('table-stack');
+        });
+    }
+    var lastWidth = window.innerWidth;
+    fitTables();
+    window.addEventListener('load', fitTables);
+    window.addEventListener('resize', function () {
+        if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; fitTables(); }
+    });
+    document.addEventListener('toggle', function (e) {
+        if (phone.matches && e.target.querySelector && e.target.querySelector('.table-wrap')) fitTables();
+    }, true);
+
     // ---- Part pickers: fill every <select data-parts> from one JSON list ----
     // (keeps pages small — the parts list is sent once instead of once per row)
     var partsData = document.getElementById('parts-data');
