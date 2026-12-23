@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Two-step sign-in" %}{% endblock %}
+
+{% block content %}
+<div class="page-header"><div><h1>{% trans "Two-step sign-in" %}</h1><p class="lede">{% trans "Besides your password, sign-in asks for a code from your phone. A stolen password alone is then useless." %}</p></div></div>
+
+{% if two %}
+<section class="card" style="max-width:640px">
+    <div class="card-header"><div class="card-title">{% icon "check" %}{% trans "It is on" %}</div><span class="card-sub">{% trans "since" %} {{ two.created_at|date:"d/m/Y" }}</span></div>
+    <form method="POST" class="card-body" style="display:grid;gap:14px">{% csrf_token %}
+        <p style="margin:0">{% blocktrans with n=two.recovery|length %}You have {{ n }} unused recovery codes.{% endblocktrans %}</p>
+        <div class="field" style="max-width:320px"><label for="password">{% trans "Your password" %}</label><input type="password" id="password" name="password" required autocomplete="current-password"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" name="action" value="codes">{% icon "refresh" %}{% trans "Make new recovery codes" %}</button>
+            <button class="btn btn-danger" name="action" value="off" data-confirm="{% trans 'Turn two-step sign-in off? Your account will be protected only by the password.' %}">{% trans "Turn off" %}</button>
+        </div>
+    </form>
+</section>
+{% else %}
+<form method="POST" class="card" style="max-width:640px">{% csrf_token %}
+    <div class="card-header"><div class="card-title">{% icon "key" %}{% trans "Turn it on" %}</div></div>
+    <div class="card-body" style="display:grid;gap:16px">
+        <p style="margin:0">{% trans "1. Install an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator." %}</p>
+        <div><p style="margin:0 0 10px">{% trans "2. In the app, add an account and scan this:" %}</p>
+            <div style="display:inline-block;background:#fff;padding:6px;border:1px solid var(--border)">{{ qr }}</div>
+            <p class="hint" style="margin:8px 0 0;overflow-wrap:anywhere">{% trans "Can't scan? Type this key:" %} <span class="mono">{{ secret }}</span></p></div>
+        <div class="field" style="max-width:320px"><label for="code">{% trans "3. The 6 digits the app shows" %}</label><input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></div>
+        <div class="field" style="max-width:320px"><label for="password">{% trans "Your password" %}</label><input type="password" id="password" name="password" required autocomplete="current-password"></div>
+    </div>
+    <div class="card-footer"><button class="btn btn-primary" name="action" value="on">{% icon "check" %}{% trans "Turn on" %}</button></div>
+</form>
+{% endif %}
+{% endblock %}

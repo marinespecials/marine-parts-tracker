@@ -9,6 +9,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.translation import gettext as _
 
+from accounts.models import TwoFactor
+
 from .models import ActivityLog, StockMovement
 from .roles import ADMIN, ROLE_CHOICES, ROLE_HELP, set_role, user_role
 from .stock import log_activity
@@ -81,9 +83,14 @@ def team(request):
             if changes:
                 log_activity(request, 'user_updated', f"{member.username} · {', '.join(changes)}")
                 messages.success(request, _("%(u)s updated.") % {'u': member.username})
+        elif action == 'reset_two_step':
+            member = get_object_or_404(User, id=request.POST.get('user_id'))
+            if member != request.user and TwoFactor.objects.filter(user=member).delete()[0]:
+                log_activity(request, 'two_step_reset', member.username)
+                messages.success(request, _("Two-step sign-in is off for %(u)s. They can set it up again on a new phone.") % {'u': member.username})
         return redirect('team')
 
-    members = list(User.objects.prefetch_related('groups').order_by('-is_active', 'username'))
+    members = list(User.objects.select_related('two_factor').prefetch_related('groups').order_by('-is_active', 'username'))
     for m in members:
         m.role = user_role(m)
     return render(request, 'tracker/team.html', {
@@ -114,5 +121,6 @@ class PasswordChange(auth_views.PasswordChangeView):
     success_url = reverse_lazy('app_hub')
 
     def form_valid(self, form):
-        messages.success(self.request, _("Your password was changed."))
+        messages.success(self.request, _("Your password was changed. Other devices were signed out."))
+        log_activity(self.request, 'password_changed', self.request.user.get_username())
         return super().form_valid(form)

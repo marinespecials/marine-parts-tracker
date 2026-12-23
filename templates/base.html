@@ -67,6 +67,7 @@
                 <div class="menu-row">{% trans "Language" %}{% include 'partials/language_switch.html' %}</div>
                 <button type="button" data-theme-toggle>{% icon "moon" "when-light" %}{% icon "sun" "when-dark" %}{% trans "Switch light / dark" %}</button>
                 <a href="{% url 'password_change' %}">{% icon "key" %}{% trans "Change my password" %}</a>
+                <a href="{% url 'two_step' %}">{% icon "check" %}{% trans "Two-step sign-in" %}</a>
                 <hr>
                 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% icon "logout" %}{% trans "Sign out" %}</button></form>
             </div>

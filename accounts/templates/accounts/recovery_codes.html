@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% load ui i18n %}
+{% block title %}{% trans "Recovery codes" %}{% endblock %}
+
+{% block content %}
+<div class="page-header"><div><h1>{% trans "Recovery codes" %}</h1><p class="lede">{% if first_time %}{% trans "Two-step sign-in is on." %}{% else %}{% trans "The old codes no longer work." %}{% endif %}</p></div>
+    <div class="actions no-print"><button type="button" class="btn" onclick="window.print()">{% icon "printer" %}{% trans "Print" %}</button></div></div>
+<section class="card" style="max-width:640px"><div class="card-body">
+    <p style="margin-top:0"><strong>{% trans "Print these or write them down now. They are shown only this once." %}</strong> {% trans "If you lose your phone, each code lets you sign in one time. Don't keep them in the same place as your password." %}</p>
+    <ul class="mono" style="list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:16px">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul>
+    </div><div class="card-footer no-print"><a href="{% url 'app_hub' %}" class="btn btn-primary">{% trans "I have saved them" %}</a></div></section>
+{% endblock %}

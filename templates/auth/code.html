@@ -1,0 +1,20 @@
+{% extends 'auth/base.html' %}{% load ui i18n %}
+{% block form %}
+        <form class="auth-form" method="post">
+            {% csrf_token %}
+            <div>
+                <h1>{% trans "Code from your phone" %}</h1>
+                <p class="muted" style="margin-top:4px">{% trans "Open your authenticator app and type the 6 digits for Marine Specials." %}</p>
+            </div>
+            {% if locked %}<div class="callout warning" style="margin:0">{% icon "alert" %}<div>{% trans "Too many attempts. Wait 15 minutes and try again." %}</div></div>
+            {% elif wrong %}<div class="callout warning" style="margin:0">{% icon "alert" %}<div>{% trans "That code is not right, or it was already used. Wait for the next one." %}</div></div>{% endif %}
+            <div class="field">
+                <label for="id_code">{% trans "Code" %}</label>
+                <input id="id_code" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="24" autofocus required>
+                <span class="hint">{% trans "Phone not with you? Type one of your recovery codes." %}</span>
+            </div>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="remember" value="1"> {% trans "Don't ask for a code on this device for 30 days" %}</label>
+            <button type="submit" class="btn btn-primary btn-block">{% trans "Sign in" %}</button>
+            <a href="{% url 'login' %}" class="btn btn-ghost btn-block">{% trans "Back" %}</a>
+        </form>
+{% endblock %}

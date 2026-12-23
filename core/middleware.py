@@ -5,13 +5,13 @@ from django.urls import reverse
 
 
 class LoginRequiredMiddleware:
-    """Require a logged-in user for every page except login/logout/admin/static.
+    """Require a logged-in user for every page except login/logout/static.
 
-    The admin has its own login screen, so /admin/ is exempt here.
+    /admin/ is not exempt: its own login screen has no limit on guesses and no second step.
     Set REQUIRE_LOGIN=False in the environment to disable (not recommended).
     """
 
-    EXEMPT_PREFIXES = ('/admin/', '/static/', '/login/', '/logout/', '/healthz/', '/i18n/')
+    EXEMPT_PREFIXES = ('/static/', '/login/', '/logout/', '/healthz/', '/i18n/')
 
     def __init__(self, get_response):
         self.get_response = get_response

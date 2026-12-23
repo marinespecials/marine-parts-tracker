@@ -17,7 +17,10 @@ Django app for orders, warehouse stock, invoices and purchasing.
 ## Deploying on Render
 - Build command must include: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
   (`collectstatic` is required: the new look lives in `static/css/app.css` and `static/js/app.js`.)
-- Set the environment variable `SECRET_KEY` to a long random string (do not rely on the built-in default).
+- Set the environment variable `SECRET_KEY` to a long random string (the site doesn't start without it).
+- After everyone has turned on two-step sign-in, set `REQUIRE_2FA` to `True`.
+- Lost phone and recovery codes: another admin presses "Lost phone" on the Team page, or run
+  `python manage.py reset_two_step <username>` with `DATABASE_URL` and `SECRET_KEY` set to the live values.
 - Leave `DEBUG` unset (defaults to off).
 
 ## Keeping the free Render plan awake

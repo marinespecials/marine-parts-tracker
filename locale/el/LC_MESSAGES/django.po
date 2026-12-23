@@ -1650,8 +1650,8 @@ msgstr "Τρέχων κωδικός"
 msgid "New password"
 msgstr "Νέος κωδικός"
 
-msgid "At least 8 characters, not too common, not only numbers."
-msgstr "Τουλάχιστον 8 χαρακτήρες, όχι πολύ συνηθισμένος, όχι μόνο αριθμοί."
+msgid "At least 12 characters, not too common, not only numbers."
+msgstr "Τουλάχιστον 12 χαρακτήρες, όχι πολύ συνηθισμένος, όχι μόνο αριθμοί."
 
 msgid "Repeat new password"
 msgstr "Επανάληψη νέου κωδικού"
@@ -2010,8 +2010,8 @@ msgstr "Ρόλος *"
 msgid "Password *"
 msgstr "Κωδικός *"
 
-msgid "At least 8 characters, not too common. They can change it later."
-msgstr "Τουλάχιστον 8 χαρακτήρες, όχι πολύ συνηθισμένος. Μπορεί να τον αλλάξει αργότερα."
+msgid "At least 12 characters, not too common. They can change it later."
+msgstr "Τουλάχιστον 12 χαρακτήρες, όχι πολύ συνηθισμένος. Μπορεί να τον αλλάξει αργότερα."
 
 msgid "Repeat password *"
 msgstr "Επανάληψη κωδικού *"
@@ -3705,3 +3705,156 @@ msgstr "Σημείωσε παραστατικά ως πληρωμένα"
 
 msgid "Marked documents as unpaid"
 msgstr "Σημείωσε παραστατικά ως απλήρωτα"
+
+msgid "Too many attempts. Wait 15 minutes and try again."
+msgstr "Πάρα πολλές προσπάθειες. Περιμένετε 15 λεπτά και δοκιμάστε ξανά."
+
+msgid "Too many wrong attempts. Wait 15 minutes and try again."
+msgstr "Πάρα πολλές λάθος προσπάθειες. Περιμένετε 15 λεπτά και δοκιμάστε ξανά."
+
+msgid "Code from your phone"
+msgstr "Κωδικός από το κινητό"
+
+msgid "Open your authenticator app and type the 6 digits for Marine Specials."
+msgstr "Ανοίξτε την εφαρμογή κωδικών στο κινητό και γράψτε τα 6 ψηφία για το Marine Specials."
+
+msgid "That code is not right, or it was already used. Wait for the next one."
+msgstr "Ο κωδικός δεν είναι σωστός ή έχει ήδη χρησιμοποιηθεί. Περιμένετε τον επόμενο."
+
+msgid "Phone not with you? Type one of your recovery codes."
+msgstr "Δεν έχετε το κινητό μαζί; Γράψτε έναν από τους κωδικούς ανάκτησης."
+
+msgid "Don't ask for a code on this device for 30 days"
+msgstr "Να μη ζητείται κωδικός σε αυτή τη συσκευή για 30 ημέρες"
+
+msgid "Two-step sign-in"
+msgstr "Σύνδεση σε δύο βήματα"
+
+msgid "Besides your password, sign-in asks for a code from your phone. A stolen password alone is then useless."
+msgstr "Εκτός από τον κωδικό σας, η σύνδεση ζητά και έναν κωδικό από το κινητό. Έτσι ένας κλεμμένος κωδικός δεν αρκεί."
+
+msgid "It is on"
+msgstr "Είναι ενεργή"
+
+msgid "since"
+msgstr "από"
+
+#, python-format
+msgid "You have %(n)s unused recovery codes."
+msgstr "Έχετε %(n)s αχρησιμοποίητους κωδικούς ανάκτησης."
+
+msgid "Your password"
+msgstr "Ο κωδικός σας"
+
+msgid "Make new recovery codes"
+msgstr "Νέοι κωδικοί ανάκτησης"
+
+msgid "Turn two-step sign-in off? Your account will be protected only by the password."
+msgstr "Να απενεργοποιηθεί η σύνδεση σε δύο βήματα; Ο λογαριασμός σας θα προστατεύεται μόνο από τον κωδικό."
+
+msgid "Turn off"
+msgstr "Απενεργοποίηση"
+
+msgid "Turn on"
+msgstr "Ενεργοποίηση"
+
+msgid "Turn it on"
+msgstr "Ενεργοποιήστε την"
+
+msgid "On"
+msgstr "Ναι"
+
+msgid "Off"
+msgstr "Όχι"
+
+msgid "1. Install an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator."
+msgstr "1. Εγκαταστήστε στο κινητό μια εφαρμογή κωδικών, π.χ. Google Authenticator ή Microsoft Authenticator."
+
+msgid "2. In the app, add an account and scan this:"
+msgstr "2. Στην εφαρμογή, προσθέστε λογαριασμό και σκανάρετε αυτό:"
+
+msgid "Can't scan? Type this key:"
+msgstr "Δεν σκανάρεται; Γράψτε αυτό το κλειδί:"
+
+msgid "3. The 6 digits the app shows"
+msgstr "3. Τα 6 ψηφία που δείχνει η εφαρμογή"
+
+msgid "Recovery codes"
+msgstr "Κωδικοί ανάκτησης"
+
+msgid "Two-step sign-in is on."
+msgstr "Η σύνδεση σε δύο βήματα είναι ενεργή."
+
+msgid "Two-step sign-in is off."
+msgstr "Η σύνδεση σε δύο βήματα απενεργοποιήθηκε."
+
+msgid "The old codes no longer work."
+msgstr "Οι παλιοί κωδικοί δεν ισχύουν πια."
+
+msgid "Print these or write them down now. They are shown only this once."
+msgstr "Εκτυπώστε τους ή γράψτε τους τώρα. Εμφανίζονται μόνο αυτή τη φορά."
+
+msgid "If you lose your phone, each code lets you sign in one time. Don't keep them in the same place as your password."
+msgstr "Αν χάσετε το κινητό, κάθε κωδικός σάς συνδέει μία φορά. Μην τους φυλάτε μαζί με τον κωδικό σας."
+
+msgid "I have saved them"
+msgstr "Τους φύλαξα"
+
+msgid "Wrong password."
+msgstr "Λάθος κωδικός."
+
+msgid "That code is not right. Type the code the app shows now."
+msgstr "Ο κωδικός δεν είναι σωστός. Γράψτε αυτόν που δείχνει τώρα η εφαρμογή."
+
+#, python-format
+msgid "You used a recovery code; %(n)s are left. You can make new ones under “Two-step sign-in”."
+msgstr "Χρησιμοποιήσατε κωδικό ανάκτησης· απομένουν %(n)s. Μπορείτε να βγάλετε νέους στη «Σύνδεση σε δύο βήματα»."
+
+msgid "Turn on two-step sign-in to continue."
+msgstr "Ενεργοποιήστε τη σύνδεση σε δύο βήματα για να συνεχίσετε."
+
+msgid "Your account is protected only by a password."
+msgstr "Ο λογαριασμός σας προστατεύεται μόνο από κωδικό."
+
+msgid "Turn on two-step sign-in"
+msgstr "Ενεργοποιήστε τη σύνδεση σε δύο βήματα"
+
+#, python-format
+msgid "Two-step sign-in is off for %(u)s. They can set it up again on a new phone."
+msgstr "Η σύνδεση σε δύο βήματα απενεργοποιήθηκε για: %(u)s. Μπορεί να τη ρυθμίσει ξανά σε νέο κινητό."
+
+msgid "Turn it off for this person? Do this only if they lost their phone, and only after talking to them."
+msgstr "Να απενεργοποιηθεί για αυτό το άτομο; Μόνο αν έχασε το κινητό του, και μόνο αφού μιλήσετε μαζί του."
+
+msgid "Lost phone"
+msgstr "Χάθηκε το κινητό"
+
+msgid "Code"
+msgstr "Κωδικός"
+
+msgid "Back"
+msgstr "Πίσω"
+
+msgid "Signed in"
+msgstr "Συνδέθηκε"
+
+msgid "Sign-in locked for 15 minutes after wrong attempts"
+msgstr "Η σύνδεση κλειδώθηκε για 15 λεπτά μετά από λάθος προσπάθειες"
+
+msgid "Turned on two-step sign-in"
+msgstr "Ενεργοποίησε τη σύνδεση σε δύο βήματα"
+
+msgid "Turned off two-step sign-in"
+msgstr "Απενεργοποίησε τη σύνδεση σε δύο βήματα"
+
+msgid "Made new recovery codes"
+msgstr "Έβγαλε νέους κωδικούς ανάκτησης"
+
+msgid "Turned off two-step sign-in for someone who lost the phone"
+msgstr "Απενεργοποίησε τη σύνδεση σε δύο βήματα για άτομο που έχασε το κινητό"
+
+msgid "Your password was changed. Other devices were signed out."
+msgstr "Ο κωδικός σας άλλαξε. Οι άλλες συσκευές αποσυνδέθηκαν."
+
+msgid "Changed own password"
+msgstr "Άλλαξε τον κωδικό του λογαριασμού του"

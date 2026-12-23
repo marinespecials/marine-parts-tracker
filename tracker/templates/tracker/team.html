@@ -18,12 +18,13 @@
 
 <div class="card">
     <div class="table-wrap"><table class="table">
-        <thead><tr><th>{% trans "Person" %}</th><th>{% trans "Role" %}</th><th>{% trans "Status" %}</th><th>{% trans "Last sign-in" %}</th><th>{% trans "Change" %}</th></tr></thead>
+        <thead><tr><th>{% trans "Person" %}</th><th>{% trans "Role" %}</th><th>{% trans "Status" %}</th><th>{% trans "Two-step sign-in" %}</th><th>{% trans "Last sign-in" %}</th><th>{% trans "Change" %}</th></tr></thead>
         <tbody>{% for m in members %}
             <tr class="{% if not m.is_active %}is-done{% endif %}">
                 <td><div style="display:flex;align-items:center;gap:10px"><span class="avatar">{{ m.get_username|initials }}</span><div><span class="primary">{{ m.get_username }}</span>{% if m.first_name %}<span class="secondary">{{ m.get_full_name }}</span>{% endif %}</div></div></td>
                 <td>{% for code, label in role_choices %}{% if code == m.role %}{{ label }}{% endif %}{% endfor %}{% if m.is_superuser %} <span class="subtle" style="font-size:12px">({% trans "owner" %})</span>{% endif %}</td>
                 <td>{% if m.is_active %}<span class="badge badge-success">{% trans "Active" %}</span>{% else %}<span class="badge badge-neutral">{% trans "Deactivated" %}</span>{% endif %}</td>
+                <td>{% if m.two_factor %}<span class="badge badge-success">{% trans "On" %}</span>{% if m != user %}<form method="POST" style="margin-top:6px">{% csrf_token %}<input type="hidden" name="user_id" value="{{ m.id }}"><button class="btn btn-ghost btn-sm" name="action" value="reset_two_step" data-confirm="{% trans 'Turn it off for this person? Do this only if they lost their phone, and only after talking to them.' %}">{% trans "Lost phone" %}</button></form>{% endif %}{% else %}<span class="badge badge-warning">{% trans "Off" %}</span>{% endif %}</td>
                 <td class="muted nowrap">{{ m.last_login|date:"d M Y H:i"|default:"—" }}</td>
                 <td>
                     <details class="dropdown">
@@ -65,7 +66,7 @@
             <div class="field"><label for="m-role">{% trans "Role *" %}</label>
                 <select id="m-role" name="role">{% for code, label in role_choices %}<option value="{{ code }}" {% if code == 'Office' %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
             </div>
-            <div class="field"><label for="m-pw">{% trans "Password *" %}</label><input type="password" id="m-pw" name="password" required autocomplete="new-password"><span class="hint">{% trans "At least 8 characters, not too common. They can change it later." %}</span></div>
+            <div class="field"><label for="m-pw">{% trans "Password *" %}</label><input type="password" id="m-pw" name="password" required autocomplete="new-password"><span class="hint">{% trans "At least 12 characters, not too common. They can change it later." %}</span></div>
             <div class="field"><label for="m-pw2">{% trans "Repeat password *" %}</label><input type="password" id="m-pw2" name="password2" required autocomplete="new-password"></div>
         </div>
     </div>

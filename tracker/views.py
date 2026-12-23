@@ -3,6 +3,8 @@ import random
 from urllib.parse import urlencode
 from decimal import Decimal
 from datetime import date, timedelta
+
+import segno
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Count, Q, F, Sum, Max, DecimalField, ExpressionWrapper
 from django.utils import timezone
@@ -18,6 +20,7 @@ from .models import (
     Customer, InventoryItem, OrderItem, Supplier, PurchaseOrder, PurchaseOrderItem, SupplierPrice,
     PART_CATEGORIES, guess_category,
 )
+from accounts.models import TwoFactor
 from finance.models import Invoice, PriceRecord, MasterPricelistItem
 from tracker.templatetags.ui import STATUS_LABELS
 from .stock import move_stock, set_stock, log_activity
@@ -215,6 +218,7 @@ def hub_view(request):
         'recent_invoices': Invoice.objects.filter(status__in=INVOICE_STATUSES).select_related('customer')
                                           .order_by('-issue_date', '-id')[:5],
         'today': today,
+        'no_two_step': not TwoFactor.objects.filter(user=request.user).exists(),
         'open_po_count': PurchaseOrder.objects.exclude(status='RECEIVED').count(),
         'open_pos': PurchaseOrder.objects.exclude(status='RECEIVED').select_related('supplier').order_by('-issue_date')[:4],
     }
@@ -243,7 +247,7 @@ def active_board(request):
         else:
             order.progress = 50 if order.status == 'PROCESSING' else 0
         absolute_url = request.build_absolute_uri(reverse('order_detail', args=[order.id]))
-        order.qr_code_url = f"https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=0&data={absolute_url}"
+        order.qr_code_url = segno.make(absolute_url, error='m').svg_data_uri(scale=4, border=1, light='#fff')
 
     return render(request, 'tracker/active_board.html', {'orders': orders})
 

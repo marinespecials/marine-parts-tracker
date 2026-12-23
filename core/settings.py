@@ -3,7 +3,11 @@ Django settings for core project.
 """
 from pathlib import Path
 import os
+import secrets
+
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,8 +21,16 @@ if _env_file.exists():
             _k, _v = _line.split('=', 1)
             os.environ.setdefault(_k.strip(), _v.strip())
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-&gl#=8nk77#ri2u5l2^e%3^kfxvx6l+sa(z&cg1k*onh-u6cx7')
+# Signs sessions and cookies: whoever knows it can sign in as anyone. It never belongs in the code.
+SECRET_KEY = os.environ.get('SECRET_KEY', '')
+if not SECRET_KEY:
+    if os.environ.get('RENDER') or os.environ.get('DATABASE_URL'):
+        raise ImproperlyConfigured('Set SECRET_KEY to a long random text in the Environment settings of the server.')
+    # On your own computer: a random key, made once and kept in a file that Git ignores.
+    _key_file = BASE_DIR / '.secret_key'
+    if not _key_file.exists():
+        _key_file.write_text(secrets.token_urlsafe(50), encoding='utf-8')
+    SECRET_KEY = _key_file.read_text(encoding='utf-8').strip()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # start_server.bat sets DEBUG=True locally. On Render it is always off: the debug error page
@@ -37,6 +49,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'accounts',  # sign-in, two-step codes
     'tracker',
     'finance', # Your new app is officially registered here
     'books',  # Έσοδα-Έξοδα (income / expenses books)
@@ -45,6 +58,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',  # Greek / English switch
@@ -53,6 +67,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'core.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'accounts.middleware.RequireTwoStepMiddleware',
     'core.middleware.RoleAccessMiddleware',  # after messages: it shows a notice
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -101,7 +116,7 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 12}},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
@@ -152,7 +167,10 @@ REQUIRE_LOGIN = os.environ.get('REQUIRE_LOGIN', 'True') == 'True'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'app_hub'
 LOGOUT_REDIRECT_URL = 'login'
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # stay signed in for 14 days
+SESSION_COOKIE_AGE = 60 * 60 * 12  # signed out after 12 hours without using the site
+SESSION_SAVE_EVERY_REQUEST = True  # each page opened starts the 12 hours again
+# True: nobody gets in without two-step sign-in (those who don't have it yet are taken to set it up).
+REQUIRE_2FA = os.environ.get('REQUIRE_2FA', 'False') == 'True'
 
 # --- Production hardening (Render sets RENDER=true) -----------------------
 # Keyed on RENDER, not DEBUG, so the plain-http LAN setup keeps working.
@@ -170,6 +188,19 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_REFERRER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'
+# What pages may load and where they may send data. Text that sneaks into a page can't send data to other sites.
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.UNSAFE_INLINE, 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/'],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE, 'https://fonts.googleapis.com'],
+    'font-src': [CSP.SELF, 'https://fonts.gstatic.com'],
+    'img-src': [CSP.SELF, 'data:'],
+    'connect-src': [CSP.SELF],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.NONE],
+    'form-action': [CSP.SELF],
+    'frame-ancestors': [CSP.NONE],
+}
 
 # myDATA (AADE) API codes, one pair per business: MYDATA_<NAME>_USER and MYDATA_<NAME>_KEY, where <NAME> is the
 # book's short name in Latin capitals (Θανάσης -> THANASIS, Σπύρος -> SPYROS). See books/mydata.py.

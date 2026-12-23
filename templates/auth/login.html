@@ -1,44 +1,13 @@
-{% load static ui i18n %}<!DOCTYPE html>
-{% get_current_language as LANG %}<html lang="{{ LANG }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% trans "Sign in · Marine Specials" %}</title>
-    <script>
-        (function () {
-            var t = null;
-            try { t = localStorage.getItem('ms-theme'); } catch (e) {}
-            if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', t);
-        })();
-    </script>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27><rect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230A6ED1%27/><g fill=%27none%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27><circle cx=%2716%27 cy=%279%27 r=%273%27/><path d=%27M16 27V12M10 17H7a9 9 0 0 0 18 0h-3%27/></g></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="{% static 'css/app.css' %}">
-</head>
-<body>
-{% include 'partials/icons.html' %}
-<div class="auth">
-    <div class="auth-art">
-        <div class="brand"><span class="brand-mark">{% icon "anchor" %}</span><span class="brand-name">Marine Specials</span></div>
-        <div>
-            <h2>{% trans "Orders, stock, invoices and suppliers in one place." %}</h2>
-            <p>{% trans "Track every spare part from supplier to vessel, from the Piraeus warehouse to the final invoice." %}</p>
-        </div>
-    </div>
-
-    <div class="auth-panel" style="position:relative">
-        <div style="position:absolute;top:18px;left:18px">{% include 'partials/language_switch.html' %}</div>
-        <button type="button" class="btn btn-ghost btn-icon theme-toggle" data-theme-toggle aria-label="{% trans "Switch light or dark theme" %}">{% icon "moon" "when-light" %}{% icon "sun" "when-dark" %}</button>
+{% extends 'auth/base.html' %}{% load ui i18n %}
+{% block form %}
         <form class="auth-form" method="post" autocomplete="on">
             {% csrf_token %}
             <div>
                 <h1>{% trans "Sign in" %}</h1>
                 <p class="muted" style="margin-top:4px">{% trans "Welcome back. Enter your details to continue." %}</p>
             </div>
-            {% if form.errors %}<div class="callout warning" style="margin:0">{% icon "alert" %}<div>{% trans "Wrong username or password." %}</div></div>{% endif %}
+            {% if locked %}<div class="callout warning" style="margin:0">{% icon "alert" %}<div>{% trans "Too many attempts. Wait 15 minutes and try again." %}</div></div>
+            {% elif form.errors %}<div class="callout warning" style="margin:0">{% icon "alert" %}<div>{% trans "Wrong username or password." %}</div></div>{% endif %}
             <div class="field">
                 <label for="id_username">{% trans "Username" %}</label>
                 <input id="id_username" name="username" type="text" autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}">
@@ -50,8 +19,4 @@
             <input type="hidden" name="next" value="{{ next }}">
             <button type="submit" class="btn btn-primary btn-block">{% trans "Sign in" %}</button>
         </form>
-    </div>
-</div>
-<script src="{% static 'js/app.js' %}"></script>
-</body>
-</html>
+{% endblock %}

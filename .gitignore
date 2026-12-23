@@ -10,6 +10,7 @@ backups/
 staticfiles/
 media/
 *.env
+.secret_key
 
 # Superdesign design context (local only)
 .superdesign/

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% load ui i18n %}
 {% block title %}{% trans "Dashboard" %}{% endblock %}
 
-{% block extra_head %}{% if books_months %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>{% endif %}{% endblock %}
+{% block extra_head %}{% if books_months %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha256-dEAdc43T4D7l37O2hBIQ/ixOrYqWDEARykugt4qf2PM=" crossorigin="anonymous" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -14,6 +14,8 @@
         <a href="{% url 'create_order' %}" class="btn btn-primary">{% icon "plus" %}{% trans "New order" %}</a>
     </div>
 </div>
+
+{% if no_two_step %}<div class="callout warning">{% icon "alert" %}<div>{% trans "Your account is protected only by a password." %} <a href="{% url 'two_step' %}">{% trans "Turn on two-step sign-in" %}</a></div></div>{% endif %}
 
 {% if can_money %}
 <div class="stats">
